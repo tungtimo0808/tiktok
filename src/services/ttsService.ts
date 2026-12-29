@@ -212,12 +212,22 @@ export class TtsService {
     }
   }
 
+  private normalizeTextForSpeech(text: string): string {
+    return text
+      .replace(/https?:\/\/(www\.)?tuvicuatoi\.com/gi, 'Tử Vi Của Tôi chấm com')
+      .replace(/\btuvicuatoi\.com\b/gi, 'Tử Vi Của Tôi chấm com')
+      .replace(/\bpalm_tuvi\b/gi, 'Tử Vi Của Tôi')
+      .replace(/_/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   public async synthesize(
     text: string,
     voice = 'vi-VN-HoaiMyNeural',
     rate = '+15%',
   ): Promise<TtsSynthesizeResult | null> {
-    const cleanText = text.trim();
+    const cleanText = this.normalizeTextForSpeech(text);
     if (!cleanText) return null;
 
     const preferVieNeu = voice.startsWith('vieneu:');

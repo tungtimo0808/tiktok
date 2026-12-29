@@ -767,15 +767,15 @@
     }
 
     .reading-text {
-      font-size: 2.38cqw;
-      line-height: 1.52;
+      font-size: 2.18cqw;
+      line-height: 1.48;
       color: #21170f;
-      overflow-y: auto;
-      scrollbar-width: none;
+      overflow: hidden;
       flex: 1;
       font-weight: 500;
+      display: flex;
+      align-items: flex-start;
     }
-    .reading-text::-webkit-scrollbar { display: none; }
 
     /* Dải 3 thẻ Điểm Nổi Bật & CTA tuvicuatoi.com */
     .highlight-strip {
@@ -1443,8 +1443,7 @@
         renderTuViChart(payload);
       }
       readingTitle.textContent = payload.scriptTitle;
-      readingText.textContent = payload.spokenScript;
-      readingText.scrollTop = 0;
+      readingText.textContent = payload.displaySummary || payload.spokenScript;
       updateHighlightStrip(payload);
     }
 
@@ -1463,7 +1462,6 @@
         audioEl.playbackRate = currentPlaybackRate;
         audioEl.onloadedmetadata = () => {
           audioEl.playbackRate = currentPlaybackRate;
-          startAutoScroll((audioEl.duration || 35) / currentPlaybackRate);
         };
         audioEl.onended = () => finishCurrentReading(payload.queueId);
         audioEl.onerror = () => speakFallback(payload.spokenScript, payload.queueId);

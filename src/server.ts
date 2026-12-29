@@ -149,9 +149,10 @@ app.post('/api/tiktok/disconnect', async (_req, res) => {
   res.json({ success: true, status: tiktokService.getStatus() });
 });
 
-// Runtime Config
+// Runtime Config (đồng bộ realtime cả tốc độ & giọng đọc khi bấm Lưu cấu hình)
 app.post('/api/config', async (req, res) => {
   const body = req.body || {};
+  const prevConfig = orchestrator.getConfig();
   const updated = orchestrator.updateConfig({
     ...(body.tuviApiBaseUrl !== undefined ? { tuviApiBaseUrl: String(body.tuviApiBaseUrl) } : {}),
     ...(body.minCoinsPerReading !== undefined ? { minCoinsPerReading: Number(body.minCoinsPerReading) } : {}),
@@ -160,6 +161,17 @@ app.post('/api/config', async (req, res) => {
     ...(body.ttsRate !== undefined ? { ttsRate: String(body.ttsRate) } : {}),
     ...(body.autoPlay !== undefined ? { autoPlay: Boolean(body.autoPlay) } : {}),
   });
+
+  if (body.ttsRate !== undefined && updated.ttsRate !== prevConfig.ttsRate) {
+    const m = String(updated.ttsRate).match(/([+-]?\d+)\s*%/);
+    const playbackRate = m ? Math.min(1.75, Math.max(0.75, 1 + Number(m[1]) / 100)) : 1.2;
+    io.emit('playback:rate', { playbackRate, ttsRate: updated.ttsRate });
+  }
+
+  if (body.ttsVoice !== undefined && updated.ttsVoice !== prevConfig.ttsVoice) {
+    void orchestrator.switchVoiceRealtime(updated.ttsVoice);
+  }
+
   const tuviHealth = await tuviClient.healthCheck();
   res.json({ success: true, config: updated, tuviHealth });
 });

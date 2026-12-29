@@ -170,18 +170,22 @@ export class PersonalityMatcher {
       extraNuance = takeSentences(humanizePersonalityText(secondSummary), 1, 200);
     }
 
-    // Bản đọc giọng nói: 1 đoạn súc tích, tự nhiên về Tính cách (~320-400 ký tự để VieNeu-TTS v3turbo sinh nhanh 8-12s trên CPU)
+    // Bản đọc giọng nói: 1 đoạn súc tích, tự nhiên về Tính cách (~320-400 ký tự để VieNeu-TTS v3turbo sinh nhanh trên CPU)
     const spokenParts = [
       `Chào bạn ${viewerName}.`,
       takeSentences(p1, 2, 240),
       p2 ? takeSentences(p2, 1, 130) : extraNuance ? takeSentences(extraNuance, 1, 130) : '',
-      `Xem trọn bộ chi tiết hơn tại tuvicuatoi.com nhé.`,
+      `Muốn xem trọn bộ chi tiết hơn, bạn nhớ ghé Tử Vi Của Tôi chấm com nhé.`,
     ].filter(Boolean);
 
     const spokenScript = spokenParts.join(' ').replace(/\s+/g, ' ').trim();
 
-    // Bản hiển thị trên màn hình: tóm tắt thật gọn (2 câu cốt lõi về tính cách)
-    const displaySummary = takeSentences(p1, 2, 210);
+    // Bản hiển thị cố định trên màn hình (không cuộn): 2-3 câu cốt lõi vừa khít khung
+    const displaySummary = takeSentences(
+      [takeSentences(p1, 2, 240), p2 ? takeSentences(p2, 1, 110) : ''].filter(Boolean).join(' '),
+      3,
+      320,
+    );
 
     return {
       displaySummary: displaySummary || takeSentences(spokenScript, 2, 210),
