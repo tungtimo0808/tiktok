@@ -667,7 +667,7 @@
     }
     .kd-pill-card b { color: var(--crimson); }
 
-    /* 3. KHUNG LUẬN GIẢI SỚ LỤA (Giấy cổ trang trí viền kép & góc hoa văn) */
+    /* 3. KHUNG LUẬN GIẢI SỚ LỤA (Vừa vặn 3-4 câu ngắn gọn, không dư khoảng trống) */
     .reading-card {
       position: relative;
       z-index: 4;
@@ -679,10 +679,11 @@
         linear-gradient(180deg, #faf3e2 0%, #f3e7cc 100%);
       border: 0.24cqw solid var(--border-gold);
       border-radius: 1.6cqw;
-      padding: 1.5cqw 2.2cqw;
+      padding: 1.35cqw 2cqw;
       display: flex;
       flex-direction: column;
-      gap: 0.85cqw;
+      justify-content: space-between;
+      gap: 0.9cqw;
       box-shadow:
         0 0.9cqw 2.6cqw rgba(0, 0, 0, 0.42),
         inset 0 0 0 0.14cqw rgba(255, 253, 245, 0.85);
@@ -766,8 +767,8 @@
     }
 
     .reading-text {
-      font-size: 2.28cqw;
-      line-height: 1.54;
+      font-size: 2.38cqw;
+      line-height: 1.52;
       color: #21170f;
       overflow-y: auto;
       scrollbar-width: none;
@@ -775,6 +776,67 @@
       font-weight: 500;
     }
     .reading-text::-webkit-scrollbar { display: none; }
+
+    /* Dải 3 thẻ Điểm Nổi Bật & CTA tuvicuatoi.com lấp đầy đáy khung Luận */
+    .highlight-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 1cqw;
+      padding-top: 0.85cqw;
+      border-top: 0.12cqw dashed rgba(184, 149, 88, 0.55);
+      flex-shrink: 0;
+    }
+
+    .hl-card {
+      background: rgba(255, 251, 240, 0.82);
+      border: 0.14cqw solid rgba(184, 149, 88, 0.65);
+      border-radius: 1cqw;
+      padding: 0.8cqw 1.1cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.25cqw;
+    }
+
+    .hl-card.cta {
+      background: linear-gradient(135deg, #143f32 0%, #1f5d4a 100%);
+      border-color: var(--border-gold);
+      color: #fff;
+    }
+
+    .hl-label {
+      font-size: 1.15cqw;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05cqw;
+      color: #7c5c34;
+    }
+
+    .hl-card.cta .hl-label { color: var(--gold-bright); }
+
+    .hl-value {
+      font-family: var(--font-serif);
+      font-size: 1.65cqw;
+      font-weight: 800;
+      color: var(--crimson);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hl-card.cta .hl-value { color: #fff; font-size: 1.55cqw; }
+
+    .hl-sub {
+      font-size: 1.18cqw;
+      color: var(--ink-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hl-card.cta .hl-sub { color: #d5ede2; }
 
     /* 4. FOOTER CÚ PHÁP + HÀNG ĐỢI (Ngọc bích viền vàng cung đình) */
     .footer {
@@ -934,6 +996,23 @@
       </div>
       <div id="readingText" class="reading-text">
         Tặng quà tối thiểu <b id="minCoinsInline">1</b> xu rồi bình luận <b>15/08/1995 14h nam</b> (xem Tử Vi) hoặc <b>quẻ công việc tháng này</b> (gieo quẻ Kinh Dịch) để hệ thống lập lá số và đọc luận giải trực tiếp!
+      </div>
+      <div class="highlight-strip" id="highlightStrip">
+        <div class="hl-card">
+          <span class="hl-label" id="hl1Label">Chính Tinh Mệnh</span>
+          <span class="hl-value" id="hl1Value">Tử Vi Đẩu Số</span>
+          <span class="hl-sub" id="hl1Sub">An sao chuẩn cổ thư</span>
+        </div>
+        <div class="hl-card">
+          <span class="hl-label" id="hl2Label">Tài Lộc · Quan Lộc</span>
+          <span class="hl-value" id="hl2Value">12 Cung &amp; Kinh Dịch</span>
+          <span class="hl-sub" id="hl2Sub">Luận riêng từng đương số</span>
+        </div>
+        <div class="hl-card cta">
+          <span class="hl-label">✦ Bản Đầy Đủ 12 Cung</span>
+          <span class="hl-value">tuvicuatoi.com</span>
+          <span class="hl-sub">Xem Đại Vận · Chỉ Tay · Kinh Dịch</span>
+        </div>
       </div>
     </div>
 
@@ -1268,6 +1347,44 @@
       window.speechSynthesis.speak(utter);
     }
 
+    function updateHighlightStrip(payload) {
+      const l1 = document.getElementById('hl1Label');
+      const v1 = document.getElementById('hl1Value');
+      const s1 = document.getElementById('hl1Sub');
+      const l2 = document.getElementById('hl2Label');
+      const v2 = document.getElementById('hl2Value');
+      const s2 = document.getElementById('hl2Sub');
+
+      if (payload.kind === 'kinh_dich' && payload.kinhDich) {
+        const ben = payload.kinhDich.content.benQuai;
+        const bian = payload.kinhDich.content.bianQuai;
+        l1.textContent = 'Bản Quái';
+        v1.textContent = `${ben.unicode} ${ben.hanVietName}`;
+        s1.textContent = ben.pureVietnameseName || '';
+        l2.textContent = bian ? 'Biến Quái' : 'Trạng Thái Quẻ';
+        v2.textContent = bian ? `${bian.unicode} ${bian.hanVietName}` : 'Quẻ Tĩnh';
+        s2.textContent = bian ? (bian.pureVietnameseName || '') : 'Luận theo Quái từ';
+        return;
+      }
+
+      if (payload.chart) {
+        const palaces = Object.values(payload.chart.palaces || {});
+        const findP = (kw) => palaces.find((p) => p.name.toLowerCase().includes(kw));
+        const menh = findP('mệnh');
+        const tai = findP('tài');
+        const quan = findP('quan');
+        const fmtStars = (p) => (p?.mainStars?.length ? p.mainStars.map((s) => s.name).join(' · ') : 'Vô Chính Diệu');
+
+        l1.textContent = `Cung Mệnh (${menh?.branch || ''})`;
+        v1.textContent = fmtStars(menh);
+        s1.textContent = `${payload.chart.menh || ''} · ${payload.chart.cuc || ''}`;
+
+        l2.textContent = 'Tài Bạch · Quan Lộc';
+        v2.textContent = fmtStars(tai);
+        s2.textContent = `Quan: ${fmtStars(quan)}`;
+      }
+    }
+
     function displayReadingCard(payload) {
       lastPayload = payload;
       renderedQueueId = payload.queueId;
@@ -1279,6 +1396,7 @@
       readingTitle.textContent = payload.scriptTitle;
       readingText.textContent = payload.spokenScript;
       readingText.scrollTop = 0;
+      updateHighlightStrip(payload);
     }
 
     function playReading(payload) {
