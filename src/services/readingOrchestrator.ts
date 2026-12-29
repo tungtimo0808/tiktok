@@ -371,7 +371,7 @@ export class ReadingOrchestrator extends EventEmitter {
       this.emit('reading:start', payload);
       this.emit('stateChanged');
 
-      const estimatedMs = Math.min(120_000, Math.max(20_000, result.spokenScript.length * 95));
+      const estimatedMs = Math.min(180_000, Math.max(25_000, result.spokenScript.length * 105));
       await new Promise<void>((resolve) => {
         this.playbackDoneResolver = resolve;
         this.playbackSafetyTimer = setTimeout(() => {

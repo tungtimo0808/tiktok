@@ -156,7 +156,7 @@ export class PersonalityMatcher {
       }
     }
 
-    const chosen = [...matchedPrimary, ...matchedAux].slice(0, 2);
+    const chosen = [...matchedPrimary, ...matchedAux].slice(0, 3);
     if (chosen.length === 0) return null;
 
     const firstRaw = chosen[0].plain_content || chosen[0].content || '';
@@ -169,31 +169,52 @@ export class PersonalityMatcher {
     const p2 = firstParagraphs[1] ? humanizePersonalityText(firstParagraphs[1]) : '';
     const p3 = firstParagraphs[2] ? humanizePersonalityText(firstParagraphs[2]) : '';
 
-    let extraNuance = '';
+    let secondText = '';
     if (chosen.length > 1) {
       const secondRaw = chosen[1].plain_content || chosen[1].plain_summary || '';
-      const secondFirstPara = secondRaw.split(/\n+/).map((p) => p.trim()).filter(Boolean)[0] || secondRaw;
-      extraNuance = takeSentences(humanizePersonalityText(secondFirstPara), 2, 220);
+      const secondParas = secondRaw.split(/\n+/).map((p) => p.trim()).filter(Boolean);
+      const s1 = humanizePersonalityText(secondParas[0] || secondRaw);
+      const s2 = secondParas[1] ? humanizePersonalityText(secondParas[1]) : '';
+      secondText = [takeSentences(s1, 3, 320), s2 ? takeSentences(s2, 2, 220) : ''].filter(Boolean).join(' ');
     }
 
-    // Gộp sâu từ cả 2 sao chính/phụ tại cung Mệnh (~520-600 ký tự, 5-6 câu trọn vẹn)
-    // Vừa khít 7-8 dòng trong khung cố định trên OBS (không thừa khoảng trắng, không cần cuộn)
-    const combinedRaw = [
+    let thirdText = '';
+    if (chosen.length > 2) {
+      const thirdRaw = chosen[2].plain_summary || chosen[2].plain_content || '';
+      thirdText = takeSentences(humanizePersonalityText(thirdRaw), 2, 200);
+    }
+
+    // 1. Bản hiển thị cố định trên màn hình (~460-540 ký tự, 7-8 dòng vừa khít khung, không cuộn)
+    const displayCombined = [
       takeSentences(p1, 3, 360),
-      p2 ? takeSentences(p2, 2, 240) : '',
-      extraNuance,
-      p3 ? takeSentences(p3, 1, 160) : '',
+      p2 ? takeSentences(p2, 2, 220) : '',
+      secondText ? takeSentences(secondText, 1, 180) : '',
     ]
       .filter(Boolean)
       .join(' ')
       .replace(/\s+/g, ' ')
       .trim();
 
-    const displaySummary = takeSentences(combinedRaw, 6, 580);
+    const displaySummary = takeSentences(displayCombined, 6, 540);
+
+    // 2. Bản luận giải thật để giọng AI đọc (~900-1150 ký tự — sâu, đầy đủ từ các sao cung Mệnh trong Palm_tuvi)
+    const fullSpokenBody = [
+      takeSentences(p1, 4, 480),
+      p2 ? takeSentences(p2, 3, 360) : '',
+      p3 ? takeSentences(p3, 2, 260) : '',
+      secondText,
+      thirdText,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const spokenBodyTrimmed = takeSentences(fullSpokenBody, 11, 1100);
 
     const spokenScript = [
       `Chào bạn ${viewerName}.`,
-      displaySummary,
+      spokenBodyTrimmed,
       `Muốn xem trọn bộ chi tiết hơn, bạn nhớ ghé Tử Vi Của Tôi chấm com nhé.`,
     ]
       .filter(Boolean)
