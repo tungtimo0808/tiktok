@@ -51,6 +51,10 @@ function humanizePersonalityText(raw: string): string {
       'Bạn là người có ',
     )
     .replace(
+      /^Người có\s+(?:sao\s+)?[^,.]{2,40}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+Mệnh\s+/i,
+      'Bạn là người ',
+    )
+    .replace(
       /^(?:Sao\s+)?[^,.]{2,40}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+Mệnh\s+(?:ban tặng cho bạn|mang đến cho bạn|giúp bạn có|tạo cho bạn|khiến bạn có|mang)\s+/i,
       'Bạn là người có ',
     )

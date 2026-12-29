@@ -767,14 +767,60 @@
     }
 
     .reading-text {
-      font-size: 2.02cqw;
-      line-height: 1.46;
+      font-size: 2.28cqw;
+      line-height: 1.5;
       color: #21170f;
       overflow: hidden;
       flex: 1;
       font-weight: 500;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
+    }
+
+    /* Dải 3 thẻ phụ (Phu Thê · Phúc Đức · Thiên Di) lấp đầy gọn khung luận */
+    .sub-palace-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.95cqw;
+      flex-shrink: 0;
+    }
+
+    .sp-card {
+      background: linear-gradient(180deg, rgba(20, 63, 50, 0.06), rgba(184, 149, 88, 0.1));
+      border: 0.12cqw solid rgba(184, 149, 88, 0.55);
+      border-radius: 0.9cqw;
+      padding: 0.72cqw 1.05cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 0.18cqw;
+      min-width: 0;
+    }
+
+    .sp-label {
+      font-size: 1.12cqw;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04cqw;
+      color: var(--jade-deep);
+    }
+
+    .sp-value {
+      font-family: var(--font-serif);
+      font-size: 1.55cqw;
+      font-weight: 800;
+      color: var(--ink-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sp-sub {
+      font-size: 1.15cqw;
+      color: var(--ink-muted);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Dải 3 thẻ Điểm Nổi Bật & CTA tuvicuatoi.com */
@@ -1039,6 +1085,23 @@
       </div>
       <div id="readingText" class="reading-text">
         Tặng quà tối thiểu <b id="minCoinsInline">1</b> xu rồi bình luận <b>15/08/1995 14h nam</b> (xem Tử Vi) hoặc <b>quẻ công việc tháng này</b> (gieo quẻ Kinh Dịch) để hệ thống lập lá số và đọc luận giải trực tiếp!
+      </div>
+      <div class="sub-palace-strip" id="subPalaceStrip">
+        <div class="sp-card">
+          <span class="sp-label" id="sp1Label">Phu Thê</span>
+          <span class="sp-value" id="sp1Value">Tình Duyên &amp; Gia Đạo</span>
+          <span class="sp-sub" id="sp1Sub">Luận chi tiết theo lá số</span>
+        </div>
+        <div class="sp-card">
+          <span class="sp-label" id="sp2Label">Phúc Đức</span>
+          <span class="sp-value" id="sp2Value">Phúc Phần &amp; Nội Tâm</span>
+          <span class="sp-sub" id="sp2Sub">Hậu vận &amp; quý nhân</span>
+        </div>
+        <div class="sp-card">
+          <span class="sp-label" id="sp3Label">Thiên Di · Thân</span>
+          <span class="sp-value" id="sp3Value">Xuất Hành &amp; Giao Tế</span>
+          <span class="sp-sub" id="sp3Sub">Cơ hội bên ngoài xã hội</span>
+        </div>
       </div>
       <div class="highlight-strip" id="highlightStrip">
         <div class="hl-card">
@@ -1403,9 +1466,19 @@
       const l2 = document.getElementById('hl2Label');
       const v2 = document.getElementById('hl2Value');
       const s2 = document.getElementById('hl2Sub');
+      const sp1L = document.getElementById('sp1Label');
+      const sp1V = document.getElementById('sp1Value');
+      const sp1S = document.getElementById('sp1Sub');
+      const sp2L = document.getElementById('sp2Label');
+      const sp2V = document.getElementById('sp2Value');
+      const sp2S = document.getElementById('sp2Sub');
+      const sp3L = document.getElementById('sp3Label');
+      const sp3V = document.getElementById('sp3Value');
+      const sp3S = document.getElementById('sp3Sub');
 
       if (payload.kind === 'kinh_dich' && payload.kinhDich) {
         const ben = payload.kinhDich.content.benQuai;
+        const ho = payload.kinhDich.content.hoQuai;
         const bian = payload.kinhDich.content.bianQuai;
         l1.textContent = 'Bản Quái';
         v1.textContent = `${ben.unicode} ${ben.hanVietName}`;
@@ -1413,6 +1486,18 @@
         l2.textContent = bian ? 'Biến Quái' : 'Trạng Thái Quẻ';
         v2.textContent = bian ? `${bian.unicode} ${bian.hanVietName}` : 'Quẻ Tĩnh';
         s2.textContent = bian ? (bian.pureVietnameseName || '') : 'Luận theo Quái từ';
+
+        if (sp1L) {
+          sp1L.textContent = 'Hỗ Quái (Diễn Biến)';
+          sp1V.textContent = ho ? `${ho.unicode} ${ho.hanVietName}` : 'Ổn định';
+          sp1S.textContent = ho?.pureVietnameseName || 'Quá trình phát triển';
+          sp2L.textContent = 'Quan Hệ Thể · Dụng';
+          sp2V.textContent = payload.kinhDich.tiYong?.relation || 'Bình hòa';
+          sp2S.textContent = payload.kinhDich.tiYong?.favorability || 'Luận theo ngũ hành';
+          sp3L.textContent = 'Phương Pháp Gieo';
+          sp3V.textContent = payload.kinhDich.casting?.method || 'Kinh Dịch';
+          sp3S.textContent = 'Bản đầy đủ tại tuvicuatoi.com';
+        }
         return;
       }
 
@@ -1422,6 +1507,9 @@
         const menh = findP('mệnh');
         const tai = findP('tài');
         const quan = findP('quan');
+        const phuThe = findP('phu thê');
+        const phucDuc = findP('phúc đức');
+        const thienDi = findP('thiên di');
         const fmtStars = (p) => (p?.mainStars?.length ? p.mainStars.map((s) => s.name).join(' · ') : 'Vô Chính Diệu');
 
         l1.textContent = `Cung Mệnh (${menh?.branch || ''})`;
@@ -1431,6 +1519,20 @@
         l2.textContent = 'Tài Bạch · Quan Lộc';
         v2.textContent = fmtStars(tai);
         s2.textContent = `Quan: ${fmtStars(quan)}`;
+
+        if (sp1L) {
+          sp1L.textContent = `Phu Thê (${phuThe?.branch || ''})`;
+          sp1V.textContent = fmtStars(phuThe);
+          sp1S.textContent = `Chủ Mệnh: ${payload.chart.chuMenh || '—'}`;
+
+          sp2L.textContent = `Phúc Đức (${phucDuc?.branch || ''})`;
+          sp2V.textContent = fmtStars(phucDuc);
+          sp2S.textContent = `Chủ Thân: ${payload.chart.chuThan || '—'}`;
+
+          sp3L.textContent = `Thiên Di (${thienDi?.branch || ''})`;
+          sp3V.textContent = fmtStars(thienDi);
+          sp3S.textContent = `Thân cư: ${payload.chart.thanCu || '—'}`;
+        }
       }
     }
 
