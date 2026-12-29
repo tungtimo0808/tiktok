@@ -121,7 +121,7 @@ export class TtsService {
     try {
       await execFileAsync(
         'edge-tts',
-        ['--voice', edgeVoice, '--rate', safeRate, '--text', text, '--write-media', outPath],
+        [`--voice=${edgeVoice}`, `--rate=${safeRate}`, '--text', text, '--write-media', outPath],
         { timeout: 25_000 },
       );
       return fs.existsSync(outPath) && fs.statSync(outPath).size > 256;
