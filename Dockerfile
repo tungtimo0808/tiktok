@@ -1,5 +1,5 @@
 # Stage 1: Build TypeScript
-FROM node:24-alpine AS builder
+FROM node:24-slim AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json tsconfig.json ./
@@ -8,12 +8,17 @@ RUN npm ci
 COPY src ./src
 RUN npm run build
 
-# Stage 2: Production runtime
-FROM node:24-alpine AS runner
+# Stage 2: Production runtime (Node 24 + Python edge-tts)
+FROM node:24-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=3456
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends python3 python3-pip ca-certificates wget && \
+    pip3 install --no-cache-dir --break-system-packages edge-tts && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
@@ -22,7 +27,7 @@ COPY --from=builder /app/dist ./dist
 COPY public ./public
 COPY .env.example ./.env.example
 
-RUN mkdir -p /app/data/tts_cache
+RUN mkdir -p /app/data/tts_cache /app/rules_plain
 
 EXPOSE 3456
 

@@ -11,9 +11,12 @@ services:
       - .env
     environment:
       - PORT=3456
+      - RULES_PLAIN_DIR=/app/rules_plain
     volumes:
       # Lưu bền vững sổ xu SQLite & cache giọng đọc MP3 khi restart container
       - ./data:/app/data
+      # Đọc trực tiếp kho luật bản tinh gọn (doi-thuong) từ Palm_tuvi (chỉ đọc, không đẩy lên GitHub)
+      - ../tuvi/database/rules_plain:/app/rules_plain:ro
     extra_hosts:
-      # Cho phép gọi Palm_tuvi chạy local trên máy chủ qua http://host.docker.internal:6868
+      # Cho phép gọi Palm_tuvi hoặc VieNeu-TTS v3turbo chạy local trên máy chủ
       - "host.docker.internal:host-gateway"

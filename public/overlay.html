@@ -777,14 +777,57 @@
     }
     .reading-text::-webkit-scrollbar { display: none; }
 
-    /* Dải 3 thẻ Điểm Nổi Bật & CTA tuvicuatoi.com lấp đầy đáy khung Luận */
+    /* Dải 3 thẻ Điểm Nổi Bật & CTA tuvicuatoi.com */
     .highlight-strip {
       display: grid;
       grid-template-columns: 1fr 1fr 1.15fr;
       gap: 1cqw;
-      padding-top: 0.85cqw;
+      padding-top: 0.9cqw;
       border-top: 0.12cqw dashed rgba(184, 149, 88, 0.55);
       flex-shrink: 0;
+    }
+
+    .recent-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.85cqw;
+      background: rgba(20, 63, 50, 0.08);
+      border: 0.12cqw solid rgba(184, 149, 88, 0.5);
+      border-radius: 0.95cqw;
+      padding: 0.7cqw 1.1cqw;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .recent-tag {
+      background: #143f32;
+      color: var(--gold-bright);
+      font-size: 1.15cqw;
+      font-weight: 800;
+      padding: 0.25cqw 0.8cqw;
+      border-radius: 0.55cqw;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .recent-items {
+      display: flex;
+      gap: 0.8cqw;
+      flex: 1;
+      overflow: hidden;
+      font-size: 1.32cqw;
+      font-weight: 600;
+      color: #2b1d12;
+    }
+
+    .recent-pill {
+      background: rgba(255, 252, 242, 0.9);
+      border: 0.1cqw solid rgba(184, 149, 88, 0.55);
+      padding: 0.24cqw 0.85cqw;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hl-card {
@@ -1012,6 +1055,12 @@
           <span class="hl-label">✦ Bản Đầy Đủ 12 Cung</span>
           <span class="hl-value">tuvicuatoi.com</span>
           <span class="hl-sub">Xem Đại Vận · Chỉ Tay · Kinh Dịch</span>
+        </div>
+      </div>
+      <div class="recent-strip">
+        <span class="recent-tag">Vừa luận</span>
+        <div class="recent-items" id="recentItems">
+          <span class="recent-pill">Đang chờ lượt bình luận tiếp theo...</span>
         </div>
       </div>
     </div>
@@ -1394,7 +1443,7 @@
         renderTuViChart(payload);
       }
       readingTitle.textContent = payload.scriptTitle;
-      readingText.textContent = payload.spokenScript;
+      readingText.textContent = payload.displaySummary || payload.spokenScript;
       readingText.scrollTop = 0;
       updateHighlightStrip(payload);
     }
@@ -1404,12 +1453,15 @@
       activeQueueId = payload.queueId;
       displayReadingCard(payload);
 
+      // edge-tts / vieneu-v3turbo đã xử lý tốc độ tự nhiên phía server -> phát 1.0x cho mượt giọng thật
+      const effectiveRate = payload.ttsProvider === 'google-tts' ? currentPlaybackRate : 1.0;
+
       if (payload.audioUrl) {
         audioEl.src = payload.audioUrl;
-        audioEl.playbackRate = currentPlaybackRate;
+        audioEl.playbackRate = effectiveRate;
         audioEl.onloadedmetadata = () => {
-          audioEl.playbackRate = currentPlaybackRate;
-          startAutoScroll((audioEl.duration || 35) / currentPlaybackRate);
+          audioEl.playbackRate = effectiveRate;
+          startAutoScroll((audioEl.duration || 35) / effectiveRate);
         };
         audioEl.onended = () => finishCurrentReading(payload.queueId);
         audioEl.onerror = () => speakFallback(payload.spokenScript, payload.queueId);
@@ -1418,9 +1470,14 @@
         if (playPromise) {
           playPromise
             .then(() => {
-              audioEl.playbackRate = currentPlaybackRate;
+              audioEl.playbackRate = effectiveRate;
               audioUnlockBtn.classList.remove('show');
-              setSpeakingUI(true, 'Đang đọc giọng AI...');
+              const voiceBadge = payload.ttsProvider === 'vieneu-v3turbo'
+                ? 'VieNeu v3turbo'
+                : payload.ttsProvider === 'edge-tts'
+                  ? 'Edge Neural'
+                  : 'Giọng AI';
+              setSpeakingUI(true, `Đang đọc (${voiceBadge})...`);
             })
             .catch(() => {
               audioUnlockBtn.classList.add('show');
@@ -1471,6 +1528,14 @@
       if (snap.currentReading && snap.currentReading.queueId !== renderedQueueId) {
         displayReadingCard(snap.currentReading);
         if (snap.currentReading.audioUrl) playReading(snap.currentReading);
+      }
+
+      const rec = snap.recentReadings || [];
+      const recentEl = document.getElementById('recentItems');
+      if (recentEl && rec.length > 0) {
+        recentEl.innerHTML = rec.slice(0, 3).map((r) =>
+          `<span class="recent-pill">✦ ${escapeHtml(r.nickname)} · ${escapeHtml(r.birthSummary.split('·')[0].trim())}</span>`
+        ).join('');
       }
 
       const q = snap.queue || [];

@@ -6,6 +6,7 @@ import type {
   ReadingTopic,
   TuViChart,
 } from '../types.js';
+import { PersonalityMatcher } from './personalityMatcher.js';
 
 export interface TuViClientOptions {
   baseUrl: string;
@@ -17,6 +18,7 @@ export interface TuViReadingOutput {
   kind: 'tuvi';
   chart: TuViChart;
   scriptTitle: string;
+  displaySummary: string;
   spokenScript: string;
   scriptSegments: string[];
 }
@@ -25,6 +27,7 @@ export interface KinhDichReadingOutput {
   kind: 'kinh_dich';
   kinhDich: KinhDichCastData;
   scriptTitle: string;
+  displaySummary: string;
   spokenScript: string;
   scriptSegments: string[];
 }
@@ -221,11 +224,13 @@ export class TuViClient {
   private baseUrl: string;
   private internalSecret: string;
   private internalEngineSecret: string;
+  private readonly personalityMatcher: PersonalityMatcher;
 
   constructor(options: TuViClientOptions) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, '');
     this.internalSecret = (options.internalSecret || '').trim();
     this.internalEngineSecret = (options.internalEngineSecret || '').trim();
+    this.personalityMatcher = new PersonalityMatcher();
   }
 
   public updateBaseUrl(baseUrl: string): void {
@@ -283,42 +288,26 @@ export class TuViClient {
     const chart = chartJson.data;
 
     let spokenScript = '';
-    if (this.internalEngineSecret) {
-      try {
-        const aiRes = await fetch(`${this.baseUrl}/api/ai/chat`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            'x-internal-engine-key': this.internalEngineSecret,
-          },
-          body: JSON.stringify({
-            chartData: chart,
-            message: `Luận giải thật ngắn gọn trong đúng 3-4 câu (tối đa 75 từ, không markdown, cá nhân hóa theo chính tinh lá số này) cho bạn ${viewerName} về ${birthInfo.topicLabel}.`,
-          }),
-          signal: AbortSignal.timeout(15_000),
-        });
+    let displaySummary = '';
 
-        if (aiRes.ok) {
-          const aiJson = (await aiRes.json()) as { success?: boolean; data?: { reply?: string } };
-          if (aiJson.success && aiJson.data?.reply) {
-            spokenScript = cleanForSpeech(`Chào bạn ${viewerName}. ${aiJson.data.reply}`);
-          }
-        }
-      } catch (err) {
-        console.warn('[TuViClient] /api/ai/chat fallback:', err instanceof Error ? err.message : err);
-      }
+    // Ưu tiên 1: Lấy đoạn luận Tính cách chuẩn bản tinh gọn (doi-thuong) từ 1_LUAN_CUNG_PLAIN.json của Palm_tuvi
+    const plainPersonality = this.personalityMatcher.buildPersonalityReading(viewerName, chart);
+    if (plainPersonality) {
+      spokenScript = plainPersonality.spokenScript;
+      displaySummary = plainPersonality.displaySummary;
     }
 
     if (!spokenScript) {
       spokenScript = buildConcisePersonalizedTuViScript(viewerName, birthInfo, chart);
+      displaySummary = spokenScript.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
     }
 
-    const scriptTitle = `${birthInfo.topicLabel} — ${viewerName}`;
+    const scriptTitle = `Tính Cách Cốt Lõi — ${viewerName}`;
     return {
       kind: 'tuvi',
       chart,
       scriptTitle,
+      displaySummary,
       spokenScript,
       scriptSegments: splitIntoSegments(spokenScript),
     };
@@ -363,12 +352,14 @@ export class TuViClient {
 
     const cast = json.data;
     const spokenScript = buildConciseKinhDichScript(viewerName, req, cast);
+    const displaySummary = spokenScript.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
     const scriptTitle = `Kinh Dịch: ${cast.content.benQuai.hanVietName} — ${viewerName}`;
 
     return {
       kind: 'kinh_dich',
       kinhDich: cast,
       scriptTitle,
+      displaySummary,
       spokenScript,
       scriptSegments: splitIntoSegments(spokenScript),
     };

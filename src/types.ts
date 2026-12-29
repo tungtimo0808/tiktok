@@ -196,10 +196,11 @@ export interface LiveReadingPayload {
   chart?: TuViChart;
   kinhDich?: KinhDichCastData;
   scriptTitle: string;
+  displaySummary: string;
   spokenScript: string;
   scriptSegments: string[];
   audioUrl: string | null;
-  ttsProvider: 'edge-tts' | 'google-tts' | 'browser-fallback';
+  ttsProvider: 'vieneu-v3turbo' | 'edge-tts' | 'google-tts' | 'browser-fallback';
   createdAt: number;
 }
 

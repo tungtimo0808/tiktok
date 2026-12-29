@@ -303,6 +303,7 @@ export class ReadingOrchestrator extends EventEmitter {
         coinsSpent: next.coinsSpent,
         ...(result.kind === 'tuvi' ? { chart: result.chart } : { kinhDich: result.kinhDich }),
         scriptTitle: result.scriptTitle,
+        displaySummary: result.displaySummary,
         spokenScript: result.spokenScript,
         scriptSegments: result.scriptSegments,
         audioUrl: ttsResult?.audioUrl ?? null,
