@@ -1,0 +1,81 @@
+{
+  "current_scene": "TuVi TikTok Live 9:16",
+  "current_program_scene": "TuVi TikTok Live 9:16",
+  "scene_order": [
+    {
+      "name": "TuVi TikTok Live 9:16"
+    }
+  ],
+  "name": "TuVi_TikTok_Live",
+  "sources": [
+    {
+      "id": "scene",
+      "versioned_id": "scene",
+      "name": "TuVi TikTok Live 9:16",
+      "enabled": true,
+      "settings": {
+        "id_counter": 3,
+        "custom_size": false,
+        "items": [
+          {
+            "name": "Cửa sổ Tử Vi 9:16 (PipeWire)",
+            "source_uuid": "a1b2c3d4-0002-4000-8000-000000000002",
+            "visible": true,
+            "locked": false,
+            "rot": 0.0,
+            "scale_ref": { "x": 1080.0, "y": 1920.0 },
+            "align": 5,
+            "bounds_type": 2,
+            "bounds_align": 0,
+            "bounds_crop": false,
+            "crop_left": 0,
+            "crop_top": 0,
+            "crop_right": 0,
+            "crop_bottom": 0,
+            "id": 1,
+            "group_item_backup": false,
+            "pos": { "x": 0.0, "y": 0.0 },
+            "scale": { "x": 1.0, "y": 1.0 },
+            "bounds": { "x": 1080.0, "y": 1920.0 }
+          },
+          {
+            "name": "Âm thanh giọng đọc AI (Desktop Audio)",
+            "source_uuid": "a1b2c3d4-0003-4000-8000-000000000003",
+            "visible": true,
+            "locked": false,
+            "id": 2,
+            "group_item_backup": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "pipewire-window-capture-source",
+      "versioned_id": "pipewire-window-capture-source",
+      "name": "Cửa sổ Tử Vi 9:16 (PipeWire)",
+      "uuid": "a1b2c3d4-0002-4000-8000-000000000002",
+      "enabled": true,
+      "settings": {
+        "ShowCursor": false
+      }
+    },
+    {
+      "id": "pulse_output_capture",
+      "versioned_id": "pulse_output_capture",
+      "name": "Âm thanh giọng đọc AI (Desktop Audio)",
+      "uuid": "a1b2c3d4-0003-4000-8000-000000000003",
+      "enabled": true,
+      "muted": false,
+      "volume": 1.0,
+      "settings": {
+        "device_id": "default"
+      }
+    }
+  ],
+  "groups": [],
+  "quick_transitions": [],
+  "transitions": [],
+  "saved_projectors": [],
+  "current_transition": "Fade",
+  "transition_duration": 300
+}

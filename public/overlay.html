@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tử Vi &amp; Kinh Dịch — OBS Livestream Overlay 9:16</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    :root {
+      --bg-outer: #090505;
+      --bg-stage: #150908;
+      --panel-bg: rgba(29, 14, 12, 0.92);
+      --cell-bg: rgba(19, 10, 9, 0.94);
+      --gold-1: #fff0c2;
+      --gold-2: #f3c669;
+      --gold-3: #c48d36;
+      --gold-line: rgba(243, 198, 105, 0.34);
+      --crimson-1: #9e1f24;
+      --crimson-2: #5b1014;
+      --text-main: #fff8ec;
+      --text-soft: #dbc7ad;
+      --good: #7df2b0;
+      --bad: #ff9494;
+      --font-serif: 'Noto Serif', Georgia, serif;
+      --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: var(--bg-outer);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.transparent-mode {
+      background: transparent !important;
+    }
+
+    /* Khóa chuẩn tỷ lệ dọc 9:16 (1080x1920 trên OBS, căn giữa gọn đẹp trên màn hình ngang) */
+    .stage {
+      aspect-ratio: 9 / 16;
+      height: min(100vh, calc(100vw * 16 / 9));
+      width: min(100vw, calc(100vh * 9 / 16));
+      container-type: size;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% 8%, rgba(168, 38, 34, 0.42), transparent 65%),
+        radial-gradient(ellipse 75% 40% at 50% 92%, rgba(212, 148, 44, 0.22), transparent 65%),
+        linear-gradient(180deg, #1f0c0b 0%, #130807 48%, #180a08 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 2.4cqw 2.4cqw 2cqw;
+      gap: 1.8cqw;
+      position: relative;
+      overflow: hidden;
+      border-left: 0.12cqw solid rgba(243, 198, 105, 0.16);
+      border-right: 0.12cqw solid rgba(243, 198, 105, 0.16);
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+    }
+
+    body.transparent-mode .stage {
+      background: transparent !important;
+      border: none;
+      box-shadow: none;
+    }
+
+    /* Họa tiết hào quang tinh tế phía sau */
+    .stage::before {
+      content: '';
+      position: absolute;
+      inset: 1.1cqw;
+      border: 0.14cqw solid rgba(243, 198, 105, 0.22);
+      border-radius: 2.2cqw;
+      pointer-events: none;
+    }
+
+    /* Nút bật âm thanh nếu Chrome desktop chặn autoplay */
+    .audio-unlock-btn {
+      position: absolute;
+      top: 11.5cqw;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: linear-gradient(90deg, #b8252d, #d98218);
+      color: #fff;
+      border: 0.22cqw solid var(--gold-1);
+      border-radius: 999px;
+      padding: 1.4cqw 3.2cqw;
+      font-size: 2.2cqw;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.75);
+      display: none;
+      white-space: nowrap;
+    }
+    .audio-unlock-btn.show { display: inline-flex; align-items: center; gap: 1cqw; }
+
+    /* 1. TOP HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2cqw 2cqw;
+      background: linear-gradient(90deg, rgba(64, 18, 16, 0.92), rgba(32, 13, 12, 0.92));
+      border: 0.18cqw solid var(--gold-line);
+      border-radius: 1.8cqw;
+      box-shadow: 0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 1.5cqw; }
+
+    .brand-seal {
+      width: 5.4cqw;
+      height: 5.4cqw;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e0413c, #741014);
+      border: 0.24cqw solid var(--gold-2);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 800;
+      color: var(--gold-1);
+      font-size: 2.7cqw;
+      box-shadow: 0 0 1.8cqw rgba(243, 198, 105, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 2.75cqw;
+      font-weight: 800;
+      letter-spacing: 0.08cqw;
+      background: linear-gradient(180deg, #fff5d6 0%, #f0be5b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 1.38cqw;
+      color: var(--text-soft);
+      font-weight: 500;
+      margin-top: 0.15cqw;
+    }
+
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.9cqw;
+      background: rgba(158, 31, 36, 0.35);
+      border: 0.16cqw solid rgba(255, 130, 130, 0.55);
+      padding: 0.85cqw 1.7cqw;
+      border-radius: 999px;
+      font-size: 1.48cqw;
+      font-weight: 700;
+      color: #ffecec;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 1.05cqw;
+      height: 1.05cqw;
+      border-radius: 50%;
+      background: #ff4757;
+      box-shadow: 0 0 1cqw #ff4757;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    /* Gift Alert */
+    .gift-toast {
+      position: absolute;
+      top: 10.5cqw;
+      left: 50%;
+      transform: translateX(-50%) translateY(-2cqw) scale(0.95);
+      background: linear-gradient(90deg, #991b22 0%, #d4821c 50%, #991b22 100%);
+      border: 0.22cqw solid var(--gold-1);
+      border-radius: 999px;
+      padding: 1.2cqw 2.6cqw;
+      font-size: 2.05cqw;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 1.2cqw 3.4cqw rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s ease;
+      z-index: 40;
+      white-space: nowrap;
+    }
+    .gift-toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+
+    /* 2. MAIN VISUAL BOARD (Cân đối tỷ lệ vàng — không còn khoảng trống đen thừa) */
+    .main-board {
+      flex: 0 0 53.5%;
+      min-height: 0;
+      background: linear-gradient(180deg, rgba(44, 17, 14, 0.94), rgba(22, 10, 9, 0.96));
+      border: 0.24cqw solid var(--gold-3);
+      border-radius: 2cqw;
+      padding: 1.1cqw;
+      box-shadow:
+        0 1.2cqw 3.4cqw rgba(0, 0, 0, 0.65),
+        inset 0 0 0 0.14cqw rgba(243, 198, 105, 0.18);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Lưới 12 cung Tử Vi */
+    .chart-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: 0.75cqw;
+    }
+
+    .palace {
+      background: linear-gradient(180deg, rgba(28, 14, 12, 0.95), rgba(17, 9, 8, 0.96));
+      border: 0.14cqw solid rgba(243, 198, 105, 0.28);
+      border-radius: 1.1cqw;
+      padding: 0.7cqw 0.8cqw 0.55cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .palace.is-idle {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      border-style: dashed;
+      border-color: rgba(243, 198, 105, 0.24);
+    }
+
+    .palace.is-menh {
+      border: 0.22cqw solid var(--gold-1);
+      background: linear-gradient(180deg, rgba(132, 28, 30, 0.85), rgba(54, 14, 15, 0.95));
+      box-shadow: inset 0 0 1.8cqw rgba(243, 198, 105, 0.3);
+    }
+
+    .palace.is-than:not(.is-menh) {
+      border: 0.2cqw solid rgba(125, 242, 176, 0.7);
+      background: linear-gradient(180deg, rgba(24, 54, 42, 0.55), rgba(16, 12, 11, 0.95));
+    }
+
+    .palace-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4cqw;
+      border-bottom: 0.1cqw solid rgba(243, 198, 105, 0.24);
+      padding-bottom: 0.3cqw;
+      margin-bottom: 0.45cqw;
+    }
+
+    .palace-name {
+      font-family: var(--font-serif);
+      font-size: 1.55cqw;
+      font-weight: 800;
+      color: var(--gold-1);
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .palace-daihan {
+      font-size: 1.22cqw;
+      font-weight: 700;
+      color: var(--gold-2);
+      background: rgba(243, 198, 105, 0.14);
+      padding: 0.12cqw 0.5cqw;
+      border-radius: 0.4cqw;
+      flex-shrink: 0;
+    }
+
+    .main-stars {
+      font-size: 1.62cqw;
+      font-weight: 800;
+      color: #ffe291;
+      line-height: 1.26;
+      margin-bottom: 0.45cqw;
+      text-align: center;
+    }
+
+    /* Chia 2 cột Cát Tinh / Sát Tinh chuẩn lá số truyền thống */
+    .sub-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45cqw;
+      font-size: 1.22cqw;
+      line-height: 1.32;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .sub-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12cqw;
+      overflow: hidden;
+    }
+
+    .sub-col.good { color: var(--good); font-weight: 600; }
+    .sub-col.bad { color: var(--bad); text-align: right; }
+
+    .palace-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.35cqw;
+      padding-top: 0.28cqw;
+      border-top: 0.1cqw solid rgba(243, 198, 105, 0.16);
+      font-size: 1.15cqw;
+      color: var(--text-soft);
+    }
+
+    .palace-foot b { color: var(--gold-2); font-weight: 700; }
+
+    /* Thiên Bàn Trung Tâm */
+    .center-board {
+      grid-column: 2 / 4;
+      grid-row: 2 / 4;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(118, 30, 26, 0.88), rgba(24, 10, 9, 0.98) 78%);
+      border: 0.24cqw solid var(--gold-2);
+      border-radius: 1.5cqw;
+      padding: 1.8cqw 1.6cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 1cqw;
+      position: relative;
+      box-shadow: inset 0 0 3.5cqw rgba(243, 198, 105, 0.18);
+    }
+
+    .viewer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7cqw;
+      background: rgba(243, 198, 105, 0.16);
+      border: 0.14cqw solid var(--gold-2);
+      padding: 0.5cqw 1.5cqw;
+      border-radius: 999px;
+      font-size: 1.5cqw;
+      font-weight: 700;
+      color: var(--gold-1);
+    }
+
+    .center-name {
+      font-family: var(--font-serif);
+      font-size: 3.1cqw;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0.3cqw 1.2cqw rgba(0, 0, 0, 0.7);
+    }
+
+    .center-divider {
+      width: 60%;
+      height: 0.14cqw;
+      background: linear-gradient(90deg, transparent, var(--gold-2), transparent);
+    }
+
+    .meta-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75cqw 1cqw;
+      text-align: left;
+      font-size: 1.42cqw;
+      line-height: 1.38;
+      background: rgba(10, 5, 5, 0.42);
+      border: 0.12cqw solid rgba(243, 198, 105, 0.2);
+      border-radius: 1.1cqw;
+      padding: 1.1cqw 1.3cqw;
+    }
+
+    .meta-item span {
+      display: block;
+      font-size: 1.15cqw;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.05cqw;
+    }
+
+    .meta-item b {
+      color: var(--gold-1);
+      font-weight: 700;
+    }
+
+    /* BẢNG KINH DỊCH CÂN ĐỐI, KHÔNG TRỐNG */
+    .kd-board {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.8cqw;
+      gap: 1.6cqw;
+      background: radial-gradient(circle at 50% 15%, rgba(108, 28, 24, 0.75), rgba(16, 8, 8, 0.96) 75%);
+      border-radius: 1.3cqw;
+    }
+
+    .kd-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9cqw;
+    }
+
+    .kd-question {
+      font-family: var(--font-serif);
+      font-size: 2.5cqw;
+      font-weight: 700;
+      font-style: italic;
+      color: #fff;
+      background: rgba(243, 198, 105, 0.12);
+      border: 0.14cqw solid var(--gold-line);
+      padding: 1cqw 2.4cqw;
+      border-radius: 1.2cqw;
+      max-width: 96%;
+    }
+
+    .kd-hex-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1.6cqw;
+      align-items: stretch;
+    }
+
+    .kd-hex-card {
+      background: linear-gradient(180deg, rgba(24, 12, 11, 0.95), rgba(14, 7, 7, 0.98));
+      border: 0.18cqw solid var(--gold-line);
+      border-radius: 1.6cqw;
+      padding: 2cqw 1.6cqw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.1cqw;
+      justify-content: center;
+    }
+
+    .kd-hex-card.primary {
+      border: 0.24cqw solid var(--gold-1);
+      box-shadow: inset 0 0 2.6cqw rgba(243, 198, 105, 0.18);
+    }
+
+    .kd-tag {
+      font-size: 1.45cqw;
+      font-weight: 800;
+      color: var(--gold-2);
+      text-transform: uppercase;
+      letter-spacing: 0.12cqw;
+    }
+
+    .kd-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 1.05cqw;
+      width: 24cqw;
+      margin: 0.6cqw 0;
+    }
+
+    .kd-line {
+      height: 1.85cqw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kd-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #e7b556, #fff0be, #e7b556);
+      border-radius: 0.35cqw;
+    }
+
+    .kd-line.yang .kd-bar { width: 100%; }
+    .kd-line.yin .kd-bar { width: 43%; }
+    .kd-line.moving .kd-bar {
+      background: linear-gradient(90deg, #e03e44, #ff8585, #e03e44);
+      box-shadow: 0 0 1.4cqw rgba(255, 107, 107, 0.85);
+    }
+
+    .kd-hex-name {
+      font-family: var(--font-serif);
+      font-size: 2.75cqw;
+      font-weight: 800;
+      color: var(--gold-1);
+    }
+
+    .kd-hex-sub {
+      font-size: 1.6cqw;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .kd-arrow {
+      display: grid;
+      place-items: center;
+      font-size: 3.6cqw;
+      color: var(--gold-2);
+      font-weight: 900;
+    }
+
+    .kd-insights {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1cqw;
+    }
+
+    .kd-pill-card {
+      background: rgba(14, 7, 7, 0.86);
+      border-left: 0.4cqw solid var(--gold-2);
+      border-top: 0.12cqw solid rgba(243, 198, 105, 0.22);
+      border-right: 0.12cqw solid rgba(243, 198, 105, 0.22);
+      border-bottom: 0.12cqw solid rgba(243, 198, 105, 0.22);
+      border-radius: 1cqw;
+      padding: 1.1cqw 1.6cqw;
+      font-size: 1.68cqw;
+      line-height: 1.46;
+      color: #fff6e5;
+    }
+
+    .kd-pill-card b { color: var(--gold-1); }
+
+    /* 3. KHUNG LỜI ĐỌC LUẬN GIẢI (Teleprompter cao cấp) */
+    .reading-card {
+      flex: 1 1 24%;
+      min-height: 0;
+      background: linear-gradient(180deg, rgba(38, 16, 14, 0.95), rgba(21, 10, 9, 0.96));
+      border: 0.2cqw solid var(--gold-line);
+      border-left: 0.55cqw solid var(--gold-2);
+      border-radius: 1.8cqw;
+      padding: 1.6cqw 2.2cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 1cqw;
+      box-shadow: 0 0.9cqw 2.6cqw rgba(0, 0, 0, 0.55);
+    }
+
+    .reading-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.2cqw;
+      font-family: var(--font-serif);
+      font-size: 2.15cqw;
+      font-weight: 800;
+      color: var(--gold-1);
+      border-bottom: 0.12cqw solid rgba(243, 198, 105, 0.22);
+      padding-bottom: 0.7cqw;
+      flex-shrink: 0;
+    }
+
+    .speaking-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7cqw;
+      font-family: var(--font-sans);
+      font-size: 1.48cqw;
+      color: var(--good);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 0.3cqw;
+      height: 1.6cqw;
+    }
+
+    .bars span {
+      width: 0.38cqw;
+      background: var(--good);
+      border-radius: 0.2cqw;
+      animation: eq 0.75s ease-in-out infinite;
+    }
+    .bars span:nth-child(2) { animation-delay: 0.15s; }
+    .bars span:nth-child(3) { animation-delay: 0.3s; }
+    .bars span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes eq {
+      0%, 100% { height: 0.45cqw; }
+      50% { height: 1.6cqw; }
+    }
+
+    .reading-text {
+      font-size: 2.38cqw;
+      line-height: 1.56;
+      color: #fffbf2;
+      overflow-y: auto;
+      scrollbar-width: none;
+      flex: 1;
+      font-weight: 400;
+    }
+    .reading-text::-webkit-scrollbar { display: none; }
+
+    /* 4. FOOTER: CÚ PHÁP + HÀNG ĐỢI */
+    .footer {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 1.4cqw;
+      flex-shrink: 0;
+    }
+
+    .box {
+      background: linear-gradient(180deg, rgba(34, 15, 13, 0.94), rgba(20, 10, 9, 0.95));
+      border: 0.16cqw solid var(--gold-line);
+      border-radius: 1.5cqw;
+      padding: 1.2cqw 1.6cqw;
+    }
+
+    .box-title {
+      font-family: var(--font-serif);
+      font-size: 1.62cqw;
+      font-weight: 800;
+      color: var(--gold-1);
+      text-transform: uppercase;
+      letter-spacing: 0.05cqw;
+      margin-bottom: 0.6cqw;
+    }
+
+    .guide-line {
+      font-size: 1.42cqw;
+      line-height: 1.4;
+      color: var(--text-soft);
+    }
+
+    .syntax-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75cqw;
+      margin-top: 0.75cqw;
+    }
+
+    .syntax-pill {
+      display: inline-block;
+      background: rgba(243, 198, 105, 0.16);
+      border: 0.14cqw solid rgba(243, 198, 105, 0.6);
+      padding: 0.45cqw 1.05cqw;
+      border-radius: 0.8cqw;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.52cqw;
+      font-weight: 700;
+      color: var(--gold-1);
+    }
+
+    .queue-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55cqw;
+      font-size: 1.45cqw;
+      color: var(--text-main);
+    }
+
+    .queue-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.8cqw;
+      background: rgba(255, 255, 255, 0.05);
+      border: 0.1cqw solid rgba(243, 198, 105, 0.14);
+      padding: 0.5cqw 1cqw;
+      border-radius: 0.8cqw;
+      font-weight: 600;
+    }
+
+    .queue-xu {
+      color: var(--gold-1);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 1.25cqw;
+      color: rgba(219, 199, 173, 0.72);
+      flex-shrink: 0;
+      letter-spacing: 0.03cqw;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <button id="audioUnlockBtn" class="audio-unlock-btn" onclick="unlockAndPlayAudio()">
+      🔊 Bấm 1 lần để bật giọng đọc AI tự động
+    </button>
+
+    <div class="header">
+      <div class="brand">
+        <div class="brand-seal">紫</div>
+        <div>
+          <div class="brand-title">TỬ VI &amp; KINH DỊCH</div>
+          <div class="brand-sub">tuvicuatoi.com · Lá số 12 cung &amp; Gieo Quẻ Lục Hào</div>
+        </div>
+      </div>
+      <div class="live-pill">
+        <span class="dot"></span>
+        <span id="liveStatusText">Sẵn sàng nhận bình luận</span>
+      </div>
+    </div>
+
+    <div id="giftToast" class="gift-toast"></div>
+
+    <div class="main-board" id="mainBoard"></div>
+
+    <div class="reading-card">
+      <div class="reading-top">
+        <span id="readingTitle">Luận Giải Trực Tiếp</span>
+        <span id="speakingState" class="speaking-wave"></span>
+      </div>
+      <div id="readingText" class="reading-text">
+        Tặng quà tối thiểu <b id="minCoinsInline">1</b> xu rồi bình luận <b>15/08/1995 14h nam</b> (xem Tử Vi) hoặc <b>quẻ công việc tháng này</b> (gieo quẻ Kinh Dịch) để hệ thống lập lá số và đọc luận giải trực tiếp!
+      </div>
+    </div>
+
+    <div class="footer">
+      <div class="box">
+        <div class="box-title">Cú pháp lên sóng (≥ <span id="minCoinsGuide">1</span> xu)</div>
+        <div class="guide-line">Tự động lưu số dư xu theo nick · Hỗ trợ Tử Vi &amp; Kinh Dịch:</div>
+        <div class="syntax-row">
+          <span class="syntax-pill">15/08/1995 14h nam</span>
+          <span class="syntax-pill">quẻ công việc tháng này</span>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-title">Hàng đợi (<span id="queueCount">0</span>)</div>
+        <ul class="queue-list" id="queueList">
+          <li><span>Chưa có người trong hàng đợi</span><span class="queue-xu">—</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      tuvicuatoi.com · Chiêm nghiệm văn hóa Tử Vi &amp; Kinh Dịch phương Đông (Mang tính tham khảo)
+    </div>
+  </div>
+
+  <audio id="ttsAudio" preload="auto"></audio>
+
+  <script>
+    if (new URLSearchParams(window.location.search).get('transparent') === '1') {
+      document.body.classList.add('transparent-mode');
+    }
+
+    const socket = io();
+    const audioEl = document.getElementById('ttsAudio');
+    const audioUnlockBtn = document.getElementById('audioUnlockBtn');
+    const giftToast = document.getElementById('giftToast');
+    const mainBoard = document.getElementById('mainBoard');
+    const readingTitle = document.getElementById('readingTitle');
+    const readingText = document.getElementById('readingText');
+    const speakingState = document.getElementById('speakingState');
+    const queueList = document.getElementById('queueList');
+    const queueCount = document.getElementById('queueCount');
+    const minCoinsGuide = document.getElementById('minCoinsGuide');
+    const minCoinsInline = document.getElementById('minCoinsInline');
+    const liveStatusText = document.getElementById('liveStatusText');
+
+    const BRANCH_GRID_POS = {
+      'Tỵ':   [1, 1], 'Ngọ': [1, 2], 'Mùi': [1, 3], 'Thân': [1, 4],
+      'Thìn': [2, 1],                                'Dậu':  [2, 4],
+      'Mão':  [3, 1],                                'Tuất': [3, 4],
+      'Dần':  [4, 1], 'Sửu': [4, 2], 'Tý':  [4, 3], 'Hợi':  [4, 4],
+    };
+
+    const IDLE_PALACES = [
+      { branch: 'Tỵ', name: 'THIÊN DI' }, { branch: 'Ngọ', name: 'TẬT ÁCH' },
+      { branch: 'Mùi', name: 'TÀI BẠCH' }, { branch: 'Thân', name: 'TỬ TỨC' },
+      { branch: 'Thìn', name: 'NÔ BỘC' }, { branch: 'Dậu', name: 'PHU THÊ' },
+      { branch: 'Mão', name: 'QUAN LỘC' }, { branch: 'Tuất', name: 'HUYNH ĐỆ' },
+      { branch: 'Dần', name: 'ĐIỀN TRẠCH' }, { branch: 'Sửu', name: 'PHÚC ĐỨC' },
+      { branch: 'Tý', name: 'PHỤ MẪU' }, { branch: 'Hợi', name: 'MỆNH' },
+    ];
+
+    let activeQueueId = null;
+    let renderedQueueId = null;
+    let lastPayload = null;
+    let currentPlaybackRate = 1.2;
+    let toastTimer = null;
+    let scrollAnim = null;
+
+    function parsePlaybackRate(rateStr) {
+      const m = String(rateStr || '+20%').match(/([+-]?\d+)\s*%/);
+      if (!m) return 1.2;
+      const pct = Number(m[1]);
+      return Math.min(1.6, Math.max(0.75, 1 + pct / 100));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderIdleGrid() {
+      const cells = IDLE_PALACES.map((p) => {
+        const pos = BRANCH_GRID_POS[p.branch];
+        return `
+          <div class="palace is-idle" style="grid-row:${pos[0]};grid-column:${pos[1]};">
+            <div class="palace-name" style="opacity:0.78;">${p.name}</div>
+            <div class="palace-daihan" style="margin-top:0.5cqw;opacity:0.65;">Cung ${p.branch}</div>
+          </div>
+        `;
+      }).join('');
+
+      const center = `
+        <div class="center-board">
+          <div class="viewer-badge">✦ TỬ VI &amp; KINH DỊCH TRỰC TIẾP ✦</div>
+          <div class="center-name">Tặng Xu &amp; Comment</div>
+          <div class="center-divider"></div>
+          <div class="meta-grid">
+            <div class="meta-item"><span>Xem Tử Vi</span><b>15/08/1995 14h nam</b></div>
+            <div class="meta-item"><span>Gieo Quẻ</span><b>quẻ công việc tháng này</b></div>
+          </div>
+        </div>
+      `;
+      mainBoard.innerHTML = `<div class="chart-grid">${cells}${center}</div>`;
+    }
+
+    function showGiftToast(msg) {
+      giftToast.textContent = msg;
+      giftToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => giftToast.classList.remove('show'), 4800);
+    }
+
+    function renderTuViChart(payload) {
+      const chart = payload.chart;
+      const req = payload.request;
+      const palaces = Object.values(chart.palaces || {});
+      const cardsHtml = palaces.map((p) => {
+        const pos = BRANCH_GRID_POS[p.branch] || [1, 1];
+        const isMenh = /mệnh/i.test(p.name);
+        const mainStr = (p.mainStars || [])
+          .map((s) => s.name + (s.tag ? ` ${s.tag}` : ''))
+          .join(' · ') || 'Vô Chính Diệu';
+
+        const goodHtml = (p.luckyStars || []).slice(0, 5).map((s) => `<span>${escapeHtml(s)}</span>`).join('');
+        const badHtml = (p.badStars || []).slice(0, 5).map((s) => `<span>${escapeHtml(s)}</span>`).join('');
+
+        return `
+          <div class="palace ${isMenh ? 'is-menh' : ''} ${p.isThan ? 'is-than' : ''}" style="grid-row:${pos[0]};grid-column:${pos[1]};">
+            <div class="palace-head">
+              <span class="palace-name">${escapeHtml(p.name)}${p.isThan ? ' · THÂN' : ''}</span>
+              <span class="palace-daihan">${p.daiHanAge ? `ĐH ${p.daiHanAge}` : escapeHtml(p.branch)}</span>
+            </div>
+            <div class="main-stars">${escapeHtml(mainStr)}</div>
+            <div class="sub-cols">
+              <div class="sub-col good">${goodHtml}</div>
+              <div class="sub-col bad">${badHtml}</div>
+            </div>
+            <div class="palace-foot">
+              <span>${escapeHtml(p.canChi || p.branch)}</span>
+              <b>${escapeHtml(p.vongTrangSinh || '')}</b>
+              <span>${escapeHtml(p.thangHan || '')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const centerHtml = `
+        <div class="center-board">
+          <div class="viewer-badge">✦ @${escapeHtml(payload.uniqueId)} · ${payload.coinsSpent} xu ✦</div>
+          <div class="center-name">${escapeHtml(payload.nickname)}</div>
+          <div class="center-divider"></div>
+          <div class="meta-grid">
+            <div class="meta-item"><span>Dương lịch</span><b>${escapeHtml(chart.solarDate || '')} (${escapeHtml(req.hourLabel || chart.solarTime || '')})</b></div>
+            <div class="meta-item"><span>Âm lịch</span><b>${escapeHtml(chart.lunarDate || '')}</b></div>
+            <div class="meta-item"><span>Bản Mệnh</span><b>${escapeHtml(chart.menh || '')}</b></div>
+            <div class="meta-item"><span>Cục</span><b>${escapeHtml(chart.cuc || '')}</b></div>
+            <div class="meta-item"><span>Âm Dương</span><b>${escapeHtml(chart.amDuong || req.gender)}</b></div>
+            <div class="meta-item"><span>Thân Cư</span><b>${escapeHtml((chart.thanCu || '').replace(/^Thân cư\s*/i, '') || '—')}</b></div>
+            <div class="meta-item"><span>Cân Lượng</span><b>${escapeHtml(chart.canLuong || '—')}</b></div>
+            <div class="meta-item"><span>Chủ Mệnh / Thân</span><b>${escapeHtml(chart.chuMenh || '')}${chart.chuThan ? ' · ' + escapeHtml(chart.chuThan) : ''}</b></div>
+          </div>
+        </div>
+      `;
+
+      mainBoard.innerHTML = `<div class="chart-grid">${cardsHtml}${centerHtml}</div>`;
+    }
+
+    function renderHexLinesHtml(linesArr, movingLinesSet, isTransformed) {
+      const rows = [];
+      for (let idx = 5; idx >= 0; idx--) {
+        const val = Number(linesArr[idx] || 7);
+        const pos = idx + 1;
+        const isMoving = movingLinesSet.has(pos);
+        let isYang = val === 7 || val === 9;
+        if (isTransformed && isMoving) isYang = !isYang;
+        const cls = `kd-line ${isYang ? 'yang' : 'yin'} ${!isTransformed && isMoving ? 'moving' : ''}`;
+        rows.push(
+          isYang
+            ? `<div class="${cls}"><div class="kd-bar"></div></div>`
+            : `<div class="${cls}"><div class="kd-bar"></div><div class="kd-bar"></div></div>`
+        );
+      }
+      return `<div class="kd-lines">${rows.join('')}</div>`;
+    }
+
+    function renderKinhDichBoard(payload) {
+      const kd = payload.kinhDich;
+      const req = payload.request;
+      const ben = kd.content.benQuai;
+      const bian = kd.content.bianQuai;
+      const ho = kd.content.hoQuai;
+      const movingSet = new Set(kd.chuHy?.movingLines || []);
+      const linesArr = kd.casting?.lines || [7, 7, 7, 7, 7, 7];
+
+      const movingText = movingSet.size > 0
+        ? `Hào động: Hào ${Array.from(movingSet).join(', ')} — ${kd.chuHy.ruleSummary}`
+        : 'Quẻ tĩnh (không có hào động) — Luận theo Quái từ Bản Quái';
+
+      const tiYongBadge = kd.tiYong?.applicable && kd.tiYong.benStage?.fortune
+        ? ` · Thể (${kd.tiYong.tiElement}) / Dụng (${kd.tiYong.yongElement}): <b>${escapeHtml(kd.tiYong.benStage.fortune)}</b>`
+        : '';
+
+      mainBoard.innerHTML = `
+        <div class="kd-board">
+          <div class="kd-header">
+            <div class="viewer-badge">☯ KINH DỊCH LỤC HÀO · @${escapeHtml(payload.uniqueId)} · ${payload.coinsSpent} xu ☯</div>
+            <div class="kd-question">“${escapeHtml(req.question)}”</div>
+          </div>
+
+          <div class="kd-hex-row">
+            <div class="kd-hex-card primary">
+              <div class="kd-tag">Bản Quái (#${ben.id})</div>
+              ${renderHexLinesHtml(linesArr, movingSet, false)}
+              <div class="kd-hex-name">${escapeHtml(ben.unicode)} ${escapeHtml(ben.hanVietName)}</div>
+              <div class="kd-hex-sub">${escapeHtml(ben.pureVietnameseName)}</div>
+            </div>
+
+            <div class="kd-arrow">${bian ? '➜' : '☯'}</div>
+
+            <div class="kd-hex-card">
+              <div class="kd-tag">${bian ? `Biến Quái (#${bian.id})` : (ho ? `Hỗ Quái (#${ho.id})` : 'Hỗ Quái')}</div>
+              ${bian ? renderHexLinesHtml(linesArr, movingSet, true) : renderHexLinesHtml(linesArr, new Set(), false)}
+              <div class="kd-hex-name">${escapeHtml((bian || ho || ben).unicode)} ${escapeHtml((bian || ho || ben).hanVietName)}</div>
+              <div class="kd-hex-sub">${escapeHtml((bian || ho || ben).pureVietnameseName)}</div>
+            </div>
+          </div>
+
+          <div class="kd-insights">
+            <div class="kd-pill-card"><b>Tượng Quẻ:</b> ${escapeHtml(ben.imagery)}</div>
+            <div class="kd-pill-card"><b>Lời Quái:</b> ${escapeHtml(ben.guaciTranslation)}</div>
+            <div class="kd-pill-card"><b>Luật Chu Hy:</b> ${escapeHtml(movingText)}${tiYongBadge}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSpeakingUI(active, label) {
+      if (active) {
+        speakingState.innerHTML = `<span class="bars"><span></span><span></span><span></span><span></span></span> ${escapeHtml(label)}`;
+      } else {
+        speakingState.textContent = label || '';
+      }
+    }
+
+    function startAutoScroll(durationSec) {
+      clearInterval(scrollAnim);
+      readingText.scrollTop = 0;
+      const maxScroll = readingText.scrollHeight - readingText.clientHeight;
+      if (maxScroll <= 4) return;
+      const totalMs = Math.max(12000, (durationSec || 35) * 1000);
+      const start = Date.now();
+      scrollAnim = setInterval(() => {
+        const ratio = Math.min(1, (Date.now() - start) / totalMs);
+        readingText.scrollTop = maxScroll * ratio;
+        if (ratio >= 1) clearInterval(scrollAnim);
+      }, 60);
+    }
+
+    function stopAudio() {
+      clearInterval(scrollAnim);
+      audioEl.pause();
+      audioEl.currentTime = 0;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      setSpeakingUI(false, '');
+    }
+
+    function finishCurrentReading(queueId) {
+      clearInterval(scrollAnim);
+      setSpeakingUI(false, '✓ Đã đọc xong');
+      socket.emit('reading:finished', { queueId });
+    }
+
+    function speakFallback(text, queueId) {
+      if (!('speechSynthesis' in window)) {
+        startAutoScroll(18);
+        setTimeout(() => finishCurrentReading(queueId), 18000);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'vi-VN';
+      utter.rate = currentPlaybackRate;
+      utter.onstart = () => {
+        setSpeakingUI(true, 'Đang đọc luận giải...');
+        startAutoScroll(Math.max(15, text.length / 13));
+      };
+      utter.onend = () => finishCurrentReading(queueId);
+      utter.onerror = () => finishCurrentReading(queueId);
+      window.speechSynthesis.speak(utter);
+    }
+
+    function displayReadingCard(payload) {
+      lastPayload = payload;
+      renderedQueueId = payload.queueId;
+      if (payload.kind === 'kinh_dich' && payload.kinhDich) {
+        renderKinhDichBoard(payload);
+      } else if (payload.chart) {
+        renderTuViChart(payload);
+      }
+      readingTitle.textContent = payload.scriptTitle;
+      readingText.textContent = payload.spokenScript;
+      readingText.scrollTop = 0;
+    }
+
+    function playReading(payload) {
+      stopAudio();
+      activeQueueId = payload.queueId;
+      displayReadingCard(payload);
+
+      if (payload.audioUrl) {
+        audioEl.src = payload.audioUrl;
+        audioEl.playbackRate = currentPlaybackRate;
+        audioEl.onloadedmetadata = () => {
+          audioEl.playbackRate = currentPlaybackRate;
+          const dur = (audioEl.duration || 35) / currentPlaybackRate;
+          startAutoScroll(dur);
+        };
+        audioEl.onended = () => finishCurrentReading(payload.queueId);
+        audioEl.onerror = () => speakFallback(payload.spokenScript, payload.queueId);
+
+        const playPromise = audioEl.play();
+        if (playPromise) {
+          playPromise
+            .then(() => {
+              audioEl.playbackRate = currentPlaybackRate;
+              audioUnlockBtn.classList.remove('show');
+              setSpeakingUI(true, 'Đang đọc giọng AI...');
+            })
+            .catch(() => {
+              audioUnlockBtn.classList.add('show');
+              setSpeakingUI(false, 'Bấm bật âm thanh ở trên');
+            });
+        }
+      } else {
+        speakFallback(payload.spokenScript, payload.queueId);
+      }
+    }
+
+    window.unlockAndPlayAudio = function unlockAndPlayAudio() {
+      audioUnlockBtn.classList.remove('show');
+      if (lastPayload) playReading(lastPayload);
+    };
+
+    function formatQueueSummary(item) {
+      const r = item.request;
+      if (r.kind === 'kinh_dich') return `Quẻ: ${r.question.slice(0, 22)}`;
+      return `${r.day}/${r.month}/${r.year} ${r.gender}`;
+    }
+
+    function renderSnapshot(snap) {
+      if (snap.config) {
+        minCoinsGuide.textContent = snap.config.minCoinsPerReading;
+        minCoinsInline.textContent = snap.config.minCoinsPerReading;
+        currentPlaybackRate = parsePlaybackRate(snap.config.ttsRate || '+20%');
+        audioEl.playbackRate = currentPlaybackRate;
+      }
+      if (snap.tiktok) {
+        if (snap.tiktok.state === 'connected') {
+          liveStatusText.textContent = `@${snap.tiktok.username} · ${snap.tiktok.viewerCount || 0} mắt xem`;
+        } else {
+          liveStatusText.textContent = snap.tiktok.username
+            ? `@${snap.tiktok.username}`
+            : 'Chờ kết nối Live';
+        }
+      }
+      if (snap.currentReading && snap.currentReading.queueId !== renderedQueueId) {
+        displayReadingCard(snap.currentReading);
+        if (snap.currentReading.audioUrl) playReading(snap.currentReading);
+      }
+
+      const q = snap.queue || [];
+      queueCount.textContent = q.length;
+      if (q.length === 0) {
+        queueList.innerHTML = '<li><span>Chưa có người trong hàng đợi</span><span class="queue-xu">—</span></li>';
+      } else {
+        queueList.innerHTML = q.slice(0, 3).map((item, idx) => `
+          <li>
+            <span>#${idx + 1} ${escapeHtml(item.nickname)} · ${escapeHtml(formatQueueSummary(item))}</span>
+            <span class="queue-xu">${item.coinsSpent} xu</span>
+          </li>
+        `).join('');
+      }
+    }
+
+    renderIdleGrid();
+
+    socket.on('state:snapshot', renderSnapshot);
+    socket.on('tiktok:status', (tiktok) => renderSnapshot({ tiktok }));
+    socket.on('gift:alert', (alert) => {
+      showGiftToast(`🎁 ${alert.nickname} tặng ${alert.giftName} (+${alert.coins} xu · Số dư: ${alert.newBalance} xu)`);
+    });
+    socket.on('reading:start', playReading);
+    socket.on('reading:stop', () => {
+      stopAudio();
+      activeQueueId = null;
+    });
+  </script>
+</body>
+</html>

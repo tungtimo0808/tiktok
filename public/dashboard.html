@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Điều Khiển — Tử Vi TikTok Live</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --border: #2a2f3d;
+      --gold: #f0c975;
+      --accent: #fe2c55;
+      --green: #2ed573;
+      --text: #eef1f7;
+      --muted: #98a2b3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #202534;
+    }
+    .badge.ok { border-color: rgba(46,213,115,0.5); color: var(--green); }
+    .badge.err { border-color: rgba(254,44,85,0.5); color: #ff7a92; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      flex: 1 1 140px;
+    }
+    input, select {
+      background: #10131b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: #2b3245;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button.primary { background: var(--accent); }
+    button.gold { background: #b58425; }
+    button.green { background: #1e9e54; }
+    a.link-btn {
+      text-decoration: none;
+      background: #252c3d;
+      color: var(--gold);
+      border: 1px solid rgba(240,201,117,0.35);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+    .item {
+      background: #12151e;
+      border: 1px solid #222736;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .item.gift { border-left: 3px solid var(--gold); }
+    .item.reading { border-left: 3px solid var(--green); }
+    .item.system { border-left: 3px solid #60a5fa; }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .notice {
+      font-size: 12px;
+      color: var(--gold);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <div class="title">🔮 Tử Vi Của Tôi × TikTok Live Studio</div>
+        <div class="muted">Kết nối zerodytrash/tiktok-live-connector → Palm_tuvi → OBS Browser Source + Edge Neural TTS</div>
+      </div>
+      <div class="badges">
+        <span id="tiktokBadge" class="badge">TikTok: Chưa kết nối</span>
+        <span id="tuviBadge" class="badge">Palm_tuvi: Đang kiểm tra...</span>
+        <a class="link-btn" href="/overlay" target="_blank">📺 Mở OBS Overlay (9:16)</a>
+        <a class="link-btn" href="/overlay?transparent=1" target="_blank">🪟 Overlay Nền Trong Suốt</a>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Kết nối TikTok Live & Cấu hình -->
+      <div class="card">
+        <h2>1. Kết nối TikTok Live & Cấu hình Palm_tuvi</h2>
+        <div class="row">
+          <label>
+            TikTok @username đang Live
+            <input id="tiktokUser" placeholder="vd: tuvicuatoi_official" />
+          </label>
+          <button class="primary" onclick="connectTikTok()" style="margin-top:16px;">Kết nối Live</button>
+          <button onclick="disconnectTikTok()" style="margin-top:16px;">Ngắt</button>
+        </div>
+
+        <div class="row">
+          <label>
+            Palm_tuvi API URL
+            <input id="tuviUrl" placeholder="http://127.0.0.1:1702" />
+          </label>
+          <label style="max-width:140px;">
+            Xu tối thiểu / lượt
+            <input id="minCoins" type="number" min="0" value="1" />
+          </label>
+        </div>
+
+        <div class="row">
+          <label>
+            Giọng đọc TTS (Edge Neural)
+            <select id="ttsVoice">
+              <option value="vi-VN-HoaiMyNeural">Nữ — Hoài Mỹ (vi-VN-HoaiMyNeural)</option>
+              <option value="vi-VN-NamMinhNeural">Nam — Nam Minh (vi-VN-NamMinhNeural)</option>
+            </select>
+          </label>
+          <label style="max-width:130px;">
+            Tốc độ đọc
+            <select id="ttsRate">
+              <option value="-10%">Chậm (-10%)</option>
+              <option value="+0%" selected>Bình thường</option>
+              <option value="+10%">Nhanh (+10%)</option>
+              <option value="+20%">Rất nhanh (+20%)</option>
+            </select>
+          </label>
+          <button class="gold" onclick="saveConfig()" style="margin-top:16px;">Lưu cấu hình</button>
+        </div>
+        <div id="configMsg" class="notice"></div>
+      </div>
+
+      <!-- Giả lập Test & Điều khiển phát -->
+      <div class="card">
+        <h2>2. Giả lập Test (Không cần mở Live) & Điều khiển OBS</h2>
+        <div class="row">
+          <label>
+            Nick giả lập
+            <input id="simUser" value="minh_anh_95" />
+          </label>
+          <label style="max-width:110px;">
+            Số xu tặng
+            <input id="simCoins" type="number" min="1" value="5" />
+          </label>
+          <button class="gold" onclick="simGift()" style="margin-top:16px;">🎁 Giả lập Tặng Xu</button>
+        </div>
+        <div class="row">
+          <label>
+            Comment mẫu (Tử Vi hoặc Gieo Quẻ Kinh Dịch)
+            <input id="simComment" value="15/08/1995 14h nữ tình duyên" />
+          </label>
+          <button class="green" onclick="simChat()" style="margin-top:16px;">💬 Giả lập Comment</button>
+          <button onclick="manualTrigger()" style="margin-top:16px;">⚡ Lập thẳng (bỏ qua xu)</button>
+        </div>
+        <div class="row">
+          <button onclick="fillSample('15/08/1995 14h nữ tình duyên')">🔮 Mẫu Tử Vi</button>
+          <button onclick="fillSample('quẻ công việc tháng này có thuận lợi không')">☯ Mẫu Kinh Dịch (3 xu)</button>
+          <button onclick="fillSample('gieo quẻ 18 29 tài lộc năm nay thế nào')">☯ Mẫu Mai Hoa Số</button>
+        </div>
+        <div class="row" style="border-top:1px solid var(--border); padding-top:10px; justify-content:space-between;">
+          <div class="muted" id="nowPlayingText">Đang phát: Chưa có lượt nào</div>
+          <div class="row">
+            <button onclick="replayReading()">🔁 Đọc lại</button>
+            <button class="primary" onclick="skipReading()">⏭ Bỏ qua lượt này</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <!-- Hàng đợi & Comment chờ tặng xu -->
+      <div class="card">
+        <h2>⏳ Hàng đợi (<span id="qCount">0</span>) & Chờ tặng xu (<span id="pCount">0</span>)</h2>
+        <div class="muted">Đủ xu → Đang xếp hàng lên OBS:</div>
+        <div id="queueList" class="list"></div>
+        <div class="muted">Đã comment ngày sinh → Chờ tặng đủ xu:</div>
+        <div id="pendingList" class="list"></div>
+      </div>
+
+      <!-- Sổ Xu Người Xem -->
+      <div class="card">
+        <h2>💰 Sổ Xu Người Xem (SQLite)</h2>
+        <div id="walletList" class="list"></div>
+      </div>
+
+      <!-- Luồng Chat & Gift Thời Gian Thực -->
+      <div class="card">
+        <h2>📡 Luồng Chat & Gift trực tiếp</h2>
+        <div id="feedList" class="list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    let feedItems = [];
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function setMsg(text) {
+      document.getElementById('configMsg').textContent = text;
+    }
+
+    async function api(url, body) {
+      const res = await fetch(url, {
+        method: body ? 'POST' : 'GET',
+        headers: { 'Content-Type': 'application/json' },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+      return res.json();
+    }
+
+    async function loadInitialStatus() {
+      const data = await api('/api/status');
+      renderTuviHealth(data.tuviHealth);
+      renderSnapshot(data);
+    }
+
+    function renderTuviHealth(h) {
+      const el = document.getElementById('tuviBadge');
+      if (h && h.ok) {
+        el.textContent = 'Palm_tuvi: Đã kết nối ✓';
+        el.className = 'badge ok';
+      } else {
+        el.textContent = 'Palm_tuvi: Chưa chạy (kiểm tra :1702 / :6868)';
+        el.className = 'badge err';
+      }
+    }
+
+    function renderTikTokStatus(tt) {
+      const el = document.getElementById('tiktokBadge');
+      if (!tt) return;
+      if (tt.state === 'connected') {
+        el.textContent = `TikTok: @${tt.username} · ${tt.viewerCount || 0} mắt xem ✓`;
+        el.className = 'badge ok';
+      } else if (tt.state === 'connecting') {
+        el.textContent = `TikTok: Đang kết nối @${tt.username}...`;
+        el.className = 'badge';
+      } else if (tt.state === 'error') {
+        el.textContent = `TikTok Lỗi: ${tt.lastError || 'Không kết nối được'}`;
+        el.className = 'badge err';
+      } else {
+        el.textContent = 'TikTok: Chưa kết nối';
+        el.className = 'badge';
+      }
+    }
+
+    function renderFeed() {
+      const el = document.getElementById('feedList');
+      el.innerHTML = feedItems.slice(0, 50).map((f) => `
+        <div class="item ${esc(f.type)}">
+          <div class="item-head">
+            <span>${esc(f.nickname || f.uniqueId || 'Hệ thống')}</span>
+            <span class="muted">${new Date(f.timestamp).toLocaleTimeString('vi-VN')}</span>
+          </div>
+          <div>${esc(f.text)}</div>
+        </div>
+      `).join('') || '<div class="muted">Chưa có sự kiện nào</div>';
+    }
+
+    function renderSnapshot(snap) {
+      if (snap.config) {
+        if (!document.getElementById('tiktokUser').value && snap.config.tiktokUsername) {
+          document.getElementById('tiktokUser').value = snap.config.tiktokUsername;
+        }
+        document.getElementById('tuviUrl').value = snap.config.tuviApiBaseUrl || '';
+        document.getElementById('minCoins').value = snap.config.minCoinsPerReading ?? 1;
+        document.getElementById('ttsVoice').value = snap.config.ttsVoice || 'vi-VN-HoaiMyNeural';
+        document.getElementById('ttsRate').value = snap.config.ttsRate || '+0%';
+      }
+      if (snap.tiktok) renderTikTokStatus(snap.tiktok);
+
+      if (snap.currentReading) {
+        document.getElementById('nowPlayingText').textContent =
+          `Đang phát: ${snap.currentReading.scriptTitle} (${snap.currentReading.ttsProvider})`;
+      }
+
+      const formatReq = (r) => r.kind === 'kinh_dich'
+        ? `☯ Kinh Dịch (${r.method}): "${r.question}"`
+        : `🔮 ${r.day}/${r.month}/${r.year}${r.calendarType === 'lunar' ? ' ÂL' : ''} · ${r.hourLabel} · ${r.gender} · ${r.topicLabel}`;
+
+      const q = snap.queue || [];
+      document.getElementById('qCount').textContent = q.length;
+      document.getElementById('queueList').innerHTML = q.map((item, idx) => `
+        <div class="item reading">
+          <div class="item-head">
+            <span>#${idx + 1} ${esc(item.nickname)} (@${esc(item.uniqueId)})</span>
+            <span>${item.coinsSpent} xu</span>
+          </div>
+          <div class="muted">${esc(formatReq(item.request))}</div>
+        </div>
+      `).join('') || '<div class="muted">Trống</div>';
+
+      const pending = snap.pendingComments || [];
+      document.getElementById('pCount').textContent = pending.length;
+      document.getElementById('pendingList').innerHTML = pending.map((p) => `
+        <div class="item system">
+          <div class="item-head">
+            <span>${esc(p.nickname)} (@${esc(p.uniqueId)})</span>
+            <span>Chờ tặng xu</span>
+          </div>
+          <div class="muted">${esc(formatReq(p.request))}</div>
+        </div>
+      `).join('') || '<div class="muted">Không có</div>';
+
+      const wallets = snap.wallets || [];
+      document.getElementById('walletList').innerHTML = wallets.map((w) => `
+        <div class="item gift">
+          <div class="item-head">
+            <span>${esc(w.nickname)} (@${esc(w.uniqueId)})</span>
+            <span style="color:var(--gold)">Còn ${w.coinBalance} xu</span>
+          </div>
+          <div class="muted">Tổng tặng: ${w.totalCoinsGifted} xu · Đã luận: ${w.totalReadings} lượt</div>
+        </div>
+      `).join('') || '<div class="muted">Chưa có ai tặng xu</div>';
+
+      if (Array.isArray(snap.recentFeed)) {
+        feedItems = snap.recentFeed;
+        renderFeed();
+      }
+    }
+
+    async function connectTikTok() {
+      const username = document.getElementById('tiktokUser').value.trim();
+      setMsg('Đang kết nối TikTok Live...');
+      const res = await api('/api/tiktok/connect', { username });
+      setMsg(res.success ? `Đã kết nối @${username}!` : `Lỗi: ${res.error}`);
+      renderTikTokStatus(res.status);
+    }
+
+    async function disconnectTikTok() {
+      const res = await api('/api/tiktok/disconnect', {});
+      setMsg('Đã ngắt kết nối TikTok Live.');
+      renderTikTokStatus(res.status);
+    }
+
+    async function saveConfig() {
+      const res = await api('/api/config', {
+        tuviApiBaseUrl: document.getElementById('tuviUrl').value.trim(),
+        minCoinsPerReading: Number(document.getElementById('minCoins').value),
+        ttsVoice: document.getElementById('ttsVoice').value,
+        ttsRate: document.getElementById('ttsRate').value,
+      });
+      renderTuviHealth(res.tuviHealth);
+      setMsg(res.success ? 'Đã lưu cấu hình!' : 'Lỗi lưu cấu hình');
+    }
+
+    function fillSample(text) {
+      document.getElementById('simComment').value = text;
+    }
+
+    async function simGift() {
+      const uniqueId = document.getElementById('simUser').value.trim();
+      const coins = Number(document.getElementById('simCoins').value || 1);
+      await api('/api/simulate/gift', { uniqueId, nickname: uniqueId, giftName: 'Hoa Hồng', coins, repeatCount: coins });
+      setMsg(`Đã giả lập @${uniqueId} tặng ${coins} xu.`);
+    }
+
+    async function simChat() {
+      const uniqueId = document.getElementById('simUser').value.trim();
+      const comment = document.getElementById('simComment').value.trim();
+      await api('/api/simulate/chat', { uniqueId, nickname: uniqueId, comment });
+      setMsg(`Đã giả lập comment của @${uniqueId}.`);
+    }
+
+    async function manualTrigger() {
+      const nickname = document.getElementById('simUser').value.trim() || 'Khách mời';
+      const comment = document.getElementById('simComment').value.trim();
+      const res = await api('/api/queue/manual', { uniqueId: nickname, nickname, comment });
+      setMsg(res.success ? 'Đã đưa vào hàng đợi lập lá số!' : `Lỗi: ${res.error}`);
+    }
+
+    async function skipReading() {
+      await api('/api/playback/skip', {});
+      setMsg('Đã bỏ qua lượt đang đọc.');
+    }
+
+    async function replayReading() {
+      await api('/api/playback/replay', {});
+      setMsg('Đang phát lại lượt hiện tại trên OBS Overlay.');
+    }
+
+    socket.on('state:snapshot', renderSnapshot);
+    socket.on('tiktok:status', renderTikTokStatus);
+    socket.on('feed:event', (ev) => {
+      feedItems = [ev, ...feedItems].slice(0, 80);
+      renderFeed();
+    });
+    socket.on('reading:start', (payload) => {
+      document.getElementById('nowPlayingText').textContent =
+        `Đang phát: ${payload.scriptTitle} (${payload.ttsProvider})`;
+    });
+
+    loadInitialStatus();
+  </script>
+</body>
+</html>

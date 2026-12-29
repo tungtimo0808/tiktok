@@ -1,0 +1,243 @@
+import 'dotenv/config';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import cors from 'cors';
+import express from 'express';
+import { Server as SocketIOServer } from 'socket.io';
+import { parseLiveComment } from './parser/birthParser.js';
+import { ReadingOrchestrator } from './services/readingOrchestrator.js';
+import { TikTokService } from './services/tiktokService.js';
+import { TtsService } from './services/ttsService.js';
+import { TuViClient } from './services/tuviClient.js';
+import { LedgerStore } from './store/ledgerStore.js';
+import type { RuntimeConfig } from './types.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+const DATA_DIR = path.join(ROOT_DIR, 'data');
+
+const PORT = Number(process.env.PORT || 3456);
+
+const initialConfig: RuntimeConfig = {
+  tiktokUsername: (process.env.TIKTOK_USERNAME || '').trim(),
+  tuviApiBaseUrl: (process.env.TUVI_API_BASE_URL || 'http://127.0.0.1:1702').trim(),
+  minCoinsPerReading: Math.max(0, Number(process.env.MIN_COINS_PER_READING ?? 1)),
+  pendingCommentTtlMinutes: Math.max(1, Number(process.env.PENDING_COMMENT_TTL_MINUTES ?? 30)),
+  ttsVoice: (process.env.TTS_VOICE || 'vi-VN-HoaiMyNeural').trim(),
+  ttsRate: (process.env.TTS_RATE || '+0%').trim(),
+  autoPlay: true,
+};
+
+const store = new LedgerStore(path.join(DATA_DIR, 'tiktok_tuvi.sqlite'));
+const tuviClient = new TuViClient({
+  baseUrl: initialConfig.tuviApiBaseUrl,
+  internalSecret: process.env.TUVI_INTERNAL_SECRET,
+  internalEngineSecret: process.env.TUVI_INTERNAL_ENGINE_SECRET,
+});
+const ttsService = new TtsService(path.join(DATA_DIR, 'tts_cache'));
+const tiktokService = new TikTokService(process.env.EULERSTREAM_API_KEY);
+const orchestrator = new ReadingOrchestrator({
+  store,
+  tuviClient,
+  ttsService,
+  config: initialConfig,
+});
+
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: '1mb' }));
+app.use(express.static(PUBLIC_DIR));
+
+const server = http.createServer(app);
+const io = new SocketIOServer(server, {
+  cors: { origin: '*' },
+});
+
+// Wire TikTok events -> Orchestrator
+tiktokService.on('chat', (chat) => orchestrator.handleChat(chat));
+tiktokService.on('gift', (gift) => orchestrator.handleGift(gift));
+tiktokService.on('status', (status) => io.emit('tiktok:status', status));
+
+// Wire Orchestrator events -> Socket.IO (OBS Overlay & Dashboard)
+orchestrator.on('stateChanged', () => {
+  io.emit('state:snapshot', {
+    ...orchestrator.getSnapshot(),
+    tiktok: tiktokService.getStatus(),
+  });
+});
+orchestrator.on('feed', (event) => io.emit('feed:event', event));
+orchestrator.on('giftAlert', (alert) => io.emit('gift:alert', alert));
+orchestrator.on('reading:start', (payload) => io.emit('reading:start', payload));
+orchestrator.on('reading:stop', () => io.emit('reading:stop'));
+
+io.on('connection', (socket) => {
+  socket.emit('state:snapshot', {
+    ...orchestrator.getSnapshot(),
+    tiktok: tiktokService.getStatus(),
+  });
+
+  socket.on('reading:finished', (data: { queueId?: string } | undefined) => {
+    orchestrator.notifyPlaybackFinished(data?.queueId);
+  });
+});
+
+// Pages
+app.get('/', (_req, res) => {
+  res.redirect('/dashboard');
+});
+app.get('/dashboard', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'dashboard.html'));
+});
+app.get('/overlay', (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'overlay.html'));
+});
+
+// Audio endpoint for OBS Browser Source
+app.get('/api/tts/:audioFile', (req, res) => {
+  const audioId = String(req.params.audioFile || '').replace(/\.mp3$/i, '');
+  const filePath = ttsService.getAudioFilePath(audioId);
+  if (!filePath) {
+    res.status(404).json({ success: false, error: 'Không tìm thấy file âm thanh TTS' });
+    return;
+  }
+  res.setHeader('Content-Type', 'audio/mpeg');
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.sendFile(filePath);
+});
+
+// Status & Health
+app.get('/api/status', async (_req, res) => {
+  const tuviHealth = await tuviClient.healthCheck();
+  res.json({
+    success: true,
+    tuviHealth,
+    tiktok: tiktokService.getStatus(),
+    ...orchestrator.getSnapshot(),
+  });
+});
+
+// TikTok connect / disconnect
+app.post('/api/tiktok/connect', async (req, res) => {
+  const username = String(req.body?.username || '').trim();
+  if (!username) {
+    res.status(400).json({ success: false, error: 'Thiếu username TikTok' });
+    return;
+  }
+  orchestrator.updateConfig({ tiktokUsername: username.replace(/^@/, '') });
+  try {
+    const status = await tiktokService.connect(username);
+    res.json({ success: true, status });
+  } catch (err) {
+    res.status(502).json({
+      success: false,
+      error: err instanceof Error ? err.message : 'Không kết nối được TikTok Live',
+      status: tiktokService.getStatus(),
+    });
+  }
+});
+
+app.post('/api/tiktok/disconnect', async (_req, res) => {
+  await tiktokService.disconnect();
+  res.json({ success: true, status: tiktokService.getStatus() });
+});
+
+// Runtime Config
+app.post('/api/config', async (req, res) => {
+  const body = req.body || {};
+  const updated = orchestrator.updateConfig({
+    ...(body.tuviApiBaseUrl !== undefined ? { tuviApiBaseUrl: String(body.tuviApiBaseUrl) } : {}),
+    ...(body.minCoinsPerReading !== undefined ? { minCoinsPerReading: Number(body.minCoinsPerReading) } : {}),
+    ...(body.pendingCommentTtlMinutes !== undefined ? { pendingCommentTtlMinutes: Number(body.pendingCommentTtlMinutes) } : {}),
+    ...(body.ttsVoice !== undefined ? { ttsVoice: String(body.ttsVoice) } : {}),
+    ...(body.ttsRate !== undefined ? { ttsRate: String(body.ttsRate) } : {}),
+    ...(body.autoPlay !== undefined ? { autoPlay: Boolean(body.autoPlay) } : {}),
+  });
+  const tuviHealth = await tuviClient.healthCheck();
+  res.json({ success: true, config: updated, tuviHealth });
+});
+
+// Mock Simulator (test tặng xu & comment không cần lên Live thật)
+app.post('/api/simulate/gift', (req, res) => {
+  const uniqueId = String(req.body?.uniqueId || 'khach_test').trim();
+  const nickname = String(req.body?.nickname || uniqueId).trim();
+  const giftName = String(req.body?.giftName || 'Hoa Hồng').trim();
+  const coins = Math.max(1, Number(req.body?.coins || 1));
+  const repeatCount = Math.max(1, Number(req.body?.repeatCount || 1));
+
+  orchestrator.handleGift({
+    uniqueId,
+    nickname,
+    avatarUrl: '',
+    giftName,
+    repeatCount,
+    coins,
+  });
+
+  res.json({ success: true });
+});
+
+app.post('/api/simulate/chat', (req, res) => {
+  const uniqueId = String(req.body?.uniqueId || 'khach_test').trim();
+  const nickname = String(req.body?.nickname || uniqueId).trim();
+  const comment = String(req.body?.comment || '').trim();
+  if (!comment) {
+    res.status(400).json({ success: false, error: 'Thiếu nội dung comment' });
+    return;
+  }
+
+  orchestrator.handleChat({
+    uniqueId,
+    nickname,
+    avatarUrl: '',
+    comment,
+  });
+
+  res.json({ success: true });
+});
+
+// Host bấm lập lá số / gieo quẻ thủ công
+app.post('/api/queue/manual', (req, res) => {
+  const nickname = String(req.body?.nickname || 'Khách mời').trim();
+  const comment = String(req.body?.comment || '').trim();
+  const parsed = parseLiveComment(comment);
+  if (!parsed.matched || !parsed.data) {
+    res.status(400).json({
+      success: false,
+      error: parsed.hint || 'Sai định dạng! Tử Vi: 15/08/1995 14h nam · Kinh Dịch: quẻ công việc tháng này',
+    });
+    return;
+  }
+  const item = orchestrator.enqueueManual({
+    uniqueId: String(req.body?.uniqueId || 'host_manual'),
+    nickname,
+    request: parsed.data,
+  });
+  res.json({ success: true, item });
+});
+
+// Playback Controls
+app.post('/api/playback/skip', (_req, res) => {
+  orchestrator.skipCurrent();
+  res.json({ success: true });
+});
+
+app.post('/api/playback/replay', (_req, res) => {
+  orchestrator.replayCurrent();
+  res.json({ success: true });
+});
+
+server.listen(PORT, () => {
+  console.log(`\n🔮 TuVi TikTok Live Server đã chạy tại: http://localhost:${PORT}`);
+  console.log(`   📺 OBS Browser Source (9:16): http://localhost:${PORT}/overlay`);
+  console.log(`   🎛️  Dashboard điều khiển:     http://localhost:${PORT}/dashboard`);
+  console.log(`   🔗 Palm_tuvi API:            ${initialConfig.tuviApiBaseUrl}\n`);
+
+  if (initialConfig.tiktokUsername) {
+    tiktokService.connect(initialConfig.tiktokUsername).catch((err) => {
+      console.warn('[Startup] Chưa kết nối được TikTok Live lúc khởi động:', err instanceof Error ? err.message : err);
+    });
+  }
+});

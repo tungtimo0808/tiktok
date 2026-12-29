@@ -1,0 +1,19 @@
+services:
+  tuvi-tiktok-live:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tuvi-tiktok-live
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3456}:3456"
+    env_file:
+      - .env
+    environment:
+      - PORT=3456
+    volumes:
+      # Lưu bền vững sổ xu SQLite & cache giọng đọc MP3 khi restart container
+      - ./data:/app/data
+    extra_hosts:
+      # Cho phép gọi Palm_tuvi chạy local trên máy chủ qua http://host.docker.internal:6868
+      - "host.docker.internal:host-gateway"
