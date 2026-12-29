@@ -305,41 +305,41 @@
       flex-direction: column;
     }
 
-    /* Biển tiêu đề giữa khung Sơn Thủy: tuvicuatoi.com hòa mịn không viền cắt */
+    /* Biển tiêu đề giữa khung Sơn Thủy: tuvicuatoi.com to, nổi bật, hòa mịn */
     .plaque-brand {
       position: absolute;
-      top: 6.55%;
-      left: 33.4%;
-      width: 33.2%;
-      height: 7.3%;
-      background: radial-gradient(ellipse at center, #f6eedb 70%, #f2e5ca 100%);
-      box-shadow: 0 0 0.9cqw 0.45cqw #f3e6cb;
-      border-radius: 1.2cqw;
+      top: 6.05%;
+      left: 31.6%;
+      width: 36.8%;
+      height: 8.2%;
+      background: radial-gradient(ellipse at center, #f6eedb 72%, #f2e5ca 100%);
+      box-shadow: 0 0 0.8cqw 0.35cqw #f3e6cb;
+      border-radius: 1.4cqw;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.85cqw;
+      gap: 0.9cqw;
       pointer-events: none;
       z-index: 5;
     }
 
     .plaque-brand-text {
       font-family: var(--font-serif);
-      font-size: 3.25cqw;
+      font-size: 4.15cqw;
       font-weight: 800;
-      color: #143326;
-      letter-spacing: 0.03cqw;
+      color: #122e22;
+      letter-spacing: 0.02cqw;
       text-shadow: 0 0.08cqw 0 rgba(255, 255, 255, 0.65);
     }
 
     .plaque-brand-seal {
-      width: 2.6cqw;
-      height: 2.6cqw;
-      border: 0.18cqw solid #a92824;
-      border-radius: 0.35cqw;
+      width: 3.1cqw;
+      height: 3.1cqw;
+      border: 0.2cqw solid #a92824;
+      border-radius: 0.4cqw;
       color: #a92824;
       font-family: var(--font-serif);
-      font-size: 1.65cqw;
+      font-size: 2cqw;
       font-weight: 800;
       display: grid;
       place-items: center;
@@ -1443,7 +1443,7 @@
         renderTuViChart(payload);
       }
       readingTitle.textContent = payload.scriptTitle;
-      readingText.textContent = payload.displaySummary || payload.spokenScript;
+      readingText.textContent = payload.spokenScript;
       readingText.scrollTop = 0;
       updateHighlightStrip(payload);
     }

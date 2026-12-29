@@ -44,21 +44,21 @@ function humanizePersonalityText(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Loại bỏ mở đầu kiểu "Người có [Sao] tọa thủ tại cung Mệnh..." -> "Bạn là người..."
+  // Loại bỏ mở đầu kiểu "Người có (sao) [Sao] tọa thủ tại cung Mệnh..." -> "Bạn là người..."
   text = text
     .replace(
-      /^Người có\s+[^,.]{2,35}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+Mệnh\s+(?:sở hữu|mang trong mình|có)\s+/i,
+      /^Người có\s+(?:sao\s+)?[^,.]{2,40}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+Mệnh\s+(?:sở hữu|mang trong mình|mang|có)\s+/i,
       'Bạn là người có ',
     )
     .replace(
-      /^[^,.]{2,35}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+Mệnh\s+(?:ban tặng cho bạn|mang đến cho bạn|giúp bạn có|tạo cho bạn|khiến bạn có)\s+/i,
+      /^(?:Sao\s+)?[^,.]{2,40}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+Mệnh\s+(?:ban tặng cho bạn|mang đến cho bạn|giúp bạn có|tạo cho bạn|khiến bạn có|mang)\s+/i,
       'Bạn là người có ',
     )
     .replace(
-      /^Khi\s+[^,.]{2,35}\s+(?:tọa thủ|ngự|an|đóng|cư|chiếu)[^,.]*cung\s+Mệnh[^,.]*,\s*/i,
+      /^Khi\s+(?:sao\s+)?[^,.]{2,40}\s+(?:tọa thủ|ngự|an|đóng|cư|chiếu)[^,.]*cung\s+Mệnh[^,.]*,\s*/i,
       '',
     )
-    .replace(/\b(?:tại\s+)?cung\s+Mệnh\b/gi, 'trong tính cách')
+    .replace(/\b(?:tại\s+)?cung\s+Mệnh\b/gi, 'trong bản tính')
     .replace(/\blá số\s+(?:của\s+)?bạn\b/gi, 'bạn')
     .replace(/\s+/g, ' ')
     .trim();
