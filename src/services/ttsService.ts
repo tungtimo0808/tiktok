@@ -80,7 +80,11 @@ export class TtsService {
   private async tryVieNeuTts(text: string, voice: string): Promise<Buffer | null> {
     if (!this.vieneuUrl) return null;
     try {
-      const voiceName = voice.startsWith('vieneu:') ? voice.slice(7) : this.vieneuVoice;
+      const voiceName = voice.startsWith('vieneu:')
+        ? voice.slice(7)
+        : /NamMinh|male/i.test(voice)
+          ? 'Thiện Minh'
+          : this.vieneuVoice;
       const res = await fetch(`${this.vieneuUrl}/tts`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

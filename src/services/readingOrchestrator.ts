@@ -272,6 +272,26 @@ export class ReadingOrchestrator extends EventEmitter {
     this.emit('reading:start', this.currentReading);
   }
 
+  public async switchVoiceRealtime(ttsVoice: string): Promise<LiveReadingPayload | null> {
+    this.updateConfig({ ttsVoice });
+    if (!this.currentReading) return null;
+
+    const ttsResult = await this.ttsService.synthesize(
+      this.currentReading.spokenScript,
+      this.config.ttsVoice,
+      this.config.ttsRate,
+    );
+
+    this.currentReading = {
+      ...this.currentReading,
+      audioUrl: ttsResult?.audioUrl ?? null,
+      ttsProvider: ttsResult ? ttsResult.provider : 'browser-fallback',
+    };
+    this.emit('reading:start', this.currentReading);
+    this.emit('stateChanged');
+    return this.currentReading;
+  }
+
   private async kickWorker(): Promise<void> {
     if (this.isProcessing || !this.config.autoPlay) return;
     const next = this.queue.shift();

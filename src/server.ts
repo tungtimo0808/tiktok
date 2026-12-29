@@ -243,6 +243,16 @@ app.post('/api/playback/rate', (req, res) => {
   res.json({ success: true, playbackRate, ttsRate });
 });
 
+app.post('/api/playback/voice', async (req, res) => {
+  const ttsVoice = String(req.body?.ttsVoice || '').trim();
+  if (!ttsVoice) {
+    res.status(400).json({ success: false, error: 'Thiếu ttsVoice' });
+    return;
+  }
+  const updated = await orchestrator.switchVoiceRealtime(ttsVoice);
+  res.json({ success: true, ttsVoice, currentReading: updated });
+});
+
 server.listen(PORT, () => {
   console.log(`\n🔮 TuVi TikTok Live Server đã chạy tại: http://localhost:${PORT}`);
   console.log(`   📺 OBS Browser Source (9:16): http://localhost:${PORT}/overlay`);

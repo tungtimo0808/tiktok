@@ -221,12 +221,14 @@
 
         <div class="row">
           <label>
-            Giọng đọc TTS (VieNeu / Edge Neural)
-            <select id="ttsVoice">
-              <option value="vi-VN-HoaiMyNeural">Nữ — Hoài Mỹ (vi-VN-HoaiMyNeural)</option>
-              <option value="vi-VN-NamMinhNeural">Nam — Nam Minh (vi-VN-NamMinhNeural)</option>
+            Giọng đọc Realtime (đổi Nam / Nữ áp dụng ngay)
+            <select id="ttsVoice" onchange="setRealtimeVoice(this.value)">
+              <option value="vi-VN-HoaiMyNeural">👩 Nữ — Hoài Mỹ / Ngọc Linh</option>
+              <option value="vi-VN-NamMinhNeural">👨 Nam — Nam Minh / Thiện Minh</option>
             </select>
           </label>
+          <button id="btnVoiceFemale" onclick="setRealtimeVoice('vi-VN-HoaiMyNeural')" style="margin-top:16px;">👩 Giọng Nữ</button>
+          <button id="btnVoiceMale" onclick="setRealtimeVoice('vi-VN-NamMinhNeural')" style="margin-top:16px;">👨 Giọng Nam</button>
           <button class="gold" onclick="saveConfig()" style="margin-top:16px;">Lưu cấu hình</button>
         </div>
 
@@ -476,6 +478,16 @@
       const res = await api('/api/playback/rate', { playbackRate: r });
       if (res.success) {
         setMsg(`⚡ Đã chỉnh tốc độ đọc realtime sang ${r.toFixed(2)}x (áp dụng ngay trên OBS)!`);
+      }
+    }
+
+    async function setRealtimeVoice(voice) {
+      document.getElementById('ttsVoice').value = voice;
+      const isMale = /NamMinh|male/i.test(voice);
+      setMsg(`⏳ Đang chuyển sang ${isMale ? 'Giọng Nam' : 'Giọng Nữ'} realtime...`);
+      const res = await api('/api/playback/voice', { ttsVoice: voice });
+      if (res.success) {
+        setMsg(`🎙️ Đã chuyển sang ${isMale ? 'Giọng Nam (Nam Minh / Thiện Minh)' : 'Giọng Nữ (Hoài Mỹ / Ngọc Linh)'} ngay trên OBS!`);
       }
     }
 
