@@ -202,12 +202,21 @@
         <div class="row">
           <label>
             Palm_tuvi API URL
-            <input id="tuviUrl" placeholder="http://127.0.0.1:1702" />
+            <input id="tuviUrl" placeholder="https://tuvicuatoi.com" />
           </label>
-          <label style="max-width:140px;">
-            Xu tối thiểu / lượt
+          <label style="max-width:150px;">
+            Xu tối thiểu (0 = Free)
             <input id="minCoins" type="number" min="0" value="1" />
           </label>
+        </div>
+
+        <div class="row">
+          <span class="muted">Chọn nhanh mốc xu:</span>
+          <button class="green" onclick="setMinCoinsPreset(0)">✨ Miễn phí (0 xu)</button>
+          <button onclick="setMinCoinsPreset(1)">🌹 1 xu</button>
+          <button onclick="setMinCoinsPreset(5)">5 xu</button>
+          <button onclick="setMinCoinsPreset(10)">10 xu</button>
+          <button onclick="setMinCoinsPreset(50)">50 xu</button>
         </div>
 
         <div class="row">
@@ -436,6 +445,14 @@
       const res = await api('/api/tiktok/disconnect', {});
       setMsg('Đã ngắt kết nối TikTok Live.');
       renderTikTokStatus(res.status);
+    }
+
+    async function setMinCoinsPreset(coins) {
+      document.getElementById('minCoins').value = coins;
+      await saveConfig();
+      setMsg(coins === 0
+        ? 'Đã bật chế độ MIỄN PHÍ (0 xu): ai comment đúng mẫu cũng tự động lên lá số!'
+        : `Đã đặt mốc tối thiểu ${coins} xu / lượt luận giải!`);
     }
 
     async function saveConfig() {

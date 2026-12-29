@@ -941,9 +941,9 @@
       <div class="box">
         <div class="box-head">
           <span class="box-title">Cú pháp lên sóng</span>
-          <span class="coin-chip">🎁 ≥ <span id="minCoinsGuide">1</span> xu</span>
+          <span class="coin-chip" id="coinChipBadge">🎁 ≥ <span id="minCoinsGuide">1</span> xu</span>
         </div>
-        <div class="guide-line">Tự lưu số dư xu theo nick · Hỗ trợ cả Tử Vi &amp; Kinh Dịch:</div>
+        <div class="guide-line" id="guideLineText">Tự lưu số dư xu theo nick · Hỗ trợ cả Tử Vi &amp; Kinh Dịch:</div>
         <div class="syntax-row">
           <span class="syntax-pill">15/08/1995 14h nam</span>
           <span class="syntax-pill">quẻ công việc tháng này</span>
@@ -1327,8 +1327,17 @@
 
     function renderSnapshot(snap) {
       if (snap.config) {
-        minCoinsGuide.textContent = snap.config.minCoinsPerReading;
-        minCoinsInline.textContent = snap.config.minCoinsPerReading;
+        const minC = Number(snap.config.minCoinsPerReading ?? 0);
+        const coinChip = document.getElementById('coinChipBadge');
+        const guideLine = document.getElementById('guideLineText');
+        if (minC <= 0) {
+          if (coinChip) coinChip.textContent = '✨ MIỄN PHÍ';
+          if (guideLine) guideLine.textContent = 'Comment miễn phí đúng mẫu để lên lá số Tử Vi & Kinh Dịch ngay:';
+        } else {
+          if (coinChip) coinChip.textContent = `🎁 ≥ ${minC} xu`;
+          if (guideLine) guideLine.textContent = 'Tự lưu số dư xu theo nick · Hỗ trợ cả Tử Vi & Kinh Dịch:';
+        }
+        if (minCoinsInline) minCoinsInline.textContent = minC;
         currentPlaybackRate = parsePlaybackRate(snap.config.ttsRate || '+20%');
         audioEl.playbackRate = currentPlaybackRate;
       }

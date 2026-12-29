@@ -1,5 +1,6 @@
 import type {
   KinhDichCastData,
+  PalaceData,
   ParsedBirthInfo,
   ParsedKinhDichInfo,
   ReadingTopic,
@@ -28,13 +29,30 @@ export interface KinhDichReadingOutput {
   scriptSegments: string[];
 }
 
-const TOPIC_TO_CODE: Record<ReadingTopic, string> = {
-  tong_quan: 'CD01',
-  cong_danh: 'CD02',
-  tinh_duyen: 'CD03',
-  tai_loc: 'CD04',
-  suc_khoe: 'CD05',
-  nam_nay: 'tieu_van',
+const STAR_TRAITS: Record<string, string> = {
+  'Tử Vi': 'có khí chất dẫn dắt, trọng uy tín và dễ nắm vị thế chủ động',
+  'Thiên Cơ': 'đầu óc linh hoạt, mưu lược sắc sảo và hợp công việc trí óc',
+  'Thái Dương': 'tính tình quang minh, nhiệt huyết và dễ tỏa sáng trước đám đông',
+  'Vũ Khúc': 'thực tế, quyết đoán, có duyên quản lý tài chính và tích lũy bền vững',
+  'Thiên Đồng': 'ôn hòa, giàu phúc khí, sống tình cảm và khéo thích nghi',
+  'Liêm Trinh': 'cá tính mạnh, thẳng thắn, có năng lực tổ chức và sức hút riêng',
+  'Thiên Phủ': 'điềm đạm, chắc chắn, có lộc giữ của và biết tính đường dài',
+  'Thái Âm': 'tinh tế, sâu sắc, hợp lĩnh vực nghệ thuật, tài chính hoặc bất động sản',
+  'Tham Lang': 'tài hoa, giỏi giao tiếp, nhiều hoài bão và biết nắm bắt cơ hội',
+  'Cự Môn': 'khẩu tài sắc bén, tư duy phân tích sâu và hợp nghề tư vấn, giảng dạy',
+  'Thiên Tướng': 'trượng nghĩa, đáng tin cậy, dễ được quý nhân nâng đỡ và trọng dụng',
+  'Thiên Lương': 'chín chắn, sống có nguyên tắc, có duyên che chở và giúp đỡ người khác',
+  'Thất Sát': 'bản lĩnh độc lập, dám đột phá và càng qua thử thách càng vững vàng',
+  'Phá Quân': 'tiên phong đổi mới, giàu năng lượng khai phá và không ngại thay đổi',
+};
+
+const TOPIC_PALACE_KEYWORD: Record<ReadingTopic, string> = {
+  tong_quan: 'mệnh',
+  tinh_duyen: 'phu thê',
+  tai_loc: 'tài bạch',
+  cong_danh: 'quan lộc',
+  suc_khoe: 'tật ách',
+  nam_nay: 'mệnh',
 };
 
 function cleanForSpeech(raw: string): string {
@@ -68,86 +86,110 @@ function splitIntoSegments(text: string, maxLen = 170): string[] {
   return segments.length > 0 ? segments : [text];
 }
 
-function pickUnlockedReadingExcerpt(readData: Record<string, unknown> | null, topic: ReadingTopic): string {
-  if (!readData) return '';
-
-  const selected = readData.selectedTopic as
-    | { isUnlocked?: boolean; summary?: string; items?: Array<{ content?: string }> }
-    | undefined;
-  if (selected && selected.isUnlocked === true) {
-    const parts: string[] = [];
-    if (selected.summary) parts.push(cleanForSpeech(selected.summary));
-    if (Array.isArray(selected.items)) {
-      for (const item of selected.items.slice(0, 2)) {
-        if (item?.content) {
-          const cleaned = cleanForSpeech(item.content);
-          if (cleaned && !cleaned.endsWith('...') && !parts.includes(cleaned)) {
-            parts.push(cleaned);
-          }
-        }
-      }
-    }
-    const joined = parts.join(' ').trim();
-    if (joined.length >= 40 && !joined.endsWith('...')) return joined.slice(0, 560);
-  }
-
-  const overview = readData.overview as
-    | Array<{ isUnlocked?: boolean; topicCode?: string; summary?: string; items?: Array<{ content?: string }> }>
-    | undefined;
-  if (Array.isArray(overview) && overview.length > 0) {
-    const code = TOPIC_TO_CODE[topic];
-    const matched =
-      overview.find((s) => s.topicCode === code && s.isUnlocked === true) ||
-      overview.find((s) => s.isUnlocked === true);
-    if (matched) {
-      const text = cleanForSpeech(matched?.items?.[0]?.content || matched?.summary || '');
-      if (text.length >= 30 && !text.endsWith('...')) return text.slice(0, 560);
-    }
-  }
-
-  return '';
+function findPalace(chart: TuViChart, keyword: string): PalaceData | undefined {
+  const target = keyword.toLowerCase();
+  return Object.values(chart.palaces || {}).find((p) =>
+    p.name.toLowerCase().includes(target),
+  );
 }
 
-function buildPalmTuViSpokenScript(
+function describePalaceStars(palace: PalaceData | undefined): {
+  namesText: string;
+  traitText: string;
+  highlightGood: string;
+  highlightBad: string;
+} {
+  if (!palace) {
+    return { namesText: '', traitText: '', highlightGood: '', highlightBad: '' };
+  }
+  const mains = palace.mainStars || [];
+  const namesText = mains.length > 0
+    ? mains.map((s) => s.name).join(' và ')
+    : 'Vô Chính Diệu';
+
+  const primaryStar = mains[0]?.name || '';
+  const traitText = primaryStar && STAR_TRAITS[primaryStar]
+    ? STAR_TRAITS[primaryStar]
+    : 'linh hoạt, dễ thích ứng với hoàn cảnh và cần mượn lực từ tam phương chiếu về';
+
+  const goodPriority = ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Lộc Tồn', 'Thiên Mã', 'Đào Hoa', 'Hồng Loan', 'Thiên Khôi', 'Thiên Việt', 'Tả Phù', 'Hữu Bật', 'Văn Xương', 'Văn Khúc'];
+  const badPriority = ['Hóa Kỵ', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Cô Thần', 'Quả Tú'];
+
+  const allLucky = palace.luckyStars || [];
+  const allBad = palace.badStars || [];
+  const matchedGood = allLucky.filter((s) => goodPriority.some((g) => s.includes(g))).slice(0, 2);
+  const matchedBad = allBad.filter((s) => badPriority.some((b) => s.includes(b))).slice(0, 1);
+
+  return {
+    namesText,
+    traitText,
+    highlightGood: matchedGood.join(', '),
+    highlightBad: matchedBad.join(', '),
+  };
+}
+
+/**
+ * Tạo đoạn luận giải NGẮN GỌN (3-4 câu, ~20-28 giây đọc) và CÁ NHÂN HÓA 100%
+ * theo đúng Chính tinh, Cát/Sát tinh, Bản mệnh, Cục và Chủ đề của từng người.
+ */
+function buildConcisePersonalizedTuViScript(
   viewerName: string,
   birthInfo: ParsedBirthInfo,
   chart: TuViChart,
-  readData: Record<string, unknown> | null,
 ): string {
-  const calendarLabel = birthInfo.calendarType === 'lunar' ? 'âm lịch' : 'dương lịch';
-  const intro = `Xin chào bạn ${viewerName}, cảm ơn bạn đã ủng hộ phiên live. Lá số Tử Vi của bạn sinh ngày ${birthInfo.day} tháng ${birthInfo.month} năm ${birthInfo.year} ${calendarLabel}, ${birthInfo.hourLabel}, giới tính ${birthInfo.gender}.`;
+  const menhPalace = findPalace(chart, 'mệnh');
+  const menhInfo = describePalaceStars(menhPalace);
 
-  // Tận dụng trực tiếp tóm tắt chuẩn của Palm_tuvi (aiSummary) + thông số Mệnh/Cục/Thân cư
-  const coreSummary = chart.aiSummary
-    ? cleanForSpeech(chart.aiSummary)
-    : `Bạn thuộc ${chart.amDuong || birthInfo.gender}, bản mệnh ${chart.menh || ''}, ${chart.cuc || ''}${chart.thanCu ? `, ${chart.thanCu}` : ''}${chart.canLuong ? `, cân lượng ${chart.canLuong}` : ''}.`;
+  // Câu 1: Mở đầu ngắn gọn, vào thẳng Bản Mệnh - Cục - Chính tinh Mệnh
+  const s1 = `Chào bạn ${viewerName}, lá số của bạn thuộc ${chart.menh || ''}, ${chart.cuc || ''}, ${chart.amDuong || birthInfo.gender}${chart.thanCu ? `, ${chart.thanCu}` : ''}.`;
 
-  // Luận giải chuyên sâu theo đúng chủ đề người xem hỏi từ Palm_tuvi
-  let topicBody = pickUnlockedReadingExcerpt(readData, birthInfo.topic);
-  if (!topicBody && chart.generalReading) {
+  // Câu 2: Luận cá nhân hóa theo đúng Chính tinh cung Mệnh + Cát tinh nổi bật
+  const goodNote = menhInfo.highlightGood ? `, thêm cát tinh ${menhInfo.highlightGood} trợ lực` : '';
+  const s2 = `Cung Mệnh tọa tại ${menhPalace?.branch || ''} có ${menhInfo.namesText}${goodNote}, cho thấy bạn ${menhInfo.traitText}.`;
+
+  // Câu 3: Luận đúng trọng tâm chủ đề người xem hỏi (khác nhau rõ rệt theo từng cung & từng lá số)
+  let s3 = '';
+  if (birthInfo.topic === 'tong_quan') {
+    const taiPalace = findPalace(chart, 'tài bạch');
+    const quanPalace = findPalace(chart, 'quan lộc');
+    const taiInfo = describePalaceStars(taiPalace);
+    const quanInfo = describePalaceStars(quanPalace);
+    s3 = `Về công việc và tài lộc, Quan Lộc có ${quanInfo.namesText} còn Tài Bạch có ${taiInfo.namesText}, ${taiInfo.traitText}.`;
+  } else if (birthInfo.topic === 'nam_nay') {
+    const yr = chart.namXem || `năm ${chart.viewingYear || new Date().getFullYear()}`;
+    const fortune = cleanForSpeech(chart.generalReading?.currentYearFortune || '');
+    s3 = fortune
+      ? fortune.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ')
+      : `Bước sang ${yr}, bạn nên tận dụng thế mạnh của sao ${menhInfo.namesText} để chủ động mở rộng cơ hội và giữ nhịp ổn định.`;
+  } else {
+    const topicPalace = findPalace(chart, TOPIC_PALACE_KEYWORD[birthInfo.topic]);
+    const tInfo = describePalaceStars(topicPalace);
     const gr = chart.generalReading;
-    const mapByTopic: Record<ReadingTopic, string | undefined> = {
-      tong_quan: gr.menhReading,
-      tinh_duyen: gr.loveReading,
-      tai_loc: gr.wealthReading,
-      cong_danh: gr.careerReading,
-      suc_khoe: gr.healthReading,
-      nam_nay: gr.currentYearFortune,
-    };
-    const primary = cleanForSpeech(mapByTopic[birthInfo.topic] || '');
-    const secondary =
-      birthInfo.topic === 'tong_quan'
-        ? cleanForSpeech(gr.currentYearFortune || gr.wealthReading || '')
-        : '';
-    topicBody = [primary, secondary].filter(Boolean).join(' ');
+    const rawTopicReading =
+      birthInfo.topic === 'tinh_duyen' ? gr?.loveReading :
+      birthInfo.topic === 'tai_loc' ? gr?.wealthReading :
+      birthInfo.topic === 'cong_danh' ? gr?.careerReading :
+      birthInfo.topic === 'suc_khoe' ? gr?.healthReading : '';
+    const shortTopicSentence = cleanForSpeech(rawTopicReading || '')
+      .split(/(?<=[.!?])\s+/)
+      .slice(0, 2)
+      .join(' ');
+
+    if (shortTopicSentence) {
+      s3 = shortTopicSentence;
+    } else {
+      const caution = tInfo.highlightBad ? ` Tuy nhiên có ${tInfo.highlightBad}, nên giữ bình tĩnh và tránh quyết định vội vàng.` : '';
+      s3 = `Xét riêng ${birthInfo.topicLabel}, cung ${topicPalace?.name || ''} có ${tInfo.namesText}, thể hiện xu hướng ${tInfo.traitText}.${caution}`;
+    }
   }
 
-  const outro = `Chúc bạn ${viewerName} luôn bình an và gặp nhiều cát lành. Để xem trọn bộ 12 cung và đại vận chi tiết, bạn có thể ghé tuvicuatoi.com nhé.`;
+  // Câu 4: Kết ngắn gọn, điều hướng về tuvicuatoi.com
+  const s4 = `Xem chi tiết trọn bộ 12 cung tại tuvicuatoi.com nhé.`;
 
-  return cleanForSpeech([intro, coreSummary, topicBody, outro].filter(Boolean).join(' '));
+  return cleanForSpeech([s1, s2, s3, s4].filter(Boolean).join(' '));
 }
 
-function buildKinhDichSpokenScript(
+function buildConciseKinhDichScript(
   viewerName: string,
   req: ParsedKinhDichInfo,
   cast: KinhDichCastData,
@@ -156,41 +198,23 @@ function buildKinhDichSpokenScript(
   const bian = cast.content.bianQuai;
   const movingLines = cast.chuHy?.movingLines || [];
 
-  const intro = `Xin chào bạn ${viewerName}, cảm ơn bạn đã gieo quẻ Kinh Dịch trên phiên live. Với câu hỏi "${req.question}", hệ thống đã khởi được Bản quái là quẻ ${ben.hanVietName}, nghĩa là ${ben.pureVietnameseName}.`;
+  const s1 = `Chào bạn ${viewerName}, với câu hỏi "${req.question}", quẻ Kinh Dịch khởi được là ${ben.hanVietName} (${ben.pureVietnameseName}).`;
 
-  const imagery = ben.imagery ? `Tượng quẻ: ${cleanForSpeech(ben.imagery)}` : '';
-  const guaci = ben.guaciTranslation ? `Lời Quái: ${cleanForSpeech(ben.guaciTranslation)}` : '';
-
-  let movingPart = '';
+  let s2 = ben.guaciTranslation ? cleanForSpeech(ben.guaciTranslation) : cleanForSpeech(ben.imagery || '');
   if (movingLines.length > 0 && Array.isArray(ben.lines)) {
-    const firstPos = movingLines[0];
-    const lineObj = ben.lines.find((l) => l.position === firstPos);
+    const lineObj = ben.lines.find((l) => l.position === movingLines[0]);
     if (lineObj) {
-      movingPart = `Quẻ có hào động tại ${lineObj.label} (Hào ${firstPos}): ${cleanForSpeech(lineObj.translation)} ${lineObj.meaning ? cleanForSpeech(lineObj.meaning) : ''}`;
+      s2 = `Động tại ${lineObj.label} (Hào ${movingLines[0]}): ${cleanForSpeech(lineObj.meaning || lineObj.translation)}`;
     }
-  } else if (ben.overview) {
-    movingPart = cleanForSpeech(ben.overview).slice(0, 260);
-  } else if (ben.tuanci) {
-    movingPart = cleanForSpeech(ben.tuanci);
   }
 
-  let bianPart = '';
-  if (bian && movingLines.length > 0) {
-    bianPart = `Quẻ biến sang ${bian.hanVietName}, nghĩa là ${bian.pureVietnameseName}. ${bian.guaciTranslation ? cleanForSpeech(bian.guaciTranslation) : ''}`;
-  }
+  const s3 = bian && movingLines.length > 0
+    ? `Quẻ biến sang ${bian.hanVietName} (${bian.pureVietnameseName}), khuyên bạn giữ vững tâm thế và hành động đúng thời điểm.`
+    : `Tượng quẻ: ${cleanForSpeech(ben.imagery || '')}`;
 
-  const tiYongPart =
-    cast.tiYong?.applicable && cast.tiYong.benStage?.fortune
-      ? `Xét Thể Dụng ngũ hành, bản quái ở trạng thái ${cast.tiYong.benStage.fortune}.`
-      : '';
+  const s4 = `Xem chi tiết Lục Hào tại tuvicuatoi.com nhé.`;
 
-  const outro = `Chúc bạn ${viewerName} sáng suốt và gặp nhiều thuận lợi. Bạn có thể xem chi tiết Lục Hào tại tuvicuatoi.com/kinh-dich nhé.`;
-
-  return cleanForSpeech(
-    [intro, imagery, guaci, movingPart, bianPart, tiYongPart, outro]
-      .filter(Boolean)
-      .join(' '),
-  );
+  return cleanForSpeech([s1, s2, s3, s4].filter(Boolean).join(' '));
 }
 
 export class TuViClient {
@@ -225,7 +249,6 @@ export class TuViClient {
   ): Promise<TuViReadingOutput> {
     const viewingYear = new Date().getFullYear();
 
-    // 1. Gọi POST /api/chart/generate chuẩn đúng tham số của Palm_tuvi
     const chartRes = await fetch(`${this.baseUrl}/api/chart/generate`, {
       method: 'POST',
       headers: {
@@ -259,42 +282,6 @@ export class TuViClient {
 
     const chart = chartJson.data;
 
-    // 2. Nếu có TUVI_INTERNAL_SECRET, gọi thêm /api/tuvi/read để lấy luận giải cổ thư đã mở khóa
-    let readData: Record<string, unknown> | null = null;
-    if (this.internalSecret) {
-      try {
-        const now = new Date();
-        const readRes = await fetch(`${this.baseUrl}/api/tuvi/read`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            'x-internal-secret': this.internalSecret,
-          },
-          body: JSON.stringify({
-            chart,
-            type: 'full',
-            year: now.getFullYear(),
-            month: now.getMonth() + 1,
-            day: now.getDate(),
-            mode: 'doi-thuong',
-            topic: TOPIC_TO_CODE[birthInfo.topic],
-          }),
-          signal: AbortSignal.timeout(15_000),
-        });
-
-        if (readRes.ok) {
-          const readJson = (await readRes.json()) as { success?: boolean; data?: Record<string, unknown> };
-          if (readJson.success && readJson.data) {
-            readData = readJson.data;
-          }
-        }
-      } catch (err) {
-        console.warn('[TuViClient] /api/tuvi/read fallback:', err instanceof Error ? err.message : err);
-      }
-    }
-
-    // 3. Nếu cấu hình x-internal-engine-key, tóm tắt mượt bằng /api/ai/chat
     let spokenScript = '';
     if (this.internalEngineSecret) {
       try {
@@ -307,17 +294,15 @@ export class TuViClient {
           },
           body: JSON.stringify({
             chartData: chart,
-            message: `Hãy luận giải ngắn gọn, ấm áp, chuẩn Tử Vi để đọc trực tiếp trên livestream TikTok (khoảng 120-160 từ, không dùng markdown) cho bạn ${viewerName} về chủ đề: ${birthInfo.topicLabel}.`,
+            message: `Luận giải thật ngắn gọn trong đúng 3-4 câu (tối đa 75 từ, không markdown, cá nhân hóa theo chính tinh lá số này) cho bạn ${viewerName} về ${birthInfo.topicLabel}.`,
           }),
-          signal: AbortSignal.timeout(20_000),
+          signal: AbortSignal.timeout(15_000),
         });
 
         if (aiRes.ok) {
           const aiJson = (await aiRes.json()) as { success?: boolean; data?: { reply?: string } };
           if (aiJson.success && aiJson.data?.reply) {
-            spokenScript = cleanForSpeech(
-              `Xin chào bạn ${viewerName}, cảm ơn bạn đã ủng hộ phiên live. ${aiJson.data.reply}`,
-            );
+            spokenScript = cleanForSpeech(`Chào bạn ${viewerName}. ${aiJson.data.reply}`);
           }
         }
       } catch (err) {
@@ -326,7 +311,7 @@ export class TuViClient {
     }
 
     if (!spokenScript) {
-      spokenScript = buildPalmTuViSpokenScript(viewerName, birthInfo, chart, readData);
+      spokenScript = buildConcisePersonalizedTuViScript(viewerName, birthInfo, chart);
     }
 
     const scriptTitle = `${birthInfo.topicLabel} — ${viewerName}`;
@@ -377,7 +362,7 @@ export class TuViClient {
     }
 
     const cast = json.data;
-    const spokenScript = buildKinhDichSpokenScript(viewerName, req, cast);
+    const spokenScript = buildConciseKinhDichScript(viewerName, req, cast);
     const scriptTitle = `Kinh Dịch: ${cast.content.benQuai.hanVietName} — ${viewerName}`;
 
     return {
