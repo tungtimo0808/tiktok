@@ -307,13 +307,7 @@ export class ReadingOrchestrator extends EventEmitter {
           ? await this.tuviClient.castAndReadKinhDich(next.nickname, next.request)
           : await this.tuviClient.generateChartAndReading(next.nickname, next.request);
 
-      const ttsResult = await this.ttsService.synthesize(
-        result.spokenScript,
-        this.config.ttsVoice,
-        this.config.ttsRate,
-      );
-
-      const payload: LiveReadingPayload = {
+      const basePayload: LiveReadingPayload = {
         kind: result.kind,
         queueId: next.id,
         uniqueId: next.uniqueId,
@@ -326,9 +320,27 @@ export class ReadingOrchestrator extends EventEmitter {
         displaySummary: result.displaySummary,
         spokenScript: result.spokenScript,
         scriptSegments: result.scriptSegments,
+        audioUrl: null,
+        ttsProvider: 'synthesizing',
+        createdAt: Date.now(),
+      };
+
+      // Hiển thị ngay lá số & phần luận lên OBS (<0.5s) trong lúc chờ tổng hợp giọng đọc
+      this.currentReading = basePayload;
+      next.status = 'playing';
+      this.emit('reading:start', basePayload);
+      this.emit('stateChanged');
+
+      const ttsResult = await this.ttsService.synthesize(
+        result.spokenScript,
+        this.config.ttsVoice,
+        this.config.ttsRate,
+      );
+
+      const payload: LiveReadingPayload = {
+        ...basePayload,
         audioUrl: ttsResult?.audioUrl ?? null,
         ttsProvider: ttsResult ? ttsResult.provider : 'browser-fallback',
-        createdAt: Date.now(),
       };
 
       this.store.recordReadingHistory({
@@ -343,7 +355,6 @@ export class ReadingOrchestrator extends EventEmitter {
       });
 
       this.currentReading = payload;
-      next.status = 'playing';
       this.emit('reading:start', payload);
       this.emit('stateChanged');
 

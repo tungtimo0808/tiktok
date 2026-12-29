@@ -170,13 +170,12 @@ export class PersonalityMatcher {
       extraNuance = takeSentences(humanizePersonalityText(secondSummary), 1, 200);
     }
 
-    // Bản đọc giọng nói: 1 đoạn sâu, tự nhiên về Tính cách (~140-190 từ, không nói "lá số bạn như này như kia")
+    // Bản đọc giọng nói: 1 đoạn súc tích, tự nhiên về Tính cách (~320-400 ký tự để VieNeu-TTS v3turbo sinh nhanh 8-12s trên CPU)
     const spokenParts = [
       `Chào bạn ${viewerName}.`,
-      takeSentences(p1, 3, 460),
-      p2 ? takeSentences(p2, 2, 320) : '',
-      extraNuance,
-      `Để xem trọn bộ chi tiết hơn, bạn có thể ghé tuvicuatoi.com nhé.`,
+      takeSentences(p1, 2, 240),
+      p2 ? takeSentences(p2, 1, 130) : extraNuance ? takeSentences(extraNuance, 1, 130) : '',
+      `Xem trọn bộ chi tiết hơn tại tuvicuatoi.com nhé.`,
     ].filter(Boolean);
 
     const spokenScript = spokenParts.join(' ').replace(/\s+/g, ' ').trim();

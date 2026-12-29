@@ -1453,6 +1453,11 @@
       activeQueueId = payload.queueId;
       displayReadingCard(payload);
 
+      if (payload.ttsProvider === 'synthesizing' && !payload.audioUrl) {
+        setSpeakingUI(false, '⏳ Đang tạo giọng đọc...');
+        return;
+      }
+
       if (payload.audioUrl) {
         audioEl.src = payload.audioUrl;
         audioEl.playbackRate = currentPlaybackRate;

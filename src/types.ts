@@ -200,7 +200,7 @@ export interface LiveReadingPayload {
   spokenScript: string;
   scriptSegments: string[];
   audioUrl: string | null;
-  ttsProvider: 'vieneu-v3turbo' | 'edge-tts' | 'google-tts' | 'browser-fallback';
+  ttsProvider: 'vieneu-v3turbo' | 'edge-tts' | 'google-tts' | 'browser-fallback' | 'synthesizing';
   createdAt: number;
 }
 
