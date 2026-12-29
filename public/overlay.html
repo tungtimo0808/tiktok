@@ -3,27 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tử Vi &amp; Kinh Dịch — OBS Livestream Overlay 9:16</title>
+  <title>tuvicuatoi.com — OBS Livestream Overlay 9:16</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
   <script src="/socket.io/socket.io.js"></script>
   <style>
     :root {
-      --bg-outer: #090505;
-      --bg-stage: #150908;
-      --panel-bg: rgba(29, 14, 12, 0.92);
-      --cell-bg: rgba(19, 10, 9, 0.94);
-      --gold-1: #fff0c2;
-      --gold-2: #f3c669;
-      --gold-3: #c48d36;
-      --gold-line: rgba(243, 198, 105, 0.34);
-      --crimson-1: #9e1f24;
-      --crimson-2: #5b1014;
-      --text-main: #fff8ec;
-      --text-soft: #dbc7ad;
-      --good: #7df2b0;
-      --bad: #ff9494;
+      --jade-dark: #13362c;
+      --jade-mid: #1d4d3e;
+      --jade-light: #2b6b57;
+      --parchment: #f8f1e0;
+      --parchment-soft: rgba(248, 241, 224, 0.94);
+      --border-gold: #b89558;
+      --border-soft: rgba(184, 149, 88, 0.55);
+      --ink-dark: #241911;
+      --ink-muted: #65523d;
+      --crimson: #9a1b1f;
+      --jade-star: #186a3b;
+      --gold-bright: #ffe8a3;
       --font-serif: 'Noto Serif', Georgia, serif;
       --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
     }
@@ -35,8 +33,8 @@
       height: 100%;
       overflow: hidden;
       font-family: var(--font-sans);
-      color: var(--text-main);
-      background: var(--bg-outer);
+      color: var(--ink-dark);
+      background: #0c1f19;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -46,108 +44,91 @@
       background: transparent !important;
     }
 
-    /* Khóa chuẩn tỷ lệ dọc 9:16 (1080x1920 trên OBS, căn giữa gọn đẹp trên màn hình ngang) */
+    /* Khóa chuẩn tỷ lệ dọc 9:16 (1080x1920) */
     .stage {
       aspect-ratio: 9 / 16;
       height: min(100vh, calc(100vw * 16 / 9));
       width: min(100vw, calc(100vh * 9 / 16));
       container-type: size;
-      background:
-        radial-gradient(ellipse 85% 45% at 50% 8%, rgba(168, 38, 34, 0.42), transparent 65%),
-        radial-gradient(ellipse 75% 40% at 50% 92%, rgba(212, 148, 44, 0.22), transparent 65%),
-        linear-gradient(180deg, #1f0c0b 0%, #130807 48%, #180a08 100%);
+      background: linear-gradient(180deg, #102e25 0%, #194537 55%, #0f2a22 100%);
       display: flex;
       flex-direction: column;
-      padding: 2.4cqw 2.4cqw 2cqw;
-      gap: 1.8cqw;
+      padding: 1.8cqw 1.8cqw 1.6cqw;
+      gap: 1.4cqw;
       position: relative;
       overflow: hidden;
-      border-left: 0.12cqw solid rgba(243, 198, 105, 0.16);
-      border-right: 0.12cqw solid rgba(243, 198, 105, 0.16);
-      box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.85);
     }
 
     body.transparent-mode .stage {
       background: transparent !important;
-      border: none;
       box-shadow: none;
-    }
-
-    /* Họa tiết hào quang tinh tế phía sau */
-    .stage::before {
-      content: '';
-      position: absolute;
-      inset: 1.1cqw;
-      border: 0.14cqw solid rgba(243, 198, 105, 0.22);
-      border-radius: 2.2cqw;
-      pointer-events: none;
     }
 
     /* Nút bật âm thanh nếu Chrome desktop chặn autoplay */
     .audio-unlock-btn {
       position: absolute;
-      top: 11.5cqw;
+      top: 9.5cqw;
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
-      background: linear-gradient(90deg, #b8252d, #d98218);
+      background: linear-gradient(90deg, #9a1b1f, #c87b1a);
       color: #fff;
-      border: 0.22cqw solid var(--gold-1);
+      border: 0.22cqw solid var(--gold-bright);
       border-radius: 999px;
-      padding: 1.4cqw 3.2cqw;
-      font-size: 2.2cqw;
+      padding: 1.3cqw 3cqw;
+      font-size: 2.1cqw;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.75);
+      box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.65);
       display: none;
       white-space: nowrap;
     }
     .audio-unlock-btn.show { display: inline-flex; align-items: center; gap: 1cqw; }
 
-    /* 1. TOP HEADER */
+    /* 1. HEADER TUVICUATOI.COM */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1.2cqw 2cqw;
-      background: linear-gradient(90deg, rgba(64, 18, 16, 0.92), rgba(32, 13, 12, 0.92));
-      border: 0.18cqw solid var(--gold-line);
-      border-radius: 1.8cqw;
-      box-shadow: 0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.45);
+      padding: 1.15cqw 2.2cqw;
+      background: linear-gradient(90deg, #12362b 0%, #1f5544 50%, #12362b 100%);
+      border: 0.2cqw solid var(--border-gold);
+      border-radius: 1.5cqw;
+      box-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.35);
       flex-shrink: 0;
     }
 
-    .brand { display: flex; align-items: center; gap: 1.5cqw; }
+    .brand { display: flex; align-items: center; gap: 1.4cqw; }
 
     .brand-seal {
-      width: 5.4cqw;
-      height: 5.4cqw;
+      width: 4.8cqw;
+      height: 4.8cqw;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #e0413c, #741014);
-      border: 0.24cqw solid var(--gold-2);
+      background: radial-gradient(circle at 35% 30%, #c9332f, #7a1216);
+      border: 0.22cqw solid var(--gold-bright);
       display: grid;
       place-items: center;
       font-family: var(--font-serif);
       font-weight: 800;
-      color: var(--gold-1);
-      font-size: 2.7cqw;
-      box-shadow: 0 0 1.8cqw rgba(243, 198, 105, 0.4);
+      color: var(--gold-bright);
+      font-size: 2.35cqw;
       flex-shrink: 0;
     }
 
-    .brand-title {
+    .brand-domain {
       font-family: var(--font-serif);
-      font-size: 2.75cqw;
+      font-size: 3cqw;
       font-weight: 800;
       letter-spacing: 0.08cqw;
-      background: linear-gradient(180deg, #fff5d6 0%, #f0be5b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--gold-bright);
+      text-shadow: 0 0.2cqw 0.8cqw rgba(0, 0, 0, 0.55);
+      line-height: 1.1;
     }
 
     .brand-sub {
-      font-size: 1.38cqw;
-      color: var(--text-soft);
+      font-size: 1.32cqw;
+      color: #d6ebe2;
       font-weight: 500;
       margin-top: 0.15cqw;
     }
@@ -155,45 +136,45 @@
     .live-pill {
       display: flex;
       align-items: center;
-      gap: 0.9cqw;
-      background: rgba(158, 31, 36, 0.35);
-      border: 0.16cqw solid rgba(255, 130, 130, 0.55);
-      padding: 0.85cqw 1.7cqw;
+      gap: 0.85cqw;
+      background: rgba(154, 27, 31, 0.85);
+      border: 0.16cqw solid var(--gold-bright);
+      padding: 0.75cqw 1.6cqw;
       border-radius: 999px;
-      font-size: 1.48cqw;
+      font-size: 1.45cqw;
       font-weight: 700;
-      color: #ffecec;
+      color: #fff;
       white-space: nowrap;
     }
 
     .dot {
-      width: 1.05cqw;
-      height: 1.05cqw;
+      width: 1cqw;
+      height: 1cqw;
       border-radius: 50%;
-      background: #ff4757;
-      box-shadow: 0 0 1cqw #ff4757;
+      background: #ffea8a;
+      box-shadow: 0 0 0.9cqw #ffea8a;
       animation: pulse 1.4s infinite;
     }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.75); }
+      50% { opacity: 0.35; transform: scale(0.75); }
     }
 
     /* Gift Alert */
     .gift-toast {
       position: absolute;
-      top: 10.5cqw;
+      top: 9.2cqw;
       left: 50%;
       transform: translateX(-50%) translateY(-2cqw) scale(0.95);
-      background: linear-gradient(90deg, #991b22 0%, #d4821c 50%, #991b22 100%);
-      border: 0.22cqw solid var(--gold-1);
+      background: linear-gradient(90deg, #8e191e 0%, #c98520 50%, #8e191e 100%);
+      border: 0.22cqw solid var(--gold-bright);
       border-radius: 999px;
-      padding: 1.2cqw 2.6cqw;
-      font-size: 2.05cqw;
+      padding: 1.1cqw 2.4cqw;
+      font-size: 1.95cqw;
       font-weight: 800;
       color: #fff;
-      box-shadow: 0 1.2cqw 3.4cqw rgba(0, 0, 0, 0.75);
+      box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.55);
       opacity: 0;
       pointer-events: none;
       transition: all 0.35s ease;
@@ -202,108 +183,130 @@
     }
     .gift-toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 
-    /* 2. MAIN VISUAL BOARD (Cân đối tỷ lệ vàng — không còn khoảng trống đen thừa) */
-    .main-board {
-      flex: 0 0 53.5%;
-      min-height: 0;
-      background: linear-gradient(180deg, rgba(44, 17, 14, 0.94), rgba(22, 10, 9, 0.96));
-      border: 0.24cqw solid var(--gold-3);
-      border-radius: 2cqw;
-      padding: 1.1cqw;
-      box-shadow:
-        0 1.2cqw 3.4cqw rgba(0, 0, 0, 0.65),
-        inset 0 0 0 0.14cqw rgba(243, 198, 105, 0.18);
+    /* 2. KHUNG LÁ SỐ SƠN THỦY BẠCH HẠC & HOA SEN (chuẩn nen_1.png vuông 1:1) */
+    .parchment-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
+      background-image: url('/assets/nen_tuvi.png');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      border-radius: 1.4cqw;
+      border: 0.22cqw solid var(--border-gold);
+      box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.45);
+      position: relative;
+      /* Khớp chuẩn vùng giấy cổ bên trong hai câu đối Thiên Địa Nhân Hòa - Mệnh Lý Tâm An và khung LÁ SỐ TỬ VI */
+      padding: 19% 13.6% 14.2% 13.6%;
       display: flex;
       flex-direction: column;
     }
 
-    /* Lưới 12 cung Tử Vi */
+    /* Lưới 12 cung Tử Vi trên nền giấy cổ */
     .chart-grid {
       flex: 1;
       min-height: 0;
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-rows: repeat(4, minmax(0, 1fr));
-      gap: 0.75cqw;
+      gap: 0.7cqw;
     }
 
     .palace {
-      background: linear-gradient(180deg, rgba(28, 14, 12, 0.95), rgba(17, 9, 8, 0.96));
-      border: 0.14cqw solid rgba(243, 198, 105, 0.28);
-      border-radius: 1.1cqw;
-      padding: 0.7cqw 0.8cqw 0.55cqw;
+      background: var(--parchment-soft);
+      border: 0.14cqw solid #bfa06d;
+      border-radius: 0.85cqw;
+      padding: 0.48cqw 0.58cqw 0.4cqw;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
+      box-shadow: inset 0 0 0 0.08cqw rgba(255, 252, 240, 0.85), 0 0.15cqw 0.5cqw rgba(70, 48, 22, 0.12);
     }
 
     .palace.is-idle {
       justify-content: center;
       align-items: center;
       text-align: center;
+      background: rgba(248, 241, 224, 0.78);
       border-style: dashed;
-      border-color: rgba(243, 198, 105, 0.24);
     }
 
     .palace.is-menh {
-      border: 0.22cqw solid var(--gold-1);
-      background: linear-gradient(180deg, rgba(132, 28, 30, 0.85), rgba(54, 14, 15, 0.95));
-      box-shadow: inset 0 0 1.8cqw rgba(243, 198, 105, 0.3);
+      border: 0.22cqw solid #9a1b1f;
+      background: rgba(255, 246, 224, 0.97);
+      box-shadow: 0 0 0.8cqw rgba(154, 27, 31, 0.28);
     }
 
     .palace.is-than:not(.is-menh) {
-      border: 0.2cqw solid rgba(125, 242, 176, 0.7);
-      background: linear-gradient(180deg, rgba(24, 54, 42, 0.55), rgba(16, 12, 11, 0.95));
+      border: 0.18cqw solid #236b4d;
     }
 
     .palace-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.4cqw;
-      border-bottom: 0.1cqw solid rgba(243, 198, 105, 0.24);
-      padding-bottom: 0.3cqw;
-      margin-bottom: 0.45cqw;
+      gap: 0.25cqw;
+      border-bottom: 0.09cqw solid rgba(184, 149, 88, 0.45);
+      padding-bottom: 0.2cqw;
+      margin-bottom: 0.22cqw;
+    }
+
+    .palace-canchi {
+      font-size: 0.92cqw;
+      color: var(--ink-muted);
+      font-weight: 600;
+      white-space: nowrap;
     }
 
     .palace-name {
-      font-family: var(--font-serif);
-      font-size: 1.55cqw;
+      font-size: 1.08cqw;
       font-weight: 800;
-      color: var(--gold-1);
+      color: #2b1d12;
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .palace.is-menh .palace-name { color: var(--crimson); }
+
+    .than-badge {
+      display: inline-block;
+      background: #8c6239;
+      color: #fff;
+      font-size: 0.78cqw;
+      padding: 0.05cqw 0.32cqw;
+      border-radius: 0.3cqw;
+      margin-left: 0.2cqw;
+      vertical-align: middle;
     }
 
     .palace-daihan {
-      font-size: 1.22cqw;
-      font-weight: 700;
-      color: var(--gold-2);
-      background: rgba(243, 198, 105, 0.14);
-      padding: 0.12cqw 0.5cqw;
-      border-radius: 0.4cqw;
+      font-size: 0.92cqw;
+      font-weight: 800;
+      color: #fff;
+      background: #6e4e2e;
+      padding: 0.08cqw 0.4cqw;
+      border-radius: 999px;
       flex-shrink: 0;
     }
 
     .main-stars {
-      font-size: 1.62cqw;
+      font-size: 1.15cqw;
       font-weight: 800;
-      color: #ffe291;
-      line-height: 1.26;
-      margin-bottom: 0.45cqw;
+      color: var(--crimson);
+      line-height: 1.2;
+      margin-bottom: 0.25cqw;
       text-align: center;
     }
 
-    /* Chia 2 cột Cát Tinh / Sát Tinh chuẩn lá số truyền thống */
     .sub-cols {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.45cqw;
-      font-size: 1.22cqw;
-      line-height: 1.32;
+      gap: 0.3cqw;
+      font-size: 0.92cqw;
+      line-height: 1.24;
       flex: 1;
       overflow: hidden;
     }
@@ -311,110 +314,109 @@
     .sub-col {
       display: flex;
       flex-direction: column;
-      gap: 0.12cqw;
+      gap: 0.06cqw;
       overflow: hidden;
     }
 
-    .sub-col.good { color: var(--good); font-weight: 600; }
-    .sub-col.bad { color: var(--bad); text-align: right; }
+    .sub-col.good { color: var(--jade-star); font-weight: 600; }
+    .sub-col.bad { color: var(--crimson); font-weight: 600; text-align: right; }
 
     .palace-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 0.35cqw;
-      padding-top: 0.28cqw;
-      border-top: 0.1cqw solid rgba(243, 198, 105, 0.16);
-      font-size: 1.15cqw;
-      color: var(--text-soft);
+      margin-top: 0.2cqw;
+      padding-top: 0.18cqw;
+      border-top: 0.08cqw solid rgba(184, 149, 88, 0.38);
+      font-size: 0.88cqw;
+      color: var(--ink-muted);
+      font-weight: 600;
     }
 
-    .palace-foot b { color: var(--gold-2); font-weight: 700; }
+    .vts-pill {
+      background: #efe0bf;
+      border: 0.08cqw solid #c7a76c;
+      color: #5c3f1d;
+      padding: 0.05cqw 0.45cqw;
+      border-radius: 0.35cqw;
+      font-weight: 700;
+      font-size: 0.84cqw;
+    }
 
-    /* Thiên Bàn Trung Tâm */
+    /* Thiên Bàn Trung Tâm — giống hệt mẫu ảnh */
     .center-board {
       grid-column: 2 / 4;
       grid-row: 2 / 4;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(118, 30, 26, 0.88), rgba(24, 10, 9, 0.98) 78%);
-      border: 0.24cqw solid var(--gold-2);
-      border-radius: 1.5cqw;
-      padding: 1.8cqw 1.6cqw;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 1cqw;
-      position: relative;
-      box-shadow: inset 0 0 3.5cqw rgba(243, 198, 105, 0.18);
-    }
-
-    .viewer-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.7cqw;
-      background: rgba(243, 198, 105, 0.16);
-      border: 0.14cqw solid var(--gold-2);
-      padding: 0.5cqw 1.5cqw;
-      border-radius: 999px;
-      font-size: 1.5cqw;
-      font-weight: 700;
-      color: var(--gold-1);
-    }
-
-    .center-name {
-      font-family: var(--font-serif);
-      font-size: 3.1cqw;
-      font-weight: 800;
-      color: #fff;
-      text-shadow: 0 0.3cqw 1.2cqw rgba(0, 0, 0, 0.7);
-    }
-
-    .center-divider {
-      width: 60%;
-      height: 0.14cqw;
-      background: linear-gradient(90deg, transparent, var(--gold-2), transparent);
-    }
-
-    .meta-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75cqw 1cqw;
-      text-align: left;
-      font-size: 1.42cqw;
-      line-height: 1.38;
-      background: rgba(10, 5, 5, 0.42);
-      border: 0.12cqw solid rgba(243, 198, 105, 0.2);
+      background: rgba(251, 245, 230, 0.96);
+      border: 0.22cqw solid #b68e4c;
       border-radius: 1.1cqw;
       padding: 1.1cqw 1.3cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 0 0.12cqw rgba(255, 255, 255, 0.8), 0 0.35cqw 1.2cqw rgba(60, 40, 15, 0.18);
     }
 
-    .meta-item span {
-      display: block;
-      font-size: 1.15cqw;
-      color: var(--text-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.05cqw;
+    .cb-top {
+      text-align: center;
+      border-bottom: 0.1cqw solid rgba(184, 149, 88, 0.4);
+      padding-bottom: 0.65cqw;
     }
 
-    .meta-item b {
-      color: var(--gold-1);
+    .cb-kicker {
+      font-size: 0.98cqw;
       font-weight: 700;
+      letter-spacing: 0.14cqw;
+      color: #7c5c34;
+      text-transform: uppercase;
     }
 
-    /* BẢNG KINH DỊCH CÂN ĐỐI, KHÔNG TRỐNG */
+    .cb-name {
+      font-family: var(--font-serif);
+      font-size: 2.35cqw;
+      font-weight: 800;
+      color: #1f140d;
+      margin: 0.2cqw 0;
+    }
+
+    .cb-birth {
+      font-size: 1.04cqw;
+      color: #3d2c1e;
+      line-height: 1.38;
+      font-weight: 600;
+    }
+
+    .cb-table {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42cqw;
+      margin-top: 0.5cqw;
+      font-size: 1.06cqw;
+    }
+
+    .cb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.6cqw;
+      border-bottom: 0.07cqw dashed rgba(184, 149, 88, 0.3);
+      padding-bottom: 0.22cqw;
+    }
+
+    .cb-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .cb-label { color: #634d34; font-weight: 600; flex-shrink: 0; }
+    .cb-val { color: #1f140d; font-weight: 700; text-align: right; }
+    .cb-val .jade { color: var(--jade-star); }
+    .cb-val .red { color: var(--crimson); }
+
+    /* KINH DỊCH trên nền giấy cổ Sơn Thủy */
     .kd-board {
       flex: 1;
       min-height: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 1.8cqw;
-      gap: 1.6cqw;
-      background: radial-gradient(circle at 50% 15%, rgba(108, 28, 24, 0.75), rgba(16, 8, 8, 0.96) 75%);
-      border-radius: 1.3cqw;
+      gap: 1.1cqw;
     }
 
     .kd-header {
@@ -422,65 +424,64 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.9cqw;
+      gap: 0.5cqw;
+    }
+
+    .kd-badge {
+      background: #1a493a;
+      color: var(--gold-bright);
+      padding: 0.35cqw 1.3cqw;
+      border-radius: 999px;
+      font-size: 1.15cqw;
+      font-weight: 700;
+      border: 0.12cqw solid var(--border-gold);
     }
 
     .kd-question {
       font-family: var(--font-serif);
-      font-size: 2.5cqw;
+      font-size: 1.95cqw;
       font-weight: 700;
       font-style: italic;
-      color: #fff;
-      background: rgba(243, 198, 105, 0.12);
-      border: 0.14cqw solid var(--gold-line);
-      padding: 1cqw 2.4cqw;
-      border-radius: 1.2cqw;
-      max-width: 96%;
+      color: var(--ink-dark);
+      background: rgba(251, 245, 230, 0.94);
+      border: 0.14cqw solid var(--border-gold);
+      padding: 0.6cqw 1.6cqw;
+      border-radius: 0.9cqw;
     }
 
     .kd-hex-row {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 1.6cqw;
+      gap: 1.2cqw;
       align-items: stretch;
     }
 
     .kd-hex-card {
-      background: linear-gradient(180deg, rgba(24, 12, 11, 0.95), rgba(14, 7, 7, 0.98));
-      border: 0.18cqw solid var(--gold-line);
-      border-radius: 1.6cqw;
-      padding: 2cqw 1.6cqw;
+      background: rgba(251, 245, 230, 0.95);
+      border: 0.16cqw solid #bfa06d;
+      border-radius: 1.1cqw;
+      padding: 1.3cqw 1cqw;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 1.1cqw;
+      gap: 0.65cqw;
       justify-content: center;
     }
 
-    .kd-hex-card.primary {
-      border: 0.24cqw solid var(--gold-1);
-      box-shadow: inset 0 0 2.6cqw rgba(243, 198, 105, 0.18);
-    }
-
-    .kd-tag {
-      font-size: 1.45cqw;
-      font-weight: 800;
-      color: var(--gold-2);
-      text-transform: uppercase;
-      letter-spacing: 0.12cqw;
-    }
+    .kd-hex-card.primary { border: 0.22cqw solid var(--crimson); }
+    .kd-tag { font-size: 1.1cqw; font-weight: 800; color: #7c5c34; text-transform: uppercase; }
 
     .kd-lines {
       display: flex;
       flex-direction: column;
-      gap: 1.05cqw;
-      width: 24cqw;
-      margin: 0.6cqw 0;
+      gap: 0.7cqw;
+      width: 17cqw;
+      margin: 0.4cqw 0;
     }
 
     .kd-line {
-      height: 1.85cqw;
+      height: 1.35cqw;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -488,95 +489,74 @@
 
     .kd-bar {
       height: 100%;
-      background: linear-gradient(90deg, #e7b556, #fff0be, #e7b556);
-      border-radius: 0.35cqw;
+      background: #1b4b3c;
+      border-radius: 0.25cqw;
     }
-
     .kd-line.yang .kd-bar { width: 100%; }
     .kd-line.yin .kd-bar { width: 43%; }
-    .kd-line.moving .kd-bar {
-      background: linear-gradient(90deg, #e03e44, #ff8585, #e03e44);
-      box-shadow: 0 0 1.4cqw rgba(255, 107, 107, 0.85);
-    }
+    .kd-line.moving .kd-bar { background: var(--crimson); }
 
     .kd-hex-name {
       font-family: var(--font-serif);
-      font-size: 2.75cqw;
+      font-size: 1.9cqw;
       font-weight: 800;
-      color: var(--gold-1);
+      color: var(--ink-dark);
     }
 
-    .kd-hex-sub {
-      font-size: 1.6cqw;
-      color: var(--text-soft);
-      font-weight: 500;
-    }
+    .kd-hex-sub { font-size: 1.15cqw; color: var(--ink-muted); font-weight: 600; }
+    .kd-arrow { display: grid; place-items: center; font-size: 2.8cqw; color: var(--crimson); font-weight: 900; }
 
-    .kd-arrow {
-      display: grid;
-      place-items: center;
-      font-size: 3.6cqw;
-      color: var(--gold-2);
-      font-weight: 900;
-    }
-
-    .kd-insights {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1cqw;
-    }
-
+    .kd-insights { display: flex; flex-direction: column; gap: 0.65cqw; }
     .kd-pill-card {
-      background: rgba(14, 7, 7, 0.86);
-      border-left: 0.4cqw solid var(--gold-2);
-      border-top: 0.12cqw solid rgba(243, 198, 105, 0.22);
-      border-right: 0.12cqw solid rgba(243, 198, 105, 0.22);
-      border-bottom: 0.12cqw solid rgba(243, 198, 105, 0.22);
-      border-radius: 1cqw;
-      padding: 1.1cqw 1.6cqw;
-      font-size: 1.68cqw;
-      line-height: 1.46;
-      color: #fff6e5;
+      background: rgba(251, 245, 230, 0.94);
+      border-left: 0.35cqw solid #1d4d3e;
+      border-top: 0.1cqw solid #c9ac78;
+      border-right: 0.1cqw solid #c9ac78;
+      border-bottom: 0.1cqw solid #c9ac78;
+      border-radius: 0.8cqw;
+      padding: 0.75cqw 1.1cqw;
+      font-size: 1.22cqw;
+      line-height: 1.42;
+      color: var(--ink-dark);
     }
+    .kd-pill-card b { color: var(--crimson); }
 
-    .kd-pill-card b { color: var(--gold-1); }
-
-    /* 3. KHUNG LỜI ĐỌC LUẬN GIẢI (Teleprompter cao cấp) */
+    /* 3. KHUNG LUẬN GIẢI TRỰC TIẾP (Giấy cổ hài hòa với nen_1.png) */
     .reading-card {
-      flex: 1 1 24%;
+      flex: 1 1 auto;
       min-height: 0;
-      background: linear-gradient(180deg, rgba(38, 16, 14, 0.95), rgba(21, 10, 9, 0.96));
-      border: 0.2cqw solid var(--gold-line);
-      border-left: 0.55cqw solid var(--gold-2);
-      border-radius: 1.8cqw;
-      padding: 1.6cqw 2.2cqw;
+      background: var(--parchment);
+      border: 0.22cqw solid var(--border-gold);
+      border-left: 0.55cqw solid #9a1b1f;
+      border-radius: 1.5cqw;
+      padding: 1.5cqw 2cqw;
       display: flex;
       flex-direction: column;
-      gap: 1cqw;
-      box-shadow: 0 0.9cqw 2.6cqw rgba(0, 0, 0, 0.55);
+      gap: 0.85cqw;
+      box-shadow: 0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.38);
     }
 
     .reading-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 1.2cqw;
+      gap: 1cqw;
       font-family: var(--font-serif);
       font-size: 2.15cqw;
       font-weight: 800;
-      color: var(--gold-1);
-      border-bottom: 0.12cqw solid rgba(243, 198, 105, 0.22);
-      padding-bottom: 0.7cqw;
+      color: var(--crimson);
+      border-bottom: 0.12cqw solid rgba(184, 149, 88, 0.45);
+      padding-bottom: 0.6cqw;
       flex-shrink: 0;
     }
 
     .speaking-wave {
       display: inline-flex;
       align-items: center;
-      gap: 0.7cqw;
+      gap: 0.65cqw;
       font-family: var(--font-sans);
-      font-size: 1.48cqw;
-      color: var(--good);
+      font-size: 1.45cqw;
+      color: var(--jade-star);
       font-weight: 700;
       flex-shrink: 0;
     }
@@ -584,13 +564,12 @@
     .bars {
       display: inline-flex;
       align-items: flex-end;
-      gap: 0.3cqw;
-      height: 1.6cqw;
+      gap: 0.28cqw;
+      height: 1.5cqw;
     }
-
     .bars span {
-      width: 0.38cqw;
-      background: var(--good);
+      width: 0.36cqw;
+      background: var(--jade-star);
       border-radius: 0.2cqw;
       animation: eq 0.75s ease-in-out infinite;
     }
@@ -599,103 +578,95 @@
     .bars span:nth-child(4) { animation-delay: 0.45s; }
 
     @keyframes eq {
-      0%, 100% { height: 0.45cqw; }
-      50% { height: 1.6cqw; }
+      0%, 100% { height: 0.4cqw; }
+      50% { height: 1.5cqw; }
     }
 
     .reading-text {
-      font-size: 2.38cqw;
-      line-height: 1.56;
-      color: #fffbf2;
+      font-size: 2.3cqw;
+      line-height: 1.54;
+      color: #21170f;
       overflow-y: auto;
       scrollbar-width: none;
       flex: 1;
-      font-weight: 400;
+      font-weight: 500;
     }
     .reading-text::-webkit-scrollbar { display: none; }
 
-    /* 4. FOOTER: CÚ PHÁP + HÀNG ĐỢI */
+    /* 4. FOOTER CÚ PHÁP + HÀNG ĐỢI */
     .footer {
       display: grid;
       grid-template-columns: 1.38fr 1fr;
-      gap: 1.4cqw;
+      gap: 1.3cqw;
       flex-shrink: 0;
     }
 
     .box {
-      background: linear-gradient(180deg, rgba(34, 15, 13, 0.94), rgba(20, 10, 9, 0.95));
-      border: 0.16cqw solid var(--gold-line);
-      border-radius: 1.5cqw;
-      padding: 1.2cqw 1.6cqw;
+      background: rgba(16, 46, 37, 0.94);
+      border: 0.18cqw solid var(--border-gold);
+      border-radius: 1.3cqw;
+      padding: 1.1cqw 1.5cqw;
+      color: #f3ede0;
     }
 
     .box-title {
       font-family: var(--font-serif);
-      font-size: 1.62cqw;
+      font-size: 1.58cqw;
       font-weight: 800;
-      color: var(--gold-1);
+      color: var(--gold-bright);
       text-transform: uppercase;
-      letter-spacing: 0.05cqw;
-      margin-bottom: 0.6cqw;
+      margin-bottom: 0.5cqw;
     }
 
     .guide-line {
-      font-size: 1.42cqw;
-      line-height: 1.4;
-      color: var(--text-soft);
+      font-size: 1.38cqw;
+      color: #d6ebe2;
+      line-height: 1.35;
     }
 
     .syntax-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75cqw;
-      margin-top: 0.75cqw;
+      gap: 0.65cqw;
+      margin-top: 0.65cqw;
     }
 
     .syntax-pill {
       display: inline-block;
-      background: rgba(243, 198, 105, 0.16);
-      border: 0.14cqw solid rgba(243, 198, 105, 0.6);
-      padding: 0.45cqw 1.05cqw;
-      border-radius: 0.8cqw;
+      background: rgba(248, 241, 224, 0.14);
+      border: 0.14cqw solid var(--gold-bright);
+      padding: 0.4cqw 0.95cqw;
+      border-radius: 0.7cqw;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.52cqw;
+      font-size: 1.48cqw;
       font-weight: 700;
-      color: var(--gold-1);
+      color: var(--gold-bright);
     }
 
     .queue-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.55cqw;
-      font-size: 1.45cqw;
-      color: var(--text-main);
+      gap: 0.48cqw;
+      font-size: 1.4cqw;
+      color: #fff;
     }
 
     .queue-list li {
       display: flex;
       justify-content: space-between;
       gap: 0.8cqw;
-      background: rgba(255, 255, 255, 0.05);
-      border: 0.1cqw solid rgba(243, 198, 105, 0.14);
-      padding: 0.5cqw 1cqw;
-      border-radius: 0.8cqw;
+      background: rgba(255, 255, 255, 0.08);
+      border: 0.1cqw solid rgba(255, 232, 163, 0.22);
+      padding: 0.45cqw 0.9cqw;
+      border-radius: 0.7cqw;
       font-weight: 600;
     }
 
     .queue-xu {
-      color: var(--gold-1);
+      color: var(--gold-bright);
       font-weight: 800;
       flex-shrink: 0;
-    }
-
-    .disclaimer {
-      text-align: center;
-      font-size: 1.25cqw;
-      color: rgba(219, 199, 173, 0.72);
-      flex-shrink: 0;
-      letter-spacing: 0.03cqw;
     }
   </style>
 </head>
@@ -709,23 +680,23 @@
       <div class="brand">
         <div class="brand-seal">紫</div>
         <div>
-          <div class="brand-title">TỬ VI &amp; KINH DỊCH</div>
-          <div class="brand-sub">tuvicuatoi.com · Lá số 12 cung &amp; Gieo Quẻ Lục Hào</div>
+          <div class="brand-domain">tuvicuatoi.com</div>
+          <div class="brand-sub">Lá Số Tử Vi Đẩu Số &amp; Gieo Quẻ Kinh Dịch Trực Tiếp</div>
         </div>
       </div>
       <div class="live-pill">
         <span class="dot"></span>
-        <span id="liveStatusText">Sẵn sàng nhận bình luận</span>
+        <span id="liveStatusText">LIVE</span>
       </div>
     </div>
 
     <div id="giftToast" class="gift-toast"></div>
 
-    <div class="main-board" id="mainBoard"></div>
+    <div class="parchment-frame" id="mainBoard"></div>
 
     <div class="reading-card">
       <div class="reading-top">
-        <span id="readingTitle">Luận Giải Trực Tiếp</span>
+        <span id="readingTitle">Luận Giải Trực Tiếp · tuvicuatoi.com</span>
         <span id="speakingState" class="speaking-wave"></span>
       </div>
       <div id="readingText" class="reading-text">
@@ -736,7 +707,7 @@
     <div class="footer">
       <div class="box">
         <div class="box-title">Cú pháp lên sóng (≥ <span id="minCoinsGuide">1</span> xu)</div>
-        <div class="guide-line">Tự động lưu số dư xu theo nick · Hỗ trợ Tử Vi &amp; Kinh Dịch:</div>
+        <div class="guide-line">Tự lưu số dư xu theo nick · Hỗ trợ cả Tử Vi &amp; Kinh Dịch:</div>
         <div class="syntax-row">
           <span class="syntax-pill">15/08/1995 14h nam</span>
           <span class="syntax-pill">quẻ công việc tháng này</span>
@@ -748,10 +719,6 @@
           <li><span>Chưa có người trong hàng đợi</span><span class="queue-xu">—</span></li>
         </ul>
       </div>
-    </div>
-
-    <div class="disclaimer">
-      tuvicuatoi.com · Chiêm nghiệm văn hóa Tử Vi &amp; Kinh Dịch phương Đông (Mang tính tham khảo)
     </div>
   </div>
 
@@ -784,12 +751,12 @@
     };
 
     const IDLE_PALACES = [
-      { branch: 'Tỵ', name: 'THIÊN DI' }, { branch: 'Ngọ', name: 'TẬT ÁCH' },
-      { branch: 'Mùi', name: 'TÀI BẠCH' }, { branch: 'Thân', name: 'TỬ TỨC' },
-      { branch: 'Thìn', name: 'NÔ BỘC' }, { branch: 'Dậu', name: 'PHU THÊ' },
-      { branch: 'Mão', name: 'QUAN LỘC' }, { branch: 'Tuất', name: 'HUYNH ĐỆ' },
-      { branch: 'Dần', name: 'ĐIỀN TRẠCH' }, { branch: 'Sửu', name: 'PHÚC ĐỨC' },
-      { branch: 'Tý', name: 'PHỤ MẪU' }, { branch: 'Hợi', name: 'MỆNH' },
+      { branch: 'Tỵ', name: 'QUAN LỘC' }, { branch: 'Ngọ', name: 'NÔ BỘC' },
+      { branch: 'Mùi', name: 'THIÊN DI' }, { branch: 'Thân', name: 'TẬT ÁCH' },
+      { branch: 'Thìn', name: 'ĐIỀN TRẠCH' }, { branch: 'Dậu', name: 'TÀI BẠCH' },
+      { branch: 'Mão', name: 'PHÚC ĐỨC' }, { branch: 'Tuất', name: 'TỬ TỨC' },
+      { branch: 'Dần', name: 'PHỤ MẪU' }, { branch: 'Sửu', name: 'MỆNH' },
+      { branch: 'Tý', name: 'HUYNH ĐỆ' }, { branch: 'Hợi', name: 'PHU THÊ' },
     ];
 
     let activeQueueId = null;
@@ -818,20 +785,23 @@
         const pos = BRANCH_GRID_POS[p.branch];
         return `
           <div class="palace is-idle" style="grid-row:${pos[0]};grid-column:${pos[1]};">
-            <div class="palace-name" style="opacity:0.78;">${p.name}</div>
-            <div class="palace-daihan" style="margin-top:0.5cqw;opacity:0.65;">Cung ${p.branch}</div>
+            <div class="palace-name">${p.name}</div>
+            <div class="palace-canchi" style="margin-top:0.3cqw;">Cung ${p.branch}</div>
           </div>
         `;
       }).join('');
 
       const center = `
         <div class="center-board">
-          <div class="viewer-badge">✦ TỬ VI &amp; KINH DỊCH TRỰC TIẾP ✦</div>
-          <div class="center-name">Tặng Xu &amp; Comment</div>
-          <div class="center-divider"></div>
-          <div class="meta-grid">
-            <div class="meta-item"><span>Xem Tử Vi</span><b>15/08/1995 14h nam</b></div>
-            <div class="meta-item"><span>Gieo Quẻ</span><b>quẻ công việc tháng này</b></div>
+          <div class="cb-top">
+            <div class="cb-kicker">THIÊN BÀN TỬ VI · TUVICUATOI.COM</div>
+            <div class="cb-name">Tặng Xu &amp; Comment</div>
+            <div class="cb-birth">Hệ thống tự động lập lá số 12 cung &amp; đọc luận giải</div>
+          </div>
+          <div class="cb-table">
+            <div class="cb-row"><span class="cb-label">Xem Tử Vi:</span><span class="cb-val red">15/08/1995 14h nam</span></div>
+            <div class="cb-row"><span class="cb-label">Gieo Quẻ:</span><span class="cb-val jade">quẻ công việc tháng này</span></div>
+            <div class="cb-row"><span class="cb-label">Website:</span><span class="cb-val">tuvicuatoi.com</span></div>
           </div>
         </div>
       `;
@@ -853,46 +823,81 @@
         const pos = BRANCH_GRID_POS[p.branch] || [1, 1];
         const isMenh = /mệnh/i.test(p.name);
         const mainStr = (p.mainStars || [])
-          .map((s) => s.name + (s.tag ? ` ${s.tag}` : ''))
-          .join(' · ') || 'Vô Chính Diệu';
+          .map((s) => {
+            if (!s.tag) return escapeHtml(s.name);
+            const cleanTag = s.tag.replace(/^\(([^)]+)\)/, '[$1]');
+            return `${escapeHtml(s.name)} ${escapeHtml(cleanTag)}`;
+          })
+          .join('<br/>') || 'Vô Chính Diệu';
 
-        const goodHtml = (p.luckyStars || []).slice(0, 5).map((s) => `<span>${escapeHtml(s)}</span>`).join('');
-        const badHtml = (p.badStars || []).slice(0, 5).map((s) => `<span>${escapeHtml(s)}</span>`).join('');
+        const goodHtml = (p.luckyStars || []).slice(0, 6).map((s) => `<span>${escapeHtml(s)}</span>`).join('');
+        const badHtml = (p.badStars || []).slice(0, 6).map((s) => `<span>${escapeHtml(s)}</span>`).join('');
 
         return `
           <div class="palace ${isMenh ? 'is-menh' : ''} ${p.isThan ? 'is-than' : ''}" style="grid-row:${pos[0]};grid-column:${pos[1]};">
             <div class="palace-head">
-              <span class="palace-name">${escapeHtml(p.name)}${p.isThan ? ' · THÂN' : ''}</span>
-              <span class="palace-daihan">${p.daiHanAge ? `ĐH ${p.daiHanAge}` : escapeHtml(p.branch)}</span>
+              <span class="palace-canchi">${escapeHtml(p.canChi || p.branch)}</span>
+              <span class="palace-name">${escapeHtml(p.name)}${p.isThan ? '<span class="than-badge">THÂN</span>' : ''}</span>
+              <span class="palace-daihan">${p.daiHanAge ?? ''}</span>
             </div>
-            <div class="main-stars">${escapeHtml(mainStr)}</div>
+            <div class="main-stars">${mainStr}</div>
             <div class="sub-cols">
               <div class="sub-col good">${goodHtml}</div>
               <div class="sub-col bad">${badHtml}</div>
             </div>
             <div class="palace-foot">
-              <span>${escapeHtml(p.canChi || p.branch)}</span>
-              <b>${escapeHtml(p.vongTrangSinh || '')}</b>
+              <span>${escapeHtml(p.branch)}</span>
+              <span class="vts-pill">${escapeHtml(p.vongTrangSinh || '')}</span>
               <span>${escapeHtml(p.thangHan || '')}</span>
             </div>
           </div>
         `;
       }).join('');
 
+      const viewingYear = chart.viewingYear || new Date().getFullYear();
+      const birthYear = req.year || 0;
+      const namXemStr = chart.namXem || String(viewingYear);
+      const ageStr = birthYear && !/tuổi/i.test(namXemStr) ? ` • ${viewingYear - birthYear + 1} tuổi` : '';
+
       const centerHtml = `
         <div class="center-board">
-          <div class="viewer-badge">✦ @${escapeHtml(payload.uniqueId)} · ${payload.coinsSpent} xu ✦</div>
-          <div class="center-name">${escapeHtml(payload.nickname)}</div>
-          <div class="center-divider"></div>
-          <div class="meta-grid">
-            <div class="meta-item"><span>Dương lịch</span><b>${escapeHtml(chart.solarDate || '')} (${escapeHtml(req.hourLabel || chart.solarTime || '')})</b></div>
-            <div class="meta-item"><span>Âm lịch</span><b>${escapeHtml(chart.lunarDate || '')}</b></div>
-            <div class="meta-item"><span>Bản Mệnh</span><b>${escapeHtml(chart.menh || '')}</b></div>
-            <div class="meta-item"><span>Cục</span><b>${escapeHtml(chart.cuc || '')}</b></div>
-            <div class="meta-item"><span>Âm Dương</span><b>${escapeHtml(chart.amDuong || req.gender)}</b></div>
-            <div class="meta-item"><span>Thân Cư</span><b>${escapeHtml((chart.thanCu || '').replace(/^Thân cư\s*/i, '') || '—')}</b></div>
-            <div class="meta-item"><span>Cân Lượng</span><b>${escapeHtml(chart.canLuong || '—')}</b></div>
-            <div class="meta-item"><span>Chủ Mệnh / Thân</span><b>${escapeHtml(chart.chuMenh || '')}${chart.chuThan ? ' · ' + escapeHtml(chart.chuThan) : ''}</b></div>
+          <div class="cb-top">
+            <div class="cb-kicker">THIÊN BÀN TỬ VI</div>
+            <div class="cb-name">${escapeHtml(payload.nickname)}</div>
+            <div class="cb-birth">
+              Sinh: ${escapeHtml(chart.solarDate || '')} (${escapeHtml(chart.lunarDate || '')}) • ${escapeHtml(req.hourLabel || chart.solarTime || '')}<br/>
+              Năm xem: ${escapeHtml(namXemStr)}${ageStr}
+            </div>
+          </div>
+          <div class="cb-table">
+            <div class="cb-row">
+              <span class="cb-label">Âm Dương:</span>
+              <span class="cb-val">${escapeHtml(chart.amDuong || req.gender)}${chart.amDuongThuanLy ? ` <span class="red">(${escapeHtml(chart.amDuongThuanLy)})</span>` : ''}</span>
+            </div>
+            <div class="cb-row">
+              <span class="cb-label">Bản mệnh:</span>
+              <span class="cb-val">${escapeHtml(chart.menh || '')}</span>
+            </div>
+            <div class="cb-row">
+              <span class="cb-label">Cục số:</span>
+              <span class="cb-val">${escapeHtml(chart.cuc || '')}${chart.menhCucBinhHoa ? ` <span class="jade">(${escapeHtml(chart.menhCucBinhHoa)})</span>` : ''}</span>
+            </div>
+            <div class="cb-row">
+              <span class="cb-label">Chủ Mệnh:</span>
+              <span class="cb-val">${escapeHtml(chart.chuMenh || '—')}</span>
+            </div>
+            <div class="cb-row">
+              <span class="cb-label">Chủ Thân:</span>
+              <span class="cb-val">${escapeHtml(chart.chuThan || '—')}</span>
+            </div>
+            <div class="cb-row">
+              <span class="cb-label">THÂN:</span>
+              <span class="cb-val red">${escapeHtml((chart.thanCu || '').replace(/^Thân cư\s*/i, '') || '—')}</span>
+            </div>
+            <div class="cb-row">
+              <span class="cb-label">Cân lượng:</span>
+              <span class="cb-val red">${escapeHtml(chart.canLuong || '—')}</span>
+            </div>
           </div>
         </div>
       `;
@@ -938,7 +943,7 @@
       mainBoard.innerHTML = `
         <div class="kd-board">
           <div class="kd-header">
-            <div class="viewer-badge">☯ KINH DỊCH LỤC HÀO · @${escapeHtml(payload.uniqueId)} · ${payload.coinsSpent} xu ☯</div>
+            <div class="kd-badge">☯ KINH DỊCH LỤC HÀO · @${escapeHtml(payload.uniqueId)} ☯</div>
             <div class="kd-question">“${escapeHtml(req.question)}”</div>
           </div>
 
@@ -1016,8 +1021,8 @@
       utter.lang = 'vi-VN';
       utter.rate = currentPlaybackRate;
       utter.onstart = () => {
-        setSpeakingUI(true, 'Đang đọc luận giải...');
-        startAutoScroll(Math.max(15, text.length / 13));
+        setSpeakingUI(true, 'Đang đọc giọng AI...');
+        startAutoScroll(Math.max(15, text.length / (13 * currentPlaybackRate)));
       };
       utter.onend = () => finishCurrentReading(queueId);
       utter.onerror = () => finishCurrentReading(queueId);
@@ -1047,8 +1052,7 @@
         audioEl.playbackRate = currentPlaybackRate;
         audioEl.onloadedmetadata = () => {
           audioEl.playbackRate = currentPlaybackRate;
-          const dur = (audioEl.duration || 35) / currentPlaybackRate;
-          startAutoScroll(dur);
+          startAutoScroll((audioEl.duration || 35) / currentPlaybackRate);
         };
         audioEl.onended = () => finishCurrentReading(payload.queueId);
         audioEl.onerror = () => speakFallback(payload.spokenScript, payload.queueId);
@@ -1095,7 +1099,7 @@
         } else {
           liveStatusText.textContent = snap.tiktok.username
             ? `@${snap.tiktok.username}`
-            : 'Chờ kết nối Live';
+            : 'LIVE';
         }
       }
       if (snap.currentReading && snap.currentReading.queueId !== renderedQueueId) {
