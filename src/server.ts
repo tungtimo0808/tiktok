@@ -229,6 +229,20 @@ app.post('/api/playback/replay', (_req, res) => {
   res.json({ success: true });
 });
 
+app.post('/api/playback/rate', (req, res) => {
+  const raw = Number(req.body?.playbackRate);
+  if (!Number.isFinite(raw)) {
+    res.status(400).json({ success: false, error: 'playbackRate không hợp lệ' });
+    return;
+  }
+  const playbackRate = Math.min(1.75, Math.max(0.75, Math.round(raw * 100) / 100));
+  const pct = Math.round((playbackRate - 1) * 100);
+  const ttsRate = `${pct >= 0 ? '+' : ''}${pct}%`;
+  orchestrator.updateConfig({ ttsRate });
+  io.emit('playback:rate', { playbackRate, ttsRate });
+  res.json({ success: true, playbackRate, ttsRate });
+});
+
 server.listen(PORT, () => {
   console.log(`\n🔮 TuVi TikTok Live Server đã chạy tại: http://localhost:${PORT}`);
   console.log(`   📺 OBS Browser Source (9:16): http://localhost:${PORT}/overlay`);

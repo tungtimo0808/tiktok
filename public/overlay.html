@@ -1453,15 +1453,12 @@
       activeQueueId = payload.queueId;
       displayReadingCard(payload);
 
-      // edge-tts / vieneu-v3turbo đã xử lý tốc độ tự nhiên phía server -> phát 1.0x cho mượt giọng thật
-      const effectiveRate = payload.ttsProvider === 'google-tts' ? currentPlaybackRate : 1.0;
-
       if (payload.audioUrl) {
         audioEl.src = payload.audioUrl;
-        audioEl.playbackRate = effectiveRate;
+        audioEl.playbackRate = currentPlaybackRate;
         audioEl.onloadedmetadata = () => {
-          audioEl.playbackRate = effectiveRate;
-          startAutoScroll((audioEl.duration || 35) / effectiveRate);
+          audioEl.playbackRate = currentPlaybackRate;
+          startAutoScroll((audioEl.duration || 35) / currentPlaybackRate);
         };
         audioEl.onended = () => finishCurrentReading(payload.queueId);
         audioEl.onerror = () => speakFallback(payload.spokenScript, payload.queueId);
@@ -1470,14 +1467,14 @@
         if (playPromise) {
           playPromise
             .then(() => {
-              audioEl.playbackRate = effectiveRate;
+              audioEl.playbackRate = currentPlaybackRate;
               audioUnlockBtn.classList.remove('show');
               const voiceBadge = payload.ttsProvider === 'vieneu-v3turbo'
                 ? 'VieNeu v3turbo'
                 : payload.ttsProvider === 'edge-tts'
                   ? 'Edge Neural'
                   : 'Giọng AI';
-              setSpeakingUI(true, `Đang đọc (${voiceBadge})...`);
+              setSpeakingUI(true, `Đang đọc (${voiceBadge} · ${currentPlaybackRate.toFixed(2)}x)...`);
             })
             .catch(() => {
               audioUnlockBtn.classList.add('show');
@@ -1560,6 +1557,21 @@
       showGiftToast(`🎁 ${alert.nickname} tặng ${alert.giftName} (+${alert.coins} xu · Số dư: ${alert.newBalance} xu)`);
     });
     socket.on('reading:start', playReading);
+    socket.on('playback:rate', ({ playbackRate }) => {
+      const r = Number(playbackRate);
+      if (Number.isFinite(r) && r >= 0.75 && r <= 1.75) {
+        currentPlaybackRate = r;
+        audioEl.playbackRate = r;
+        if (!audioEl.paused && lastPayload) {
+          const voiceBadge = lastPayload.ttsProvider === 'vieneu-v3turbo'
+            ? 'VieNeu v3turbo'
+            : lastPayload.ttsProvider === 'edge-tts'
+              ? 'Edge Neural'
+              : 'Giọng AI';
+          setSpeakingUI(true, `Đang đọc (${voiceBadge} · ${r.toFixed(2)}x)...`);
+        }
+      }
+    });
     socket.on('reading:stop', () => {
       stopAudio();
       activeQueueId = null;

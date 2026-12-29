@@ -221,22 +221,25 @@
 
         <div class="row">
           <label>
-            Giọng đọc TTS (Edge Neural)
+            Giọng đọc TTS (VieNeu / Edge Neural)
             <select id="ttsVoice">
               <option value="vi-VN-HoaiMyNeural">Nữ — Hoài Mỹ (vi-VN-HoaiMyNeural)</option>
               <option value="vi-VN-NamMinhNeural">Nam — Nam Minh (vi-VN-NamMinhNeural)</option>
             </select>
           </label>
-          <label style="max-width:130px;">
-            Tốc độ đọc
-            <select id="ttsRate">
-              <option value="-10%">Chậm (-10%)</option>
-              <option value="+0%" selected>Bình thường</option>
-              <option value="+10%">Nhanh (+10%)</option>
-              <option value="+20%">Rất nhanh (+20%)</option>
-            </select>
-          </label>
           <button class="gold" onclick="saveConfig()" style="margin-top:16px;">Lưu cấu hình</button>
+        </div>
+
+        <div class="row" style="border-top:1px solid var(--border); padding-top:10px;">
+          <label style="flex:1 1 220px;">
+            Tốc độ đọc Realtime (<b id="rateValueLabel" style="color:var(--gold)">1.20x</b> — chỉnh đổi ngay lập tức khi đang đọc)
+            <input id="rateSlider" type="range" min="0.75" max="1.75" step="0.05" value="1.20" oninput="onRealtimeRateSlide(this.value)" />
+          </label>
+          <button onclick="setRealtimeRate(1.0)">1.0x</button>
+          <button onclick="setRealtimeRate(1.15)">1.15x</button>
+          <button onclick="setRealtimeRate(1.25)">1.25x</button>
+          <button onclick="setRealtimeRate(1.40)">1.4x</button>
+          <button onclick="setRealtimeRate(1.55)">1.55x</button>
         </div>
         <div id="configMsg" class="notice"></div>
       </div>
@@ -379,7 +382,10 @@
         document.getElementById('tuviUrl').value = snap.config.tuviApiBaseUrl || '';
         document.getElementById('minCoins').value = snap.config.minCoinsPerReading ?? 1;
         document.getElementById('ttsVoice').value = snap.config.ttsVoice || 'vi-VN-HoaiMyNeural';
-        document.getElementById('ttsRate').value = snap.config.ttsRate || '+0%';
+        const rateMatch = String(snap.config.ttsRate || '+20%').match(/([+-]?\d+)\s*%/);
+        const curRate = rateMatch ? Math.min(1.75, Math.max(0.75, 1 + Number(rateMatch[1]) / 100)) : 1.2;
+        document.getElementById('rateSlider').value = curRate.toFixed(2);
+        document.getElementById('rateValueLabel').textContent = `${curRate.toFixed(2)}x`;
       }
       if (snap.tiktok) renderTikTokStatus(snap.tiktok);
 
@@ -455,12 +461,32 @@
         : `Đã đặt mốc tối thiểu ${coins} xu / lượt luận giải!`);
     }
 
+    let rateDebounceTimer = null;
+    function onRealtimeRateSlide(val) {
+      const r = Number(val);
+      document.getElementById('rateValueLabel').textContent = `${r.toFixed(2)}x`;
+      clearTimeout(rateDebounceTimer);
+      rateDebounceTimer = setTimeout(() => setRealtimeRate(r), 80);
+    }
+
+    async function setRealtimeRate(rate) {
+      const r = Math.min(1.75, Math.max(0.75, Number(rate)));
+      document.getElementById('rateSlider').value = r.toFixed(2);
+      document.getElementById('rateValueLabel').textContent = `${r.toFixed(2)}x`;
+      const res = await api('/api/playback/rate', { playbackRate: r });
+      if (res.success) {
+        setMsg(`⚡ Đã chỉnh tốc độ đọc realtime sang ${r.toFixed(2)}x (áp dụng ngay trên OBS)!`);
+      }
+    }
+
     async function saveConfig() {
+      const r = Number(document.getElementById('rateSlider').value || 1.2);
+      const pct = Math.round((r - 1) * 100);
       const res = await api('/api/config', {
         tuviApiBaseUrl: document.getElementById('tuviUrl').value.trim(),
         minCoinsPerReading: Number(document.getElementById('minCoins').value),
         ttsVoice: document.getElementById('ttsVoice').value,
-        ttsRate: document.getElementById('ttsRate').value,
+        ttsRate: `${pct >= 0 ? '+' : ''}${pct}%`,
       });
       renderTuviHealth(res.tuviHealth);
       setMsg(res.success ? 'Đã lưu cấu hình!' : 'Lỗi lưu cấu hình');

@@ -117,11 +117,11 @@ export class TtsService {
     outPath: string,
   ): Promise<boolean> {
     const edgeVoice = voice.startsWith('vi-VN-') ? voice : 'vi-VN-HoaiMyNeural';
-    const safeRate = /^[+-]?\d+%$/.test(rate) ? rate : '+15%';
+    // Xuất MP3 chuẩn 1.0x để trình duyệt/OBS điều chỉnh tốc độ realtime mượt mà từ Dashboard
     try {
       await execFileAsync(
         'edge-tts',
-        [`--voice=${edgeVoice}`, `--rate=${safeRate}`, '--text', text, '--write-media', outPath],
+        [`--voice=${edgeVoice}`, '--rate=+0%', '--text', text, '--write-media', outPath],
         { timeout: 25_000 },
       );
       return fs.existsSync(outPath) && fs.statSync(outPath).size > 256;
