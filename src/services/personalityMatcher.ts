@@ -163,32 +163,42 @@ export class PersonalityMatcher {
 
     const p1 = humanizePersonalityText(firstParagraphs[0] || firstRaw);
     const p2 = firstParagraphs[1] ? humanizePersonalityText(firstParagraphs[1]) : '';
+    const p3 = firstParagraphs[2] ? humanizePersonalityText(firstParagraphs[2]) : '';
 
     let extraNuance = '';
     if (chosen.length > 1) {
-      const secondSummary = chosen[1].plain_summary || chosen[1].plain_content || '';
-      extraNuance = takeSentences(humanizePersonalityText(secondSummary), 1, 200);
+      const secondRaw = chosen[1].plain_content || chosen[1].plain_summary || '';
+      const secondFirstPara = secondRaw.split(/\n+/).map((p) => p.trim()).filter(Boolean)[0] || secondRaw;
+      extraNuance = takeSentences(humanizePersonalityText(secondFirstPara), 2, 220);
     }
 
-    // Bản đọc giọng nói: 1 đoạn súc tích, tự nhiên về Tính cách (~320-400 ký tự để VieNeu-TTS v3turbo sinh nhanh trên CPU)
-    const spokenParts = [
+    // Gộp sâu từ cả 2 sao chính/phụ tại cung Mệnh (~520-600 ký tự, 5-6 câu trọn vẹn)
+    // Vừa khít 7-8 dòng trong khung cố định trên OBS (không thừa khoảng trắng, không cần cuộn)
+    const combinedRaw = [
+      takeSentences(p1, 3, 360),
+      p2 ? takeSentences(p2, 2, 240) : '',
+      extraNuance,
+      p3 ? takeSentences(p3, 1, 160) : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const displaySummary = takeSentences(combinedRaw, 6, 580);
+
+    const spokenScript = [
       `Chào bạn ${viewerName}.`,
-      takeSentences(p1, 2, 240),
-      p2 ? takeSentences(p2, 1, 130) : extraNuance ? takeSentences(extraNuance, 1, 130) : '',
+      displaySummary,
       `Muốn xem trọn bộ chi tiết hơn, bạn nhớ ghé Tử Vi Của Tôi chấm com nhé.`,
-    ].filter(Boolean);
-
-    const spokenScript = spokenParts.join(' ').replace(/\s+/g, ' ').trim();
-
-    // Bản hiển thị cố định trên màn hình (không cuộn): 2-3 câu cốt lõi vừa khít khung
-    const displaySummary = takeSentences(
-      [takeSentences(p1, 2, 240), p2 ? takeSentences(p2, 1, 110) : ''].filter(Boolean).join(' '),
-      3,
-      320,
-    );
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
 
     return {
-      displaySummary: displaySummary || takeSentences(spokenScript, 2, 210),
+      displaySummary: displaySummary || takeSentences(spokenScript, 4, 480),
       spokenScript,
     };
   }
