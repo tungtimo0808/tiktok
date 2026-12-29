@@ -10,18 +10,18 @@
   <script src="/socket.io/socket.io.js"></script>
   <style>
     :root {
-      --jade-dark: #13362c;
-      --jade-mid: #1d4d3e;
-      --jade-light: #2b6b57;
-      --parchment: #f8f1e0;
+      --jade-deep: #0b241d;
+      --jade-dark: #12362c;
+      --jade-mid: #1d5141;
+      --parchment: #f8f0dc;
+      --parchment-2: #f1e4c6;
       --parchment-soft: rgba(248, 241, 224, 0.94);
-      --border-gold: #b89558;
-      --border-soft: rgba(184, 149, 88, 0.55);
-      --ink-dark: #241911;
-      --ink-muted: #65523d;
+      --border-gold: #c69f59;
+      --gold-bright: #ffecad;
+      --ink-dark: #231810;
+      --ink-muted: #65513b;
       --crimson: #9a1b1f;
-      --jade-star: #186a3b;
-      --gold-bright: #ffe8a3;
+      --jade-star: #17693a;
       --font-serif: 'Noto Serif', Georgia, serif;
       --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
     }
@@ -34,7 +34,7 @@
       overflow: hidden;
       font-family: var(--font-sans);
       color: var(--ink-dark);
-      background: #0c1f19;
+      background: #071612;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -50,14 +50,17 @@
       height: min(100vh, calc(100vw * 16 / 9));
       width: min(100vw, calc(100vh * 9 / 16));
       container-type: size;
-      background: linear-gradient(180deg, #102e25 0%, #194537 55%, #0f2a22 100%);
+      background:
+        radial-gradient(ellipse 90% 30% at 50% 0%, rgba(45, 118, 94, 0.45), transparent 70%),
+        radial-gradient(ellipse 80% 35% at 50% 100%, rgba(198, 159, 89, 0.22), transparent 65%),
+        linear-gradient(180deg, #0d2b22 0%, #154033 48%, #0b221b 100%);
       display: flex;
       flex-direction: column;
-      padding: 1.8cqw 1.8cqw 1.6cqw;
-      gap: 1.4cqw;
+      padding: 2cqw 2cqw 1.8cqw;
+      gap: 1.45cqw;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 0 80px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
     }
 
     body.transparent-mode .stage {
@@ -65,10 +68,66 @@
       box-shadow: none;
     }
 
+    /* Khung viền kép cung đình toàn màn hình */
+    .stage-frame {
+      position: absolute;
+      inset: 0.75cqw;
+      border: 0.16cqw solid rgba(224, 187, 114, 0.45);
+      border-radius: 1.8cqw;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .stage-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0.35cqw;
+      border: 0.08cqw solid rgba(255, 236, 173, 0.22);
+      border-radius: 1.5cqw;
+    }
+
+    /* Hạt ánh kim trôi nhẹ tạo sức sống cho phiên Live */
+    .sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .sparkle {
+      position: absolute;
+      bottom: -3cqw;
+      width: 0.55cqw;
+      height: 0.55cqw;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff7d6 0%, rgba(243, 198, 105, 0) 72%);
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      18% { opacity: 0.75; }
+      82% { opacity: 0.5; }
+      100% { transform: translateY(-175cqw) scale(1.25); opacity: 0; }
+    }
+
+    /* Họa tiết góc cổ điển */
+    .corner-ornament {
+      position: absolute;
+      width: 2.8cqw;
+      height: 2.8cqw;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0.85;
+    }
+    .corner-tl { top: 0.55cqw; left: 0.55cqw; }
+    .corner-tr { top: 0.55cqw; right: 0.55cqw; transform: scaleX(-1); }
+    .corner-bl { bottom: 0.55cqw; left: 0.55cqw; transform: scaleY(-1); }
+    .corner-br { bottom: 0.55cqw; right: 0.55cqw; transform: scale(-1); }
+
     /* Nút bật âm thanh nếu Chrome desktop chặn autoplay */
     .audio-unlock-btn {
       position: absolute;
-      top: 9.5cqw;
+      top: 9.8cqw;
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
@@ -86,26 +145,66 @@
     }
     .audio-unlock-btn.show { display: inline-flex; align-items: center; gap: 1cqw; }
 
-    /* 1. HEADER TUVICUATOI.COM */
+    /* 1. HEADER TUVICUATOI.COM (Ngọc bích + ánh kim lướt nhẹ) */
     .header {
+      position: relative;
+      z-index: 4;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1.15cqw 2.2cqw;
-      background: linear-gradient(90deg, #12362b 0%, #1f5544 50%, #12362b 100%);
+      padding: 1.15cqw 2.1cqw;
+      background: linear-gradient(95deg, #0f3127 0%, #1f5947 48%, #0f3127 100%);
       border: 0.2cqw solid var(--border-gold);
       border-radius: 1.5cqw;
-      box-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.35);
+      box-shadow:
+        0 0.7cqw 2.2cqw rgba(0, 0, 0, 0.42),
+        inset 0 0.1cqw 0 rgba(255, 240, 195, 0.35);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 238, 180, 0.16) 50%, transparent 80%);
+      animation: sheen 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheen {
+      0%, 60% { left: -60%; }
+      100% { left: 130%; }
+    }
+
+    .brand { display: flex; align-items: center; gap: 1.45cqw; }
+
+    .brand-seal-wrap {
+      position: relative;
+      width: 5.2cqw;
+      height: 5.2cqw;
+      display: grid;
+      place-items: center;
       flex-shrink: 0;
     }
 
-    .brand { display: flex; align-items: center; gap: 1.4cqw; }
+    .brand-halo {
+      position: absolute;
+      inset: -0.35cqw;
+      border: 0.14cqw dashed rgba(255, 236, 173, 0.65);
+      border-radius: 50%;
+      animation: spinSlow 24s linear infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
 
     .brand-seal {
       width: 4.8cqw;
       height: 4.8cqw;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #c9332f, #7a1216);
+      background: radial-gradient(circle at 35% 30%, #d43833, #741014);
       border: 0.22cqw solid var(--gold-bright);
       display: grid;
       place-items: center;
@@ -113,22 +212,24 @@
       font-weight: 800;
       color: var(--gold-bright);
       font-size: 2.35cqw;
-      flex-shrink: 0;
+      box-shadow: 0 0 1.5cqw rgba(255, 236, 173, 0.4);
     }
 
     .brand-domain {
       font-family: var(--font-serif);
-      font-size: 3cqw;
+      font-size: 3.05cqw;
       font-weight: 800;
       letter-spacing: 0.08cqw;
-      color: var(--gold-bright);
-      text-shadow: 0 0.2cqw 0.8cqw rgba(0, 0, 0, 0.55);
+      background: linear-gradient(180deg, #fff8dc 0%, #f1c363 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0.2cqw 0.6cqw rgba(0, 0, 0, 0.55));
       line-height: 1.1;
     }
 
     .brand-sub {
-      font-size: 1.32cqw;
-      color: #d6ebe2;
+      font-size: 1.3cqw;
+      color: #d7eee4;
       font-weight: 500;
       margin-top: 0.15cqw;
     }
@@ -137,13 +238,14 @@
       display: flex;
       align-items: center;
       gap: 0.85cqw;
-      background: rgba(154, 27, 31, 0.85);
+      background: linear-gradient(180deg, #b52429, #7e1418);
       border: 0.16cqw solid var(--gold-bright);
-      padding: 0.75cqw 1.6cqw;
+      padding: 0.75cqw 1.65cqw;
       border-radius: 999px;
       font-size: 1.45cqw;
       font-weight: 700;
       color: #fff;
+      box-shadow: 0 0.3cqw 1.2cqw rgba(0, 0, 0, 0.35);
       white-space: nowrap;
     }
 
@@ -161,80 +263,83 @@
       50% { opacity: 0.35; transform: scale(0.75); }
     }
 
-    /* Gift Alert */
+    /* Gift Alert Celebration */
     .gift-toast {
       position: absolute;
-      top: 9.2cqw;
+      top: 9.5cqw;
       left: 50%;
       transform: translateX(-50%) translateY(-2cqw) scale(0.95);
-      background: linear-gradient(90deg, #8e191e 0%, #c98520 50%, #8e191e 100%);
-      border: 0.22cqw solid var(--gold-bright);
+      background: linear-gradient(90deg, #8e191e 0%, #d48c24 50%, #8e191e 100%);
+      border: 0.24cqw solid var(--gold-bright);
       border-radius: 999px;
-      padding: 1.1cqw 2.4cqw;
-      font-size: 1.95cqw;
+      padding: 1.15cqw 2.6cqw;
+      font-size: 2cqw;
       font-weight: 800;
       color: #fff;
-      box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.55);
+      box-shadow: 0 1cqw 3.2cqw rgba(0, 0, 0, 0.65), 0 0 2cqw rgba(255, 236, 173, 0.45);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.35s ease;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 40;
       white-space: nowrap;
     }
     .gift-toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 
-    /* 2. KHUNG LÁ SỐ SƠN THỦY BẠCH HẠC & HOA SEN (chuẩn nen_1.png vuông 1:1) */
+    /* 2. KHUNG LÁ SỐ SƠN THỦY BẠCH HẠC & HOA SEN (nen_1.png vuông 1:1) */
     .parchment-frame {
+      position: relative;
+      z-index: 4;
       width: 100%;
       aspect-ratio: 1 / 1;
       flex-shrink: 0;
       background-image: url('/assets/nen_tuvi.png');
       background-size: 100% 100%;
       background-repeat: no-repeat;
-      border-radius: 1.4cqw;
-      border: 0.22cqw solid var(--border-gold);
-      box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.45);
-      position: relative;
-      /* Khớp chuẩn vùng giấy cổ bên trong hai câu đối Thiên Địa Nhân Hòa - Mệnh Lý Tâm An và khung LÁ SỐ TỬ VI */
+      border-radius: 1.5cqw;
+      border: 0.24cqw solid var(--border-gold);
+      box-shadow:
+        0 1.2cqw 3.4cqw rgba(0, 0, 0, 0.52),
+        0 0 2cqw rgba(224, 187, 114, 0.16);
       padding: 19% 13.6% 14.2% 13.6%;
       display: flex;
       flex-direction: column;
     }
 
-    /* Thay chữ trên biển giữa của nen_tuvi.png thành tuvicuatoi.com */
+    /* Biển tiêu đề giữa khung Sơn Thủy: tuvicuatoi.com hòa mịn không viền cắt */
     .plaque-brand {
       position: absolute;
-      top: 6.4%;
-      left: 33.2%;
-      width: 33.6%;
-      height: 7.6%;
-      background: radial-gradient(ellipse at center, #f6eedb 65%, #f1e3c6 100%);
-      border-radius: 1.4cqw;
+      top: 6.55%;
+      left: 33.4%;
+      width: 33.2%;
+      height: 7.3%;
+      background: radial-gradient(ellipse at center, #f6eedb 70%, #f2e5ca 100%);
+      box-shadow: 0 0 0.9cqw 0.45cqw #f3e6cb;
+      border-radius: 1.2cqw;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.9cqw;
+      gap: 0.85cqw;
       pointer-events: none;
       z-index: 5;
     }
 
     .plaque-brand-text {
       font-family: var(--font-serif);
-      font-size: 3.35cqw;
+      font-size: 3.25cqw;
       font-weight: 800;
-      color: #153125;
-      letter-spacing: 0.04cqw;
-      text-shadow: 0 0.08cqw 0 rgba(255, 255, 255, 0.6);
+      color: #143326;
+      letter-spacing: 0.03cqw;
+      text-shadow: 0 0.08cqw 0 rgba(255, 255, 255, 0.65);
     }
 
     .plaque-brand-seal {
-      width: 2.8cqw;
-      height: 2.8cqw;
+      width: 2.6cqw;
+      height: 2.6cqw;
       border: 0.18cqw solid #a92824;
       border-radius: 0.35cqw;
       color: #a92824;
       font-family: var(--font-serif);
-      font-size: 1.8cqw;
+      font-size: 1.65cqw;
       font-weight: 800;
       display: grid;
       place-items: center;
@@ -242,7 +347,7 @@
       flex-shrink: 0;
     }
 
-    /* Lưới 12 cung Tử Vi trên nền giấy cổ */
+    /* Lưới 12 cung Tử Vi */
     .chart-grid {
       flex: 1;
       min-height: 0;
@@ -274,8 +379,8 @@
 
     .palace.is-menh {
       border: 0.22cqw solid #9a1b1f;
-      background: rgba(255, 246, 224, 0.97);
-      box-shadow: 0 0 0.8cqw rgba(154, 27, 31, 0.28);
+      background: rgba(255, 246, 224, 0.98);
+      box-shadow: 0 0 1cqw rgba(154, 27, 31, 0.34);
     }
 
     .palace.is-than:not(.is-menh) {
@@ -384,7 +489,7 @@
       font-size: 0.84cqw;
     }
 
-    /* Thiên Bàn Trung Tâm — giống hệt mẫu ảnh */
+    /* Thiên Bàn Trung Tâm */
     .center-board {
       grid-column: 2 / 4;
       grid-row: 2 / 4;
@@ -450,7 +555,7 @@
     .cb-val .jade { color: var(--jade-star); }
     .cb-val .red { color: var(--crimson); }
 
-    /* KINH DỊCH trên nền giấy cổ Sơn Thủy */
+    /* KINH DỊCH trên nền giấy cổ */
     .kd-board {
       flex: 1;
       min-height: 0;
@@ -562,19 +667,25 @@
     }
     .kd-pill-card b { color: var(--crimson); }
 
-    /* 3. KHUNG LUẬN GIẢI TRỰC TIẾP (Giấy cổ hài hòa với nen_1.png) */
+    /* 3. KHUNG LUẬN GIẢI SỚ LỤA (Giấy cổ trang trí viền kép & góc hoa văn) */
     .reading-card {
+      position: relative;
+      z-index: 4;
       flex: 1 1 auto;
       min-height: 0;
-      background: var(--parchment);
-      border: 0.22cqw solid var(--border-gold);
-      border-left: 0.55cqw solid #9a1b1f;
-      border-radius: 1.5cqw;
-      padding: 1.5cqw 2cqw;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(198, 159, 89, 0.16), transparent 45%),
+        radial-gradient(circle at 0% 100%, rgba(29, 81, 65, 0.09), transparent 45%),
+        linear-gradient(180deg, #faf3e2 0%, #f3e7cc 100%);
+      border: 0.24cqw solid var(--border-gold);
+      border-radius: 1.6cqw;
+      padding: 1.5cqw 2.2cqw;
       display: flex;
       flex-direction: column;
       gap: 0.85cqw;
-      box-shadow: 0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.38);
+      box-shadow:
+        0 0.9cqw 2.6cqw rgba(0, 0, 0, 0.42),
+        inset 0 0 0 0.14cqw rgba(255, 253, 245, 0.85);
     }
 
     .reading-top {
@@ -582,13 +693,38 @@
       justify-content: space-between;
       align-items: center;
       gap: 1cqw;
+      border-bottom: 0.14cqw solid rgba(184, 149, 88, 0.5);
+      padding-bottom: 0.65cqw;
+      flex-shrink: 0;
+    }
+
+    .reading-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.9cqw;
+      min-width: 0;
+    }
+
+    .reading-stamp {
+      background: var(--crimson);
+      color: #fff6dc;
+      font-family: var(--font-serif);
+      font-size: 1.3cqw;
+      font-weight: 800;
+      padding: 0.22cqw 0.7cqw;
+      border-radius: 0.45cqw;
+      border: 0.12cqw solid #e8b86d;
+      flex-shrink: 0;
+    }
+
+    .reading-title-text {
       font-family: var(--font-serif);
       font-size: 2.15cqw;
       font-weight: 800;
-      color: var(--crimson);
-      border-bottom: 0.12cqw solid rgba(184, 149, 88, 0.45);
-      padding-bottom: 0.6cqw;
-      flex-shrink: 0;
+      color: #7c1518;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .speaking-wave {
@@ -596,35 +732,41 @@
       align-items: center;
       gap: 0.65cqw;
       font-family: var(--font-sans);
-      font-size: 1.45cqw;
+      font-size: 1.42cqw;
       color: var(--jade-star);
       font-weight: 700;
+      background: rgba(23, 105, 58, 0.1);
+      border: 0.1cqw solid rgba(23, 105, 58, 0.3);
+      padding: 0.3cqw 0.95cqw;
+      border-radius: 999px;
       flex-shrink: 0;
     }
+
+    .speaking-wave:empty { display: none; }
 
     .bars {
       display: inline-flex;
       align-items: flex-end;
-      gap: 0.28cqw;
-      height: 1.5cqw;
+      gap: 0.26cqw;
+      height: 1.4cqw;
     }
     .bars span {
-      width: 0.36cqw;
+      width: 0.34cqw;
       background: var(--jade-star);
       border-radius: 0.2cqw;
-      animation: eq 0.75s ease-in-out infinite;
+      animation: eq 0.72s ease-in-out infinite;
     }
     .bars span:nth-child(2) { animation-delay: 0.15s; }
     .bars span:nth-child(3) { animation-delay: 0.3s; }
     .bars span:nth-child(4) { animation-delay: 0.45s; }
 
     @keyframes eq {
-      0%, 100% { height: 0.4cqw; }
-      50% { height: 1.5cqw; }
+      0%, 100% { height: 0.38cqw; }
+      50% { height: 1.4cqw; }
     }
 
     .reading-text {
-      font-size: 2.3cqw;
+      font-size: 2.28cqw;
       line-height: 1.54;
       color: #21170f;
       overflow-y: auto;
@@ -634,20 +776,30 @@
     }
     .reading-text::-webkit-scrollbar { display: none; }
 
-    /* 4. FOOTER CÚ PHÁP + HÀNG ĐỢI */
+    /* 4. FOOTER CÚ PHÁP + HÀNG ĐỢI (Ngọc bích viền vàng cung đình) */
     .footer {
+      position: relative;
+      z-index: 4;
       display: grid;
-      grid-template-columns: 1.38fr 1fr;
+      grid-template-columns: 1.4fr 1fr;
       gap: 1.3cqw;
       flex-shrink: 0;
     }
 
     .box {
-      background: rgba(16, 46, 37, 0.94);
+      background: linear-gradient(180deg, rgba(20, 59, 47, 0.96), rgba(11, 36, 28, 0.98));
       border: 0.18cqw solid var(--border-gold);
-      border-radius: 1.3cqw;
-      padding: 1.1cqw 1.5cqw;
+      border-radius: 1.4cqw;
+      padding: 1.15cqw 1.55cqw;
       color: #f3ede0;
+      box-shadow: 0 0.6cqw 1.8cqw rgba(0, 0, 0, 0.36), inset 0 0.08cqw 0 rgba(255, 236, 173, 0.24);
+    }
+
+    .box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.55cqw;
     }
 
     .box-title {
@@ -656,11 +808,21 @@
       font-weight: 800;
       color: var(--gold-bright);
       text-transform: uppercase;
-      margin-bottom: 0.5cqw;
+      letter-spacing: 0.04cqw;
+    }
+
+    .coin-chip {
+      background: linear-gradient(90deg, #b8252b, #cf851e);
+      color: #fff;
+      font-size: 1.25cqw;
+      font-weight: 800;
+      padding: 0.22cqw 0.85cqw;
+      border-radius: 999px;
+      border: 0.1cqw solid var(--gold-bright);
     }
 
     .guide-line {
-      font-size: 1.38cqw;
+      font-size: 1.35cqw;
       color: #d6ebe2;
       line-height: 1.35;
     }
@@ -674,12 +836,12 @@
 
     .syntax-pill {
       display: inline-block;
-      background: rgba(248, 241, 224, 0.14);
-      border: 0.14cqw solid var(--gold-bright);
-      padding: 0.4cqw 0.95cqw;
-      border-radius: 0.7cqw;
+      background: rgba(255, 244, 214, 0.14);
+      border: 0.14cqw solid rgba(255, 236, 173, 0.75);
+      padding: 0.42cqw 0.95cqw;
+      border-radius: 0.75cqw;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 1.48cqw;
+      font-size: 1.45cqw;
       font-weight: 700;
       color: var(--gold-bright);
     }
@@ -689,7 +851,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.48cqw;
-      font-size: 1.4cqw;
+      font-size: 1.38cqw;
       color: #fff;
     }
 
@@ -698,9 +860,9 @@
       justify-content: space-between;
       gap: 0.8cqw;
       background: rgba(255, 255, 255, 0.08);
-      border: 0.1cqw solid rgba(255, 232, 163, 0.22);
-      padding: 0.45cqw 0.9cqw;
-      border-radius: 0.7cqw;
+      border: 0.1cqw solid rgba(255, 232, 163, 0.24);
+      padding: 0.48cqw 0.95cqw;
+      border-radius: 0.75cqw;
       font-weight: 600;
     }
 
@@ -713,13 +875,34 @@
 </head>
 <body>
   <div class="stage">
+    <div class="stage-frame"></div>
+
+    <!-- Hạt ánh kim trôi nhẹ -->
+    <div class="sparkles" aria-hidden="true">
+      <span class="sparkle" style="left:8%;animation-duration:11s;animation-delay:0s;"></span>
+      <span class="sparkle" style="left:21%;animation-duration:14s;animation-delay:2.5s;"></span>
+      <span class="sparkle" style="left:37%;animation-duration:12s;animation-delay:5s;"></span>
+      <span class="sparkle" style="left:58%;animation-duration:15s;animation-delay:1.2s;"></span>
+      <span class="sparkle" style="left:76%;animation-duration:10.5s;animation-delay:3.8s;"></span>
+      <span class="sparkle" style="left:91%;animation-duration:13s;animation-delay:6.4s;"></span>
+    </div>
+
+    <!-- 4 họa tiết góc cổ điển -->
+    <svg class="corner-ornament corner-tl" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 14H14V2M8 22V8H22" stroke="#f0ca78" stroke-width="2.2"/></svg>
+    <svg class="corner-ornament corner-tr" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 14H14V2M8 22V8H22" stroke="#f0ca78" stroke-width="2.2"/></svg>
+    <svg class="corner-ornament corner-bl" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 14H14V2M8 22V8H22" stroke="#f0ca78" stroke-width="2.2"/></svg>
+    <svg class="corner-ornament corner-br" viewBox="0 0 40 40" fill="none"><path d="M2 38V6C2 3.8 3.8 2 6 2H38M2 14H14V2M8 22V8H22" stroke="#f0ca78" stroke-width="2.2"/></svg>
+
     <button id="audioUnlockBtn" class="audio-unlock-btn" onclick="unlockAndPlayAudio()">
       🔊 Bấm 1 lần để bật giọng đọc AI tự động
     </button>
 
     <div class="header">
       <div class="brand">
-        <div class="brand-seal">紫</div>
+        <div class="brand-seal-wrap">
+          <div class="brand-halo"></div>
+          <div class="brand-seal">紫</div>
+        </div>
         <div>
           <div class="brand-domain">tuvicuatoi.com</div>
           <div class="brand-sub">Lá Số Tử Vi Đẩu Số &amp; Gieo Quẻ Kinh Dịch Trực Tiếp</div>
@@ -743,7 +926,10 @@
 
     <div class="reading-card">
       <div class="reading-top">
-        <span id="readingTitle">Luận Giải Trực Tiếp · tuvicuatoi.com</span>
+        <div class="reading-title-wrap">
+          <span class="reading-stamp">LUẬN</span>
+          <span id="readingTitle" class="reading-title-text">Luận Giải Trực Tiếp · tuvicuatoi.com</span>
+        </div>
         <span id="speakingState" class="speaking-wave"></span>
       </div>
       <div id="readingText" class="reading-text">
@@ -753,7 +939,10 @@
 
     <div class="footer">
       <div class="box">
-        <div class="box-title">Cú pháp lên sóng (≥ <span id="minCoinsGuide">1</span> xu)</div>
+        <div class="box-head">
+          <span class="box-title">Cú pháp lên sóng</span>
+          <span class="coin-chip">🎁 ≥ <span id="minCoinsGuide">1</span> xu</span>
+        </div>
         <div class="guide-line">Tự lưu số dư xu theo nick · Hỗ trợ cả Tử Vi &amp; Kinh Dịch:</div>
         <div class="syntax-row">
           <span class="syntax-pill">15/08/1995 14h nam</span>
@@ -761,7 +950,10 @@
         </div>
       </div>
       <div class="box">
-        <div class="box-title">Hàng đợi (<span id="queueCount">0</span>)</div>
+        <div class="box-head">
+          <span class="box-title">Hàng đợi</span>
+          <span class="coin-chip"><span id="queueCount">0</span> lượt</span>
+        </div>
         <ul class="queue-list" id="queueList">
           <li><span>Chưa có người trong hàng đợi</span><span class="queue-xu">—</span></li>
         </ul>
