@@ -95,25 +95,30 @@ app.get('/overlay', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'overlay.html'));
 });
 
-// Audio endpoint for OBS Browser Source
+// Audio endpoint for OBS Browser Source (.mp3 hoặc .wav 48kHz từ VieNeu-TTS v3turbo)
 app.get('/api/tts/:audioFile', (req, res) => {
-  const audioId = String(req.params.audioFile || '').replace(/\.mp3$/i, '');
-  const filePath = ttsService.getAudioFilePath(audioId);
+  const audioFile = String(req.params.audioFile || '');
+  const filePath = ttsService.getAudioFilePath(audioFile);
   if (!filePath) {
     res.status(404).json({ success: false, error: 'Không tìm thấy file âm thanh TTS' });
     return;
   }
-  res.setHeader('Content-Type', 'audio/mpeg');
+  const isWav = filePath.toLowerCase().endsWith('.wav');
+  res.setHeader('Content-Type', isWav ? 'audio/wav' : 'audio/mpeg');
   res.setHeader('Cache-Control', 'public, max-age=86400');
   res.sendFile(filePath);
 });
 
 // Status & Health
 app.get('/api/status', async (_req, res) => {
-  const tuviHealth = await tuviClient.healthCheck();
+  const [tuviHealth, vieneuStatus] = await Promise.all([
+    tuviClient.healthCheck(),
+    ttsService.getVieNeuStatus(),
+  ]);
   res.json({
     success: true,
     tuviHealth,
+    vieneu: vieneuStatus,
     tiktok: tiktokService.getStatus(),
     ...orchestrator.getSnapshot(),
   });

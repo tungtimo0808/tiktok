@@ -68,21 +68,63 @@ export class TtsService {
     fs.mkdirSync(this.cacheDir, { recursive: true });
   }
 
-  public getAudioFilePath(audioId: string): string | null {
-    if (!/^[a-f0-9]{16,64}$/i.test(audioId)) return null;
-    const target = path.join(this.cacheDir, `${audioId}.mp3`);
-    return fs.existsSync(target) ? target : null;
+  public getAudioFilePath(audioIdOrFile: string): string | null {
+    const cleanId = audioIdOrFile.replace(/\.(mp3|wav)$/i, '');
+    if (!/^[a-f0-9]{16,64}$/i.test(cleanId)) return null;
+    const wavPath = path.join(this.cacheDir, `${cleanId}.wav`);
+    if (audioIdOrFile.toLowerCase().endsWith('.wav') && fs.existsSync(wavPath)) {
+      return wavPath;
+    }
+    const mp3Path = path.join(this.cacheDir, `${cleanId}.mp3`);
+    if (fs.existsSync(mp3Path)) return mp3Path;
+    if (fs.existsSync(wavPath)) return wavPath;
+    return null;
+  }
+
+  public async getVieNeuStatus(): Promise<{
+    configured: boolean;
+    ready: boolean;
+    loading: boolean;
+    voices: Array<{ label: string; id: string }>;
+  }> {
+    if (!this.vieneuUrl) {
+      return { configured: false, ready: false, loading: false, voices: [] };
+    }
+    try {
+      const res = await fetch(`${this.vieneuUrl}/health`, {
+        signal: AbortSignal.timeout(2000),
+      });
+      if (!res.ok) {
+        return { configured: true, ready: false, loading: false, voices: [] };
+      }
+      const data = (await res.json()) as {
+        ok?: boolean;
+        loading?: boolean;
+        voices?: Array<{ label: string; id: string }>;
+      };
+      return {
+        configured: true,
+        ready: Boolean(data.ok),
+        loading: Boolean(data.loading),
+        voices: Array.isArray(data.voices) ? data.voices : [],
+      };
+    } catch {
+      return { configured: true, ready: false, loading: false, voices: [] };
+    }
   }
 
   /**
-   * Tầng 1: VieNeu-TTS v3turbo (nếu cấu hình VIENEU_TTS_URL trỏ tới server VieNeu / RunPod / HF Space)
+   * Tầng 1: VieNeu-TTS v3turbo (local ONNX server hoặc remote VIENEU_TTS_URL)
    */
-  private async tryVieNeuTts(text: string, voice: string): Promise<Buffer | null> {
+  private async tryVieNeuTts(
+    text: string,
+    voice: string,
+  ): Promise<{ buffer: Buffer; ext: 'wav' | 'mp3' } | null> {
     if (!this.vieneuUrl) return null;
     try {
       const voiceName = voice.startsWith('vieneu:')
         ? voice.slice(7)
-        : /NamMinh|male/i.test(voice)
+        : /NamMinh|male|nam/i.test(voice)
           ? 'Thiện Minh'
           : this.vieneuVoice;
       const res = await fetch(`${this.vieneuUrl}/tts`, {
@@ -92,21 +134,24 @@ export class TtsService {
           text,
           voice: voiceName,
           mode: 'v3turbo',
-          format: 'mp3',
+          format: 'wav',
         }),
-        signal: AbortSignal.timeout(20_000),
+        signal: AbortSignal.timeout(90_000),
       });
       if (!res.ok) {
         throw new Error(`VieNeu HTTP ${res.status}`);
       }
-      const ctype = res.headers.get('content-type') || '';
+      const ctype = (res.headers.get('content-type') || '').toLowerCase();
       if (ctype.includes('audio')) {
         const buf = Buffer.from(await res.arrayBuffer());
-        return buf.length >= 256 ? buf : null;
+        if (buf.length >= 256) {
+          const ext: 'wav' | 'mp3' = ctype.includes('wav') ? 'wav' : 'mp3';
+          return { buffer: buf, ext };
+        }
       }
       return null;
     } catch (err) {
-      console.warn('[TtsService] VieNeu-TTS v3turbo chưa sẵn sàng -> chuyển sang edge-tts:', err instanceof Error ? err.message : err);
+      console.warn('[TtsService] VieNeu-TTS v3turbo chưa sẵn sàng -> chuyển dự phòng:', err instanceof Error ? err.message : err);
       return null;
     }
   }
@@ -117,10 +162,15 @@ export class TtsService {
   private async tryPythonEdgeTts(
     text: string,
     voice: string,
-    rate: string,
+    _rate: string,
     outPath: string,
   ): Promise<boolean> {
-    const edgeVoice = voice.startsWith('vi-VN-') ? voice : 'vi-VN-HoaiMyNeural';
+    const cleanVoice = voice.startsWith('edge:') ? voice.slice(5) : voice;
+    const edgeVoice = cleanVoice.startsWith('vi-VN-')
+      ? cleanVoice
+      : /nam|male|minh|tuyen|vinh|dung|son|binh|tuan|hung/i.test(cleanVoice)
+        ? 'vi-VN-NamMinhNeural'
+        : 'vi-VN-HoaiMyNeural';
     // Xuất MP3 chuẩn 1.0x để trình duyệt/OBS điều chỉnh tốc độ realtime mượt mà từ Dashboard
     try {
       await execFileAsync(
@@ -130,7 +180,7 @@ export class TtsService {
       );
       return fs.existsSync(outPath) && fs.statSync(outPath).size > 256;
     } catch (err) {
-      console.warn('[TtsService] edge-tts fallback -> Google TTS:', err instanceof Error ? err.message : err);
+      console.warn('[TtsService] edge-tts lỗi -> chuyển dự phòng:', err instanceof Error ? err.message : err);
       return false;
     }
   }
@@ -170,52 +220,90 @@ export class TtsService {
     const cleanText = text.trim();
     if (!cleanText) return null;
 
+    const preferVieNeu = voice.startsWith('vieneu:');
+    const engineTag = preferVieNeu ? 'vn' : 'ed';
+
     const hash = crypto
       .createHash('sha256')
-      .update(`v2|${this.vieneuUrl ? 'vn' : 'ed'}|${voice}|${rate}|${cleanText}`)
+      .update(`v3|${engineTag}|${voice}|${cleanText}`)
       .digest('hex')
       .slice(0, 24);
 
-    const filePath = path.join(this.cacheDir, `${hash}.mp3`);
-    if (fs.existsSync(filePath) && fs.statSync(filePath).size > 256) {
-      return {
-        audioId: hash,
-        filePath,
-        audioUrl: `/api/tts/${hash}.mp3`,
-        provider: this.vieneuUrl ? 'vieneu-v3turbo' : 'edge-tts',
-      };
-    }
+    const wavPath = path.join(this.cacheDir, `${hash}.wav`);
+    const mp3Path = path.join(this.cacheDir, `${hash}.mp3`);
 
-    // 1. VieNeu-TTS v3turbo
-    const vieneuBuf = await this.tryVieNeuTts(cleanText, voice);
-    if (vieneuBuf) {
-      fs.writeFileSync(filePath, vieneuBuf);
+    if (preferVieNeu && fs.existsSync(wavPath) && fs.statSync(wavPath).size > 256) {
       return {
         audioId: hash,
-        filePath,
-        audioUrl: `/api/tts/${hash}.mp3`,
+        filePath: wavPath,
+        audioUrl: `/api/tts/${hash}.wav`,
         provider: 'vieneu-v3turbo',
       };
     }
-
-    // 2. Python edge-tts (vi-VN-HoaiMyNeural / vi-VN-NamMinhNeural)
-    const edgeOk = await this.tryPythonEdgeTts(cleanText, voice, rate, filePath);
-    if (edgeOk) {
+    if (!preferVieNeu && fs.existsSync(mp3Path) && fs.statSync(mp3Path).size > 256) {
       return {
         audioId: hash,
-        filePath,
+        filePath: mp3Path,
         audioUrl: `/api/tts/${hash}.mp3`,
         provider: 'edge-tts',
       };
     }
 
-    // 3. Google TTS fallback
+    if (preferVieNeu) {
+      // Ưu tiên VieNeu-TTS v3turbo
+      const vieneuRes = await this.tryVieNeuTts(cleanText, voice);
+      if (vieneuRes) {
+        const outPath = vieneuRes.ext === 'wav' ? wavPath : mp3Path;
+        fs.writeFileSync(outPath, vieneuRes.buffer);
+        return {
+          audioId: hash,
+          filePath: outPath,
+          audioUrl: `/api/tts/${hash}.${vieneuRes.ext}`,
+          provider: 'vieneu-v3turbo',
+        };
+      }
+      // Fallback sang edge-tts nếu VieNeu chưa tải xong
+      const edgeOk = await this.tryPythonEdgeTts(cleanText, voice, rate, mp3Path);
+      if (edgeOk) {
+        return {
+          audioId: hash,
+          filePath: mp3Path,
+          audioUrl: `/api/tts/${hash}.mp3`,
+          provider: 'edge-tts',
+        };
+      }
+    } else {
+      // Ưu tiên edge-tts (vi-VN-HoaiMyNeural / vi-VN-NamMinhNeural)
+      const edgeOk = await this.tryPythonEdgeTts(cleanText, voice, rate, mp3Path);
+      if (edgeOk) {
+        return {
+          audioId: hash,
+          filePath: mp3Path,
+          audioUrl: `/api/tts/${hash}.mp3`,
+          provider: 'edge-tts',
+        };
+      }
+      // Fallback sang VieNeu-TTS v3turbo nếu edge-tts bị lỗi mạng
+      const vieneuRes = await this.tryVieNeuTts(cleanText, voice);
+      if (vieneuRes) {
+        const outPath = vieneuRes.ext === 'wav' ? wavPath : mp3Path;
+        fs.writeFileSync(outPath, vieneuRes.buffer);
+        return {
+          audioId: hash,
+          filePath: outPath,
+          audioUrl: `/api/tts/${hash}.${vieneuRes.ext}`,
+          provider: 'vieneu-v3turbo',
+        };
+      }
+    }
+
+    // Dự phòng cuối cùng: Google TTS
     const googleBuffer = await this.tryGoogleTts(cleanText);
     if (googleBuffer) {
-      fs.writeFileSync(filePath, googleBuffer);
+      fs.writeFileSync(mp3Path, googleBuffer);
       return {
         audioId: hash,
-        filePath,
+        filePath: mp3Path,
         audioUrl: `/api/tts/${hash}.mp3`,
         provider: 'google-tts',
       };

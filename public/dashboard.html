@@ -181,6 +181,7 @@
       <div class="badges">
         <span id="tiktokBadge" class="badge">TikTok: Chưa kết nối</span>
         <span id="tuviBadge" class="badge">Palm_tuvi: Đang kiểm tra...</span>
+        <span id="vieneuBadge" class="badge">VieNeu v3turbo: Đang tải...</span>
         <a class="link-btn" href="/overlay" target="_blank">📺 Mở OBS Overlay (9:16)</a>
         <a class="link-btn" href="/overlay?transparent=1" target="_blank">🪟 Overlay Nền Trong Suốt</a>
       </div>
@@ -220,16 +221,34 @@
         </div>
 
         <div class="row">
-          <label>
-            Giọng đọc Realtime (đổi Nam / Nữ áp dụng ngay)
+          <label style="flex:1 1 260px;">
+            Giọng đọc Realtime (VieNeu-TTS v3turbo &amp; edge-tts — đổi áp dụng ngay)
             <select id="ttsVoice" onchange="setRealtimeVoice(this.value)">
-              <option value="vi-VN-HoaiMyNeural">👩 Nữ — Hoài Mỹ / Ngọc Linh</option>
-              <option value="vi-VN-NamMinhNeural">👨 Nam — Nam Minh / Thiện Minh</option>
+              <optgroup id="vieneuVoiceGroup" label="✨ VieNeu-TTS v3turbo (48kHz tự nhiên)">
+                <option value="vieneu:Ngọc Linh">👩 VieNeu v3turbo — Ngọc Linh (Nữ · Bắc · Kể chuyện)</option>
+                <option value="vieneu:Thiện Minh">👨 VieNeu v3turbo — Thiện Minh (Nam · Bắc · Kể chuyện)</option>
+                <option value="vieneu:Thiền Tâm Đức">👨 VieNeu v3turbo — Thiền Tâm Đức (Nam · Bắc · Trầm ấm)</option>
+                <option value="vieneu:Trúc Ly">👩 VieNeu v3turbo — Trúc Ly (Nữ · Bắc · Tự nhiên)</option>
+                <option value="vieneu:Ngọc Huyền">👩 VieNeu v3turbo — Ngọc Huyền (Nữ · Bắc · Tự nhiên)</option>
+                <option value="vieneu:Thùy Dung">👩 VieNeu v3turbo — Thùy Dung (Nữ · Nam · Tin tức)</option>
+                <option value="vieneu:Quang Sơn">👨 VieNeu v3turbo — Quang Sơn (Nam · Trung · Tự nhiên)</option>
+                <option value="vieneu:Ngọc Trân">👩 VieNeu v3turbo — Ngọc Trân (Nữ · Trung · Tự nhiên)</option>
+              </optgroup>
+              <optgroup label="🔊 edge-tts (Microsoft Neural)">
+                <option value="vi-VN-HoaiMyNeural">👩 edge-tts — Hoài Mỹ (Nữ · vi-VN-HoaiMyNeural)</option>
+                <option value="vi-VN-NamMinhNeural">👨 edge-tts — Nam Minh (Nam · vi-VN-NamMinhNeural)</option>
+              </optgroup>
             </select>
           </label>
-          <button id="btnVoiceFemale" onclick="setRealtimeVoice('vi-VN-HoaiMyNeural')" style="margin-top:16px;">👩 Giọng Nữ</button>
-          <button id="btnVoiceMale" onclick="setRealtimeVoice('vi-VN-NamMinhNeural')" style="margin-top:16px;">👨 Giọng Nam</button>
           <button class="gold" onclick="saveConfig()" style="margin-top:16px;">Lưu cấu hình</button>
+        </div>
+
+        <div class="row">
+          <span class="muted">Đổi giọng nhanh:</span>
+          <button onclick="setRealtimeVoice('vieneu:Ngọc Linh')">✨ VieNeu Nữ</button>
+          <button onclick="setRealtimeVoice('vieneu:Thiện Minh')">✨ VieNeu Nam</button>
+          <button onclick="setRealtimeVoice('vi-VN-HoaiMyNeural')">🔊 Edge Nữ</button>
+          <button onclick="setRealtimeVoice('vi-VN-NamMinhNeural')">🔊 Edge Nam</button>
         </div>
 
         <div class="row" style="border-top:1px solid var(--border); padding-top:10px;">
@@ -331,7 +350,35 @@
     async function loadInitialStatus() {
       const data = await api('/api/status');
       renderTuviHealth(data.tuviHealth);
+      renderVieNeuStatus(data.vieneu);
       renderSnapshot(data);
+    }
+
+    function renderVieNeuStatus(vn) {
+      const el = document.getElementById('vieneuBadge');
+      if (!el) return;
+      if (vn && vn.ready) {
+        const count = Array.isArray(vn.voices) ? vn.voices.length : 0;
+        el.textContent = `VieNeu v3turbo: Sẵn sàng (${count} giọng) ✓`;
+        el.className = 'badge ok';
+        if (count > 0) {
+          const grp = document.getElementById('vieneuVoiceGroup');
+          const sel = document.getElementById('ttsVoice');
+          const currentVal = sel.value;
+          grp.innerHTML = vn.voices.map((v) => {
+            const val = `vieneu:${v.id}`;
+            return `<option value="${esc(val)}">✨ VieNeu — ${esc(v.label)}</option>`;
+          }).join('');
+          if (currentVal) sel.value = currentVal;
+        }
+      } else if (vn && vn.loading) {
+        el.textContent = 'VieNeu v3turbo: Đang nạp model...';
+        el.className = 'badge';
+        setTimeout(() => api('/api/status').then((d) => renderVieNeuStatus(d.vieneu)), 5000);
+      } else {
+        el.textContent = 'VieNeu v3turbo: Chưa sẵn sàng (dùng edge-tts)';
+        el.className = 'badge';
+      }
     }
 
     function renderTuviHealth(h) {
@@ -482,12 +529,13 @@
     }
 
     async function setRealtimeVoice(voice) {
-      document.getElementById('ttsVoice').value = voice;
-      const isMale = /NamMinh|male/i.test(voice);
-      setMsg(`⏳ Đang chuyển sang ${isMale ? 'Giọng Nam' : 'Giọng Nữ'} realtime...`);
+      const sel = document.getElementById('ttsVoice');
+      sel.value = voice;
+      const label = sel.options[sel.selectedIndex]?.text || voice;
+      setMsg(`⏳ Đang chuyển sang ${label} realtime...`);
       const res = await api('/api/playback/voice', { ttsVoice: voice });
       if (res.success) {
-        setMsg(`🎙️ Đã chuyển sang ${isMale ? 'Giọng Nam (Nam Minh / Thiện Minh)' : 'Giọng Nữ (Hoài Mỹ / Ngọc Linh)'} ngay trên OBS!`);
+        setMsg(`🎙️ Đã chuyển sang ${label} ngay trên OBS!`);
       }
     }
 
