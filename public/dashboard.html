@@ -293,6 +293,23 @@
           <button onclick="setHostAvatar('male')">👨 MC Nam</button>
           <button onclick="setHostAvatar('off')">Tắt MC</button>
         </div>
+
+        <div class="row" style="border-top:1px solid var(--border); padding-top:10px;">
+          <span class="muted">🎨 Mẫu giao diện (đổi realtime kèm hiệu ứng chuyển cảnh):</span>
+          <button style="background:#15523f;" onclick="setOverlayTheme('jade')">🌿 Ngọc Bích</button>
+          <button style="background:#8a1c24;" onclick="setOverlayTheme('crimson')">🏮 Chu Sa Đỏ</button>
+          <button style="background:#4b237a;" onclick="setOverlayTheme('amethyst')">🔮 Tử Vi Tím</button>
+          <button style="background:#262420;border:1px solid #d4a64a;" onclick="setOverlayTheme('obsidian')">🖤 Hắc Kim</button>
+          <button style="background:#1f3f72;" onclick="setOverlayTheme('lotus')">🌸 Bạch Liên</button>
+          <button class="gold" onclick="cycleRandomTheme()">🎲 Đổi ngẫu nhiên</button>
+        </div>
+
+        <div class="row">
+          <span class="muted">Tự động xoay vòng giao diện:</span>
+          <button onclick="setAutoTheme(0)">Tắt</button>
+          <button onclick="setAutoTheme(2)">Mỗi 2 phút</button>
+          <button onclick="setAutoTheme(5)">Mỗi 5 phút</button>
+        </div>
         <div id="configMsg" class="notice"></div>
       </div>
 
@@ -606,6 +623,37 @@
       if (res.success) {
         const names = { auto: 'Tự đổi theo giọng Nam/Nữ', female: 'MC Nữ', male: 'MC Nam', off: 'Đã tắt' };
         setMsg(`📹 Webcam MC góc màn hình: ${names[mode] || mode} (áp dụng ngay trên OBS)!`);
+      }
+    }
+
+    let currentThemeVal = 'jade';
+    async function setOverlayTheme(theme) {
+      currentThemeVal = theme;
+      const res = await api('/api/overlay/fx', { overlayTheme: theme });
+      if (res.success) {
+        const labels = {
+          jade: '🌿 Ngọc Bích Sơn Thủy',
+          crimson: '🏮 Chu Sa Hoàng Cung (Đỏ Son)',
+          amethyst: '🔮 Tử Vi Tinh Tú (Tím Hoàng Gia)',
+          obsidian: '🖤 Hắc Kim Đạo Gia (Đen Khảm Vàng)',
+          lotus: '🌸 Bạch Liên Thanh Nhã (Lam Đêm)',
+        };
+        setMsg(`🎨 Đã chuyển giao diện sang ${labels[theme] || theme} kèm hiệu ứng chuyển cảnh trên OBS!`);
+      }
+    }
+
+    function cycleRandomTheme() {
+      const all = ['jade', 'crimson', 'amethyst', 'obsidian', 'lotus'].filter((t) => t !== currentThemeVal);
+      const next = all[Math.floor(Math.random() * all.length)];
+      setOverlayTheme(next);
+    }
+
+    async function setAutoTheme(mins) {
+      const res = await api('/api/overlay/fx', { autoThemeMinutes: mins });
+      if (res.success) {
+        setMsg(mins > 0
+          ? `🔄 Đã bật tự động đổi giao diện siêu đẹp mỗi ${mins} phút!`
+          : 'Đã tắt tự động đổi giao diện.');
       }
     }
 

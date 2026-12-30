@@ -24,6 +24,89 @@
       --jade-star: #17693a;
       --font-serif: 'Noto Serif', Georgia, serif;
       --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      --stage-bg:
+        radial-gradient(ellipse 90% 30% at 50% 0%, rgba(45, 118, 94, 0.45), transparent 70%),
+        radial-gradient(ellipse 80% 35% at 50% 100%, rgba(198, 159, 89, 0.22), transparent 65%),
+        linear-gradient(180deg, #0d2b22 0%, #154033 48%, #0b221b 100%);
+      --header-bg: linear-gradient(95deg, #0f3127 0%, #1f5947 48%, #0f3127 100%);
+      --box-bg: linear-gradient(180deg, rgba(20, 59, 47, 0.96), rgba(11, 36, 28, 0.98));
+      --cta-bg: linear-gradient(135deg, #143f32 0%, #1f5d4a 100%);
+      --tag-bg: #143f32;
+      --art-filter: none;
+      --curtain-bg: linear-gradient(135deg, #0b2c23 0%, #195342 52%, #0a241c 100%);
+    }
+
+    /* === 5 MẪU GIAO DIỆN CUNG ĐÌNH CAO CẤP === */
+    .stage[data-theme="crimson"] {
+      --jade-deep: #3d0c11;
+      --jade-dark: #581219;
+      --jade-mid: #7d1b24;
+      --border-gold: #e0b354;
+      --gold-bright: #fff1b8;
+      --stage-bg:
+        radial-gradient(ellipse 90% 32% at 50% 0%, rgba(178, 38, 46, 0.52), transparent 70%),
+        radial-gradient(ellipse 85% 36% at 50% 100%, rgba(235, 178, 72, 0.28), transparent 65%),
+        linear-gradient(180deg, #2d090d 0%, #4d1016 48%, #24070a 100%);
+      --header-bg: linear-gradient(95deg, #420c12 0%, #7d1923 48%, #420c12 100%);
+      --box-bg: linear-gradient(180deg, rgba(78, 16, 22, 0.96), rgba(42, 8, 12, 0.98));
+      --cta-bg: linear-gradient(135deg, #6e141d 0%, #a5242d 100%);
+      --tag-bg: #7a1720;
+      --art-filter: sepia(0.42) hue-rotate(-34deg) saturate(1.42) brightness(0.97);
+      --curtain-bg: linear-gradient(135deg, #3c0a10 0%, #801822 52%, #2c070b 100%);
+    }
+
+    .stage[data-theme="amethyst"] {
+      --jade-deep: #1e0f38;
+      --jade-dark: #2f1754;
+      --jade-mid: #4a267f;
+      --border-gold: #dcb96a;
+      --gold-bright: #fff0c2;
+      --stage-bg:
+        radial-gradient(ellipse 90% 32% at 50% 0%, rgba(124, 68, 198, 0.48), transparent 70%),
+        radial-gradient(ellipse 85% 36% at 50% 100%, rgba(226, 182, 92, 0.25), transparent 65%),
+        linear-gradient(180deg, #160a2a 0%, #2b154d 48%, #120822 100%);
+      --header-bg: linear-gradient(95deg, #1e0f38 0%, #48237c 48%, #1e0f38 100%);
+      --box-bg: linear-gradient(180deg, rgba(46, 22, 82, 0.96), rgba(24, 11, 44, 0.98));
+      --cta-bg: linear-gradient(135deg, #371a63 0%, #5c2e9c 100%);
+      --tag-bg: #3e1e6e;
+      --art-filter: hue-rotate(112deg) saturate(1.25) brightness(0.96);
+      --curtain-bg: linear-gradient(135deg, #1a0c31 0%, #4d2585 52%, #130824 100%);
+    }
+
+    .stage[data-theme="obsidian"] {
+      --jade-deep: #121216;
+      --jade-dark: #1d1e24;
+      --jade-mid: #2e2c26;
+      --border-gold: #eab94e;
+      --gold-bright: #ffefb5;
+      --stage-bg:
+        radial-gradient(ellipse 90% 30% at 50% 0%, rgba(228, 174, 66, 0.28), transparent 68%),
+        radial-gradient(ellipse 80% 35% at 50% 100%, rgba(212, 160, 56, 0.24), transparent 65%),
+        linear-gradient(180deg, #0b0c10 0%, #17181f 48%, #090a0d 100%);
+      --header-bg: linear-gradient(95deg, #101116 0%, #2a261e 48%, #101116 100%);
+      --box-bg: linear-gradient(180deg, rgba(28, 28, 34, 0.97), rgba(14, 14, 18, 0.99));
+      --cta-bg: linear-gradient(135deg, #272219 0%, #4b3d22 100%);
+      --tag-bg: #26231c;
+      --art-filter: grayscale(0.72) sepia(0.38) contrast(1.1) brightness(0.86);
+      --curtain-bg: linear-gradient(135deg, #0c0d11 0%, #2c261b 52%, #08090c 100%);
+    }
+
+    .stage[data-theme="lotus"] {
+      --jade-deep: #10203b;
+      --jade-dark: #193159;
+      --jade-mid: #284c82;
+      --border-gold: #e6be8a;
+      --gold-bright: #ffeef4;
+      --stage-bg:
+        radial-gradient(ellipse 90% 32% at 50% 0%, rgba(72, 128, 206, 0.45), transparent 70%),
+        radial-gradient(ellipse 85% 36% at 50% 100%, rgba(242, 168, 198, 0.28), transparent 65%),
+        linear-gradient(180deg, #0c1930 0%, #193259 48%, #0a1428 100%);
+      --header-bg: linear-gradient(95deg, #102240 0%, #264c82 48%, #102240 100%);
+      --box-bg: linear-gradient(180deg, rgba(24, 48, 86, 0.96), rgba(13, 27, 50, 0.98));
+      --cta-bg: linear-gradient(135deg, #1d3c6e 0%, #34609e 100%);
+      --tag-bg: #1e3e70;
+      --art-filter: hue-rotate(54deg) saturate(1.18) brightness(1.02);
+      --curtain-bg: linear-gradient(135deg, #0e1e38 0%, #294e86 52%, #0a1529 100%);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,10 +133,8 @@
       height: min(100vh, calc(100vw * 16 / 9));
       width: min(100vw, calc(100vh * 9 / 16));
       container-type: size;
-      background:
-        radial-gradient(ellipse 90% 30% at 50% 0%, rgba(45, 118, 94, 0.45), transparent 70%),
-        radial-gradient(ellipse 80% 35% at 50% 100%, rgba(198, 159, 89, 0.22), transparent 65%),
-        linear-gradient(180deg, #0d2b22 0%, #154033 48%, #0b221b 100%);
+      background: var(--stage-bg);
+      transition: background 0.65s ease;
       display: flex;
       flex-direction: column;
       padding: 2cqw 2cqw 1.8cqw;
@@ -153,7 +234,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 1.15cqw 2.1cqw;
-      background: linear-gradient(95deg, #0f3127 0%, #1f5947 48%, #0f3127 100%);
+      background: var(--header-bg);
       border: 0.2cqw solid var(--border-gold);
       border-radius: 1.5cqw;
       box-shadow:
@@ -285,16 +366,13 @@
     }
     .gift-toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
 
-    /* 2. KHUNG LÁ SỐ SƠN THỦY BẠCH HẠC & HOA SEN (nen_1.png vuông 1:1) */
+    /* 2. KHUNG LÁ SỐ SƠN THỦY BẠCH HẠC & HOA SEN (nen_1.png vuông 1:1 — tự đổi màu theo theme) */
     .parchment-frame {
       position: relative;
       z-index: 4;
       width: 100%;
       aspect-ratio: 1 / 1;
       flex-shrink: 0;
-      background-image: url('/assets/nen_tuvi.png');
-      background-size: 100% 100%;
-      background-repeat: no-repeat;
       border-radius: 1.5cqw;
       border: 0.24cqw solid var(--border-gold);
       box-shadow:
@@ -303,6 +381,28 @@
       padding: 19% 13.6% 14.2% 13.6%;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
+    }
+
+    .parchment-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url('/assets/nen_tuvi.png');
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      filter: var(--art-filter, none);
+      transition: filter 0.65s ease;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .parchment-frame > #mainBoard {
+      position: relative;
+      z-index: 2;
+    }
+    .parchment-frame > .plaque-brand {
+      z-index: 3;
     }
 
     /* Biển tiêu đề giữa khung Sơn Thủy: tuvicuatoi.com to, nổi bật, hòa mịn */
@@ -950,7 +1050,7 @@
     }
 
     .recent-tag {
-      background: #143f32;
+      background: var(--tag-bg);
       color: var(--gold-bright);
       font-size: 1.15cqw;
       font-weight: 800;
@@ -992,7 +1092,7 @@
     }
 
     .hl-card.cta {
-      background: linear-gradient(135deg, #143f32 0%, #1f5d4a 100%);
+      background: var(--cta-bg);
       border-color: var(--border-gold);
       color: #fff;
     }
@@ -1042,7 +1142,7 @@
     }
 
     .box {
-      background: linear-gradient(180deg, rgba(20, 59, 47, 0.96), rgba(11, 36, 28, 0.98));
+      background: var(--box-bg);
       border: 0.18cqw solid var(--border-gold);
       border-radius: 1.4cqw;
       padding: 1.15cqw 1.55cqw;
@@ -1630,6 +1730,140 @@
     .kd-tower-row.is-moving .kd-tower-type {
       color: #b51f24;
     }
+
+    /* === HIỆU ỨNG CHUYỂN GIAO DIỆN CẦU KỲ: RÈM LỤA CUNG ĐÌNH + ĐƯỜNG SÁNG HOÀNG KIM + MANDALA 12 TIA === */
+    .theme-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    .theme-curtain.is-morphing {
+      opacity: 1;
+    }
+
+    .curtain-half {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 52%;
+      background: var(--next-curtain-bg, var(--curtain-bg));
+      box-shadow: 0 0 4cqw rgba(0, 0, 0, 0.7);
+      will-change: transform;
+    }
+
+    .curtain-left {
+      left: 0;
+      border-right: 0.45cqw solid #ffe8a3;
+      transform: translateX(-106%);
+    }
+
+    .curtain-right {
+      right: 0;
+      border-left: 0.45cqw solid #ffe8a3;
+      transform: translateX(106%);
+    }
+
+    .theme-curtain.is-morphing .curtain-left {
+      animation: curtainLeftSweep 1.95s cubic-bezier(0.7, 0.02, 0.25, 1) forwards;
+    }
+
+    .theme-curtain.is-morphing .curtain-right {
+      animation: curtainRightSweep 1.95s cubic-bezier(0.7, 0.02, 0.25, 1) forwards;
+    }
+
+    @keyframes curtainLeftSweep {
+      0%   { transform: translateX(-106%); }
+      28%  { transform: translateX(0%); }
+      62%  { transform: translateX(0%); }
+      100% { transform: translateX(-106%); }
+    }
+
+    @keyframes curtainRightSweep {
+      0%   { transform: translateX(106%); }
+      28%  { transform: translateX(0%); }
+      62%  { transform: translateX(0%); }
+      100% { transform: translateX(106%); }
+    }
+
+    .curtain-seam {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1.4cqw;
+      transform: translateX(-50%) scaleY(0);
+      background: linear-gradient(180deg, transparent 0%, #fff7d6 20%, #ffffff 50%, #fff7d6 80%, transparent 100%);
+      box-shadow: 0 0 4.5cqw #ffe285, 0 0 9cqw #ffcf56;
+      opacity: 0;
+    }
+
+    .theme-curtain.is-morphing .curtain-seam {
+      animation: seamBlaze 1.95s ease-out forwards;
+    }
+
+    @keyframes seamBlaze {
+      0%, 22% { opacity: 0; transform: translateX(-50%) scaleY(0); }
+      32%     { opacity: 1; transform: translateX(-50%) scaleY(1); }
+      58%     { opacity: 0.95; transform: translateX(-50%) scaleY(1); }
+      72%, 100% { opacity: 0; transform: translateX(-50%) scaleY(0.4); }
+    }
+
+    .curtain-crest {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%) scale(0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.6cqw;
+      opacity: 0;
+      text-align: center;
+    }
+
+    .theme-curtain.is-morphing .curtain-crest {
+      animation: crestReveal 1.95s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+    }
+
+    @keyframes crestReveal {
+      0%, 20% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(-18deg); }
+      34%     { opacity: 1; transform: translate(-50%, -50%) scale(1.06) rotate(0deg); }
+      60%     { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      82%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.22) rotate(12deg); }
+    }
+
+    .curtain-mandala {
+      width: 36cqw;
+      height: 36cqw;
+      filter: drop-shadow(0 0 3.2cqw rgba(255, 224, 128, 0.95));
+      animation: spinCW 8s linear infinite;
+    }
+
+    .curtain-theme-name {
+      font-family: var(--font-serif);
+      font-size: 4cqw;
+      font-weight: 900;
+      color: #fff6d2;
+      letter-spacing: 0.12cqw;
+      text-transform: uppercase;
+      text-shadow: 0 0.4cqw 1.8cqw rgba(0, 0, 0, 0.75), 0 0 2.5cqw rgba(255, 218, 108, 0.9);
+      white-space: nowrap;
+    }
+
+    .curtain-theme-sub {
+      font-size: 1.85cqw;
+      font-weight: 700;
+      color: #ffe8a3;
+      background: rgba(0, 0, 0, 0.38);
+      border: 0.16cqw solid rgba(255, 232, 163, 0.75);
+      padding: 0.55cqw 2cqw;
+      border-radius: 999px;
+      letter-spacing: 0.06cqw;
+    }
   </style>
 </head>
 <body>
@@ -1711,6 +1945,25 @@
       </div>
       <div id="modePortalTitle" class="mode-portal-title">☯ KHAI QUẺ KINH DỊCH LỤC HÀO ☯</div>
       <div id="modePortalSub" class="mode-portal-sub">Đang khởi 3 đồng xu cổ · Luận giải trực tiếp từ Palm_tuvi</div>
+    </div>
+
+    <!-- Rèm lụa cung đình + Mandala 12 tia chuyển mẫu giao diện cầu kỳ -->
+    <div id="themeCurtain" class="theme-curtain" aria-hidden="true">
+      <div class="curtain-half curtain-left"></div>
+      <div class="curtain-half curtain-right"></div>
+      <div class="curtain-seam"></div>
+      <div class="curtain-crest">
+        <svg class="curtain-mandala" viewBox="0 0 240 240" fill="none">
+          <circle cx="120" cy="120" r="110" stroke="#ffe79e" stroke-width="2.5" stroke-dasharray="10 6"/>
+          <circle cx="120" cy="120" r="88" stroke="#f5c85c" stroke-width="2"/>
+          <polygon points="120,12 196,44 228,120 196,196 120,228 44,196 12,120 44,44" stroke="#fff3c4" stroke-width="2.2" fill="rgba(255,224,130,0.12)"/>
+          <polygon points="120,26 184,56 214,120 184,184 120,214 56,184 26,120 56,56" stroke="#ffe082" stroke-width="1.6" fill="none" transform="rotate(22.5 120 120)"/>
+          <circle cx="120" cy="120" r="34" fill="#9a1b1f" stroke="#fff0b8" stroke-width="3"/>
+          <text x="120" y="133" text-anchor="middle" font-size="38" font-weight="900" fill="#fff4cc">紫</text>
+        </svg>
+        <div id="curtainThemeName" class="curtain-theme-name">🌿 NGỌC BÍCH SƠN THỦY</div>
+        <div id="curtainThemeSub" class="curtain-theme-sub">TUVICUATOI.COM · PHONG CÁCH CUNG ĐÌNH</div>
+      </div>
     </div>
 
     <div id="ceremonyBanner" class="ceremony-banner" aria-hidden="true"></div>
@@ -2623,6 +2876,12 @@
         } else {
           applyHostAvatar(hostAvatarMode, currentVoiceSetting);
         }
+        if (snap.config.overlayTheme) {
+          switchOverlayTheme(snap.config.overlayTheme, false);
+        }
+        if (snap.config.autoThemeMinutes !== undefined) {
+          configureAutoTheme(snap.config.autoThemeMinutes);
+        }
       }
       if (snap.tiktok) {
         if (snap.tiktok.state === 'connected') {
@@ -2715,6 +2974,8 @@
       if (cfg.fxLevel) applyFxLevel(cfg.fxLevel);
       if (cfg.ttsVoice) currentVoiceSetting = cfg.ttsVoice;
       if (cfg.hostAvatar) applyHostAvatar(cfg.hostAvatar, currentVoiceSetting);
+      if (cfg.overlayTheme) switchOverlayTheme(cfg.overlayTheme, true);
+      if (cfg.autoThemeMinutes !== undefined) configureAutoTheme(cfg.autoThemeMinutes);
       if (cfg.action === 'bloom') {
         triggerLotusBloom('🌸 KHAI MỞ LÁ SỐ TỬ VI · TUVICUATOI.COM 🌸');
         spawnDanmaku('🌸 Hoa Sen Khai Mệnh — Comment ngày sinh để lên sóng ngay!', 'reading');
@@ -3490,6 +3751,109 @@
 
     applyHostAvatar('auto', currentVoiceSetting);
     requestAnimationFrame(renderHostFrame);
+
+    // === HỆ THỐNG 5 MẪU GIAO DIỆN & CHUYỂN CẢNH RÈM LỤA HOÀNG KIM CẦU KỲ ===
+    const THEME_META = {
+      jade: {
+        name: '🌿 NGỌC BÍCH SƠN THỦY',
+        sub: 'TUVICUATOI.COM · THANH NHÃ CỔ ĐIỂN',
+        curtain: 'linear-gradient(135deg, #0b2c23 0%, #195342 52%, #0a241c 100%)',
+        colors: ['#ffd6e7', '#ffe7a3', '#7ef2c2', '#fff4cc'],
+      },
+      crimson: {
+        name: '🏮 CHU SA HOÀNG CUNG',
+        sub: 'TUVICUATOI.COM · KHAI VẬN TÀI LỘC',
+        curtain: 'linear-gradient(135deg, #3c0a10 0%, #801822 52%, #2c070b 100%)',
+        colors: ['#ffe07d', '#ff9f59', '#ff7a96', '#fff2be'],
+      },
+      amethyst: {
+        name: '🔮 TỬ VI TINH TÚ',
+        sub: 'TUVICUATOI.COM · HUYỀN BÍ PHƯƠNG ĐÔNG',
+        curtain: 'linear-gradient(135deg, #1a0c31 0%, #4d2585 52%, #130824 100%)',
+        colors: ['#e0b8ff', '#ffe59e', '#c599ff', '#fff5d6'],
+      },
+      obsidian: {
+        name: '🖤 HẮC KIM ĐẠO GIA',
+        sub: 'TUVICUATOI.COM · ĐẲNG CẤP HOÀNG KIM 24K',
+        curtain: 'linear-gradient(135deg, #0c0d11 0%, #2c261b 52%, #08090c 100%)',
+        colors: ['#ffd55a', '#fff0b3', '#e5a93c', '#ffffff'],
+      },
+      lotus: {
+        name: '🌸 BẠCH LIÊN THANH NHÃ',
+        sub: 'TUVICUATOI.COM · LAM ĐÊM & SEN NGỌC',
+        curtain: 'linear-gradient(135deg, #0e1e38 0%, #294e86 52%, #0a1529 100%)',
+        colors: ['#ffc8de', '#a6d8ff', '#ffe8b5', '#ffffff'],
+      },
+    };
+
+    let activeOverlayTheme = 'jade';
+    let autoThemeTimer = null;
+    let themeMorphTimer = null;
+
+    function applyThemeColorsToAmbient(themeId) {
+      const meta = THEME_META[themeId] || THEME_META.jade;
+      ambientParticles.forEach((p, idx) => {
+        p.tint = meta.colors[idx % meta.colors.length];
+      });
+    }
+
+    function switchOverlayTheme(themeId, animate) {
+      const next = THEME_META[themeId] ? themeId : 'jade';
+      if (!overlayStage) return;
+      if (!animate || next === activeOverlayTheme || fxLevel === 'off') {
+        activeOverlayTheme = next;
+        overlayStage.setAttribute('data-theme', next);
+        applyThemeColorsToAmbient(next);
+        return;
+      }
+
+      const meta = THEME_META[next];
+      const curtainEl = document.getElementById('themeCurtain');
+      const nameEl = document.getElementById('curtainThemeName');
+      const subEl = document.getElementById('curtainThemeSub');
+
+      if (curtainEl) {
+        curtainEl.style.setProperty('--next-curtain-bg', meta.curtain);
+        if (nameEl) nameEl.textContent = meta.name;
+        if (subEl) subEl.textContent = meta.sub;
+        curtainEl.classList.remove('is-morphing');
+        void curtainEl.offsetWidth;
+        curtainEl.classList.add('is-morphing');
+      }
+
+      clearTimeout(themeMorphTimer);
+      // Đúng khoảnh khắc 2 tấm rèm lụa chạm nhau giữa màn hình (540ms) -> đổi giao diện + nổ pháo hoa & mưa hoa!
+      themeMorphTimer = setTimeout(() => {
+        activeOverlayTheme = next;
+        overlayStage.setAttribute('data-theme', next);
+        applyThemeColorsToAmbient(next);
+        spawnShockwave(0.5, 0.44, meta.colors[0]);
+        setTimeout(() => spawnShockwave(0.5, 0.44, meta.colors[1]), 180);
+        launchRoyalFireworks(6);
+        spawnFlowerShower('lotus', 52);
+        spawnComet();
+        setTimeout(spawnComet, 220);
+        setTimeout(spawnComet, 460);
+        runPalaceCascadeWave();
+      }, 540);
+
+      setTimeout(() => {
+        if (curtainEl) curtainEl.classList.remove('is-morphing');
+      }, 2050);
+    }
+
+    function configureAutoTheme(minutes) {
+      clearInterval(autoThemeTimer);
+      autoThemeTimer = null;
+      const mins = Number(minutes || 0);
+      if (mins <= 0) return;
+      const order = ['jade', 'crimson', 'amethyst', 'obsidian', 'lotus'];
+      autoThemeTimer = setInterval(() => {
+        const idx = order.indexOf(activeOverlayTheme);
+        const next = order[(idx + 1) % order.length];
+        switchOverlayTheme(next, true);
+      }, mins * 60 * 1000);
+    }
   </script>
 </body>
 </html>
