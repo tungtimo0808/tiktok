@@ -102,7 +102,7 @@ export class TikTokService extends EventEmitter {
 
     const options: Record<string, unknown> = {
       enableExtendedGiftInfo: true,
-      processInitialData: true,
+      processInitialData: false,
     };
     if (this.eulerStreamApiKey) {
       options.signApiKey = this.eulerStreamApiKey;

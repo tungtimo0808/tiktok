@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import http from 'node:http';
+import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
@@ -61,26 +62,63 @@ tiktokService.on('chat', (chat) => orchestrator.handleChat(chat));
 tiktokService.on('gift', (gift) => orchestrator.handleGift(gift));
 tiktokService.on('status', (status) => io.emit('tiktok:status', status));
 
-// Wire Orchestrator events -> Socket.IO (OBS Overlay & Dashboard)
-orchestrator.on('stateChanged', () => {
-  io.emit('state:snapshot', {
-    ...orchestrator.getSnapshot(),
+// Old preview tabs also play audio from snapshots. Never broadcast a playable URL.
+function previewSnapshot() {
+  const snapshot = orchestrator.getSnapshot();
+  return {
+    ...snapshot,
+    currentReading: snapshot.currentReading && { ...snapshot.currentReading, audioUrl: null },
     tiktok: tiktokService.getStatus(),
-  });
-});
+  };
+}
+let speakerId: string | undefined;
+let legacySpeaker = false;
+orchestrator.on('stateChanged', () => io.emit('state:snapshot', previewSnapshot()));
 orchestrator.on('feed', (event) => io.emit('feed:event', event));
 orchestrator.on('giftAlert', (alert) => io.emit('gift:alert', alert));
-orchestrator.on('reading:start', (payload) => io.emit('reading:start', payload));
+orchestrator.on('reading:start', (payload) => {
+  io.emit('reading:preview', { scriptTitle: payload.scriptTitle, ttsProvider: payload.ttsProvider });
+  if (speakerId) io.to(speakerId).emit(legacySpeaker ? 'reading:start' : 'obs:play', payload);
+});
 orchestrator.on('reading:stop', () => io.emit('reading:stop'));
 
 io.on('connection', (socket) => {
-  socket.emit('state:snapshot', {
-    ...orchestrator.getSnapshot(),
-    tiktok: tiktokService.getStatus(),
+  socket.emit('state:snapshot', previewSnapshot());
+  // One-time migration for an OBS browser already on air during a server upgrade.
+  if (process.env.TUVI_MIGRATE_OBS === '1' && process.platform === 'win32') {
+    const detectObs = (port?: number) => {
+    if (port && socket.request.socket.remoteAddress === '127.0.0.1') {
+      execFile('powershell.exe', ['-NoProfile', '-Command',
+        `Get-NetTCPConnection -LocalPort ${port} -RemotePort ${PORT} -State Established -ErrorAction SilentlyContinue | ForEach-Object { (Get-Process -Id $_.OwningProcess).ProcessName }`
+      ], {windowsHide:true, timeout:15000}, (_, output) => {
+        if (socket.connected && !speakerId && output.trim() === 'obs-browser-page') {
+          speakerId = socket.id;
+          legacySpeaker = true;
+        }
+      });
+    }
+    };
+    detectObs(socket.request.socket.remotePort);
+    socket.conn.once('upgrade', transport => {
+      if (transport.name === 'websocket') detectObs(transport.req?.socket.remotePort);
+    });
+  }
+  socket.on('obs:ready', () => {
+    if (!speakerId || speakerId === socket.id) {
+      speakerId = socket.id;
+      legacySpeaker = false;
+    }
+    socket.emit('obs:selected', speakerId === socket.id);
+  });
+  socket.on('disconnect', () => {
+    if (speakerId === socket.id) {
+      speakerId = undefined;
+      io.emit('obs:request');
+    }
   });
 
   socket.on('reading:finished', (data: { queueId?: string } | undefined) => {
-    orchestrator.notifyPlaybackFinished(data?.queueId);
+    if (socket.id === speakerId) orchestrator.notifyPlaybackFinished(data?.queueId);
   });
 });
 
@@ -118,6 +156,8 @@ app.get('/api/status', async (_req, res) => {
   res.json({
     success: true,
     tuviHealth,
+    obsAudioConnected: Boolean(speakerId),
+    obsAudioLegacy: Boolean(speakerId && legacySpeaker),
     vieneu: vieneuStatus,
     tiktok: tiktokService.getStatus(),
     ...orchestrator.getSnapshot(),
@@ -270,7 +310,7 @@ app.post('/api/playback/voice', async (req, res) => {
   res.json({ success: true, ttsVoice, currentReading: updated });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, process.env.TUVI_BIND_HOST || '::', () => {
   console.log(`\n🔮 TuVi TikTok Live Server đã chạy tại: http://localhost:${PORT}`);
   console.log(`   📺 OBS Browser Source (9:16): http://localhost:${PORT}/overlay`);
   console.log(`   🎛️  Dashboard điều khiển:     http://localhost:${PORT}/dashboard`);

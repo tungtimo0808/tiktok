@@ -593,7 +593,7 @@
       feedItems = [ev, ...feedItems].slice(0, 80);
       renderFeed();
     });
-    socket.on('reading:start', (payload) => {
+    socket.on('reading:preview', (payload) => {
       document.getElementById('nowPlayingText').textContent =
         `Đang phát: ${payload.scriptTitle} (${payload.ttsProvider})`;
     });

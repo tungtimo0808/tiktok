@@ -28,6 +28,8 @@ export class ReadingOrchestrator extends EventEmitter {
   private config: RuntimeConfig;
 
   private queue: QueueItem[] = [];
+  private consecutiveReadings = 0;
+  private processingItem: QueueItem | null = null;
   private currentReading: LiveReadingPayload | null = null;
   private isProcessing = false;
   private playbackDoneResolver: (() => void) | null = null;
@@ -160,6 +162,16 @@ export class ReadingOrchestrator extends EventEmitter {
     }
 
     const request = parsed.data;
+    // Compare parsed details before charging coins, even across reconnects.
+    const user = this.store.normalizeUserId(chat.uniqueId);
+    const summary = summarizeRequest(request);
+    const same = (item: QueueItem | LiveReadingPayload) =>
+      item.uniqueId === user && summarizeRequest(item.request) === summary;
+    if (this.queue.some(same) ||
+        (this.processingItem && same(this.processingItem)) ||
+        this.store.listRecentReadings(100).some(item =>
+          item.uniqueId === user && item.birthSummary === summary &&
+          Date.now() - item.createdAt < 600000)) return;
     const consumed = this.store.consumeCoinsForReading(
       chat.uniqueId,
       this.config.minCoinsPerReading,
@@ -311,6 +323,7 @@ export class ReadingOrchestrator extends EventEmitter {
     if (!next) return;
 
     this.isProcessing = true;
+    this.processingItem = next;
     next.status = 'processing';
     this.emit('stateChanged');
 
@@ -320,6 +333,11 @@ export class ReadingOrchestrator extends EventEmitter {
           ? await this.tuviClient.castAndReadKinhDich(next.nickname, next.request)
           : await this.tuviClient.generateChartAndReading(next.nickname, next.request);
 
+      const includeGuide = ++this.consecutiveReadings >= 3;
+      if (includeGuide) this.consecutiveReadings = 0;
+      const spokenScript = result.spokenScript + (includeGuide
+        ? ' Để xem tử vi, hãy bình luận theo cú pháp ghim trên màn hình, gồm ngày, tháng, năm sinh, giờ sinh và giới tính. Để xem lá số chi tiết, hãy truy cập tử vi của tôi chấm com.'
+        : '');
       const basePayload: LiveReadingPayload = {
         kind: result.kind,
         queueId: next.id,
@@ -331,7 +349,7 @@ export class ReadingOrchestrator extends EventEmitter {
         ...(result.kind === 'tuvi' ? { chart: result.chart } : { kinhDich: result.kinhDich }),
         scriptTitle: result.scriptTitle,
         displaySummary: result.displaySummary,
-        spokenScript: result.spokenScript,
+        spokenScript,
         scriptSegments: result.scriptSegments,
         audioUrl: null,
         ttsProvider: 'synthesizing',
@@ -345,7 +363,7 @@ export class ReadingOrchestrator extends EventEmitter {
       this.emit('stateChanged');
 
       const ttsResult = await this.ttsService.synthesize(
-        result.spokenScript,
+        spokenScript,
         this.config.ttsVoice,
         this.config.ttsRate,
       );
@@ -371,7 +389,7 @@ export class ReadingOrchestrator extends EventEmitter {
       this.emit('reading:start', payload);
       this.emit('stateChanged');
 
-      const estimatedMs = Math.min(180_000, Math.max(25_000, result.spokenScript.length * 105));
+      const estimatedMs = Math.min(180_000, Math.max(25_000, spokenScript.length * 105));
       await new Promise<void>((resolve) => {
         this.playbackDoneResolver = resolve;
         this.playbackSafetyTimer = setTimeout(() => {
@@ -391,6 +409,8 @@ export class ReadingOrchestrator extends EventEmitter {
       });
     } finally {
       this.isProcessing = false;
+      this.processingItem = null;
+      if (!this.queue.length) this.consecutiveReadings = 0;
       this.emit('stateChanged');
       if (this.queue.length > 0 && this.config.autoPlay) {
         setTimeout(() => void this.kickWorker(), 1200);

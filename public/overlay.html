@@ -1190,6 +1190,73 @@
     ];
 
     let activeQueueId = null;
+    let audioOwner = false;
+    let playbackVersion = 0;
+    let selectedSpeaker = false;
+    const isAudioHost = () => audioOwner && selectedSpeaker;
+    function registerSpeaker() {
+      if (audioOwner && socket.connected) socket.emit('obs:ready');
+    }
+    socket.on('connect', registerSpeaker);
+    socket.on('obs:request', registerSpeaker);
+    socket.on('obs:selected', selected => { selectedSpeaker = selected; });
+    socket.on('disconnect', () => {
+      selectedSpeaker = false;
+      pauseReminder();
+      stopAudio();
+    });
+    if (window.obsstudio || /OBS\//i.test(navigator.userAgent)) {
+      if (navigator.locks) {
+        navigator.locks.request('tuvi-live-audio', async () => {
+          audioOwner = true;
+          registerSpeaker();
+          await new Promise(resolve => window.addEventListener('pagehide', resolve, {once:true}));
+          audioOwner = false;
+          pauseReminder();
+          stopAudio();
+        });
+      } else audioOwner = true;
+    }
+    const reminder = document.body.appendChild(new Audio());
+    let examples = [], previousExample = null, invitations = 0;
+    fetch('/assets/examples.json', {cache:'no-store'}).then(r => r.json())
+      .then(data => { examples = data; }).catch(console.warn);
+    let queueBusy = true;
+    const reminderDelay = 10000;
+    let nextReminder = Date.now() + reminderDelay;
+    function scheduleReminder() {
+      nextReminder = Date.now() + reminderDelay;
+    }
+    reminder.onended = () => {
+      scheduleReminder();
+      setSpeakingUI(false, 'Chờ lượt tiếp theo');
+    };
+    function pauseReminder() {
+      reminder.pause();
+      reminder.currentTime = 0;
+      scheduleReminder();
+    }
+    setInterval(() => {
+      if (!isAudioHost() || !socket.connected || queueBusy ||
+          activeQueueId || !audioEl.paused || !reminder.paused || Date.now() < nextReminder) return;
+      scheduleReminder();
+      const choices = examples.filter(item => item !== previousExample);
+      const demo = invitations >= 2 && choices[Math.floor(Math.random()*choices.length)];
+      if (demo) {
+        previousExample = demo;
+        invitations = 0;
+        renderTuViChart(demo);
+        readingTitle.textContent = demo.scriptTitle;
+        readingText.textContent = demo.displaySummary;
+        updateHighlightStrip(demo);
+      } else invitations++;
+      reminder.src = demo ? demo.audioUrl : '/assets/reminder.mp3';
+      reminder.play().then(() => {
+        setSpeakingUI(true, demo ? 'Đang đọc lá số mẫu' : 'Đang hướng dẫn xem tử vi');
+      }).catch(err => {
+        if (err.name !== 'AbortError') setSpeakingUI(false, 'Lỗi âm thanh · ' + err.name);
+      });
+    }, 500);
     let renderedQueueId = null;
     let lastPayload = null;
     let currentPlaybackRate = 1.2;
@@ -1427,6 +1494,9 @@
     }
 
     function stopAudio() {
+      playbackVersion++;
+      activeQueueId = null;
+      audioEl.onended = audioEl.onerror = audioEl.onloadedmetadata = null;
       clearInterval(scrollAnim);
       audioEl.pause();
       audioEl.currentTime = 0;
@@ -1435,15 +1505,22 @@
     }
 
     function finishCurrentReading(queueId) {
+      if (!isAudioHost() || activeQueueId !== queueId) return;
+      activeQueueId = null;
+      pauseReminder();
       clearInterval(scrollAnim);
       setSpeakingUI(false, '✓ Đã đọc xong');
       socket.emit('reading:finished', { queueId });
     }
 
     function speakFallback(text, queueId) {
+      const version = playbackVersion;
+      const done = () => {
+        if (version === playbackVersion) finishCurrentReading(queueId);
+      };
       if (!('speechSynthesis' in window)) {
         startAutoScroll(18);
-        setTimeout(() => finishCurrentReading(queueId), 18000);
+        setTimeout(done, 18000);
         return;
       }
       window.speechSynthesis.cancel();
@@ -1454,8 +1531,7 @@
         setSpeakingUI(true, 'Đang đọc giọng AI...');
         startAutoScroll(Math.max(15, text.length / (13 * currentPlaybackRate)));
       };
-      utter.onend = () => finishCurrentReading(queueId);
-      utter.onerror = () => finishCurrentReading(queueId);
+      utter.onend = utter.onerror = done;
       window.speechSynthesis.speak(utter);
     }
 
@@ -1550,7 +1626,15 @@
     }
 
     function playReading(payload) {
+      if (activeQueueId === payload.queueId && payload.audioUrl &&
+          lastPayload?.audioUrl === payload.audioUrl && !audioEl.paused) return;
+      pauseReminder();
       stopAudio();
+      const version = playbackVersion;
+      if (!isAudioHost()) {
+        displayReadingCard(payload);
+        return;
+      }
       activeQueueId = payload.queueId;
       displayReadingCard(payload);
 
@@ -1572,6 +1656,7 @@
         if (playPromise) {
           playPromise
             .then(() => {
+              if (version !== playbackVersion) return;
               audioEl.playbackRate = currentPlaybackRate;
               audioUnlockBtn.classList.remove('show');
               const voiceBadge = payload.ttsProvider === 'vieneu-v3turbo'
@@ -1582,6 +1667,7 @@
               setSpeakingUI(true, `Đang đọc (${voiceBadge} · ${currentPlaybackRate.toFixed(2)}x)...`);
             })
             .catch(() => {
+              if (version !== playbackVersion) return;
               audioUnlockBtn.classList.add('show');
               setSpeakingUI(false, 'Bấm bật âm thanh ở trên');
             });
@@ -1603,6 +1689,11 @@
     }
 
     function renderSnapshot(snap) {
+      if (Array.isArray(snap.queue)) {
+        if (queueBusy && !snap.queue.length) scheduleReminder();
+        queueBusy = snap.queue.length > 0;
+        if (queueBusy) pauseReminder();
+      }
       if (snap.config) {
         const minC = Number(snap.config.minCoinsPerReading ?? 0);
         const coinChip = document.getElementById('coinChipBadge');
@@ -1629,7 +1720,7 @@
       }
       if (snap.currentReading && snap.currentReading.queueId !== renderedQueueId) {
         displayReadingCard(snap.currentReading);
-        if (snap.currentReading.audioUrl) playReading(snap.currentReading);
+        // Only reading:start owns playback. Refreshing a preview must never replay a viewer.
       }
 
       const rec = snap.recentReadings || [];
@@ -1661,7 +1752,7 @@
     socket.on('gift:alert', (alert) => {
       showGiftToast(`🎁 ${alert.nickname} tặng ${alert.giftName} (+${alert.coins} xu · Số dư: ${alert.newBalance} xu)`);
     });
-    socket.on('reading:start', playReading);
+    socket.on('obs:play', playReading);
     socket.on('playback:rate', ({ playbackRate }) => {
       const r = Number(playbackRate);
       if (Number.isFinite(r) && r >= 0.75 && r <= 1.75) {
@@ -1678,6 +1769,7 @@
       }
     });
     socket.on('reading:stop', () => {
+      pauseReminder();
       stopAudio();
       activeQueueId = null;
     });

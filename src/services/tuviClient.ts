@@ -131,11 +131,20 @@ function describePalaceStars(palace: PalaceData | undefined): {
   };
 }
 
-/**
- * Tạo đoạn luận giải NGẮN GỌN (3-4 câu, ~20-28 giây đọc) và CÁ NHÂN HÓA 100%
- * theo đúng Chính tinh, Cát/Sát tinh, Bản mệnh, Cục và Chủ đề của từng người.
- */
-function buildConcisePersonalizedTuViScript(
+function careerExample(chart: TuViChart): string {
+  const star = findPalace(chart, 'quan lộc')?.mainStars?.[0]?.name || '';
+  if (['Thiên Cơ', 'Cự Môn', 'Thái Âm'].includes(star))
+    return 'Khi cả nhóm gặp một việc khó, bạn có thể thử vai trò tìm nguyên nhân và đề xuất hai phương án. Điểm cần lưu ý là đặt hạn cho việc phân tích, để còn đủ thời gian thử cách mình chọn.';
+  if (['Phá Quân', 'Thất Sát', 'Tham Lang'].includes(star))
+    return 'Bạn có thể thấy hứng thú nhất ở giai đoạn mở đầu một dự án. Để giữ được đà khi công việc đi vào guồng, hãy chia mục tiêu thành từng chặng nhỏ và chọn một người cùng theo sát tiến độ.';
+  if (['Thiên Đồng', 'Thiên Lương', 'Thiên Tướng', 'Thái Dương'].includes(star))
+    return 'Một cách phát huy thế mạnh này là nhận hướng dẫn người mới hoặc kết nối các thành viên trong nhóm. Khi có người nhờ hỗ trợ, bạn nên nói rõ mình giúp được phần nào để vẫn còn thời gian cho việc riêng.';
+  if (!star || star === 'Vô Chính Diệu')
+    return 'Nếu đang phân vân giữa hai hướng nghề nghiệp, bạn có thể thử một dự án ngắn ở mỗi hướng. Hãy để ý xem môi trường nào giúp mình tập trung và học nhanh hơn.';
+  return 'Chẳng hạn, khi nhận một dự án chung, bạn có thể đứng ra phân chia đầu việc và thống nhất mốc hoàn thành. Điều đáng lưu ý là giao cho mỗi người quyền tự quyết trong phần việc của họ để bạn không phải ôm hết.';
+}
+
+export function buildPersonalizedTuViScript(
   viewerName: string,
   birthInfo: ParsedBirthInfo,
   chart: TuViChart,
@@ -150,9 +159,17 @@ function buildConcisePersonalizedTuViScript(
   const goodNote = menhInfo.highlightGood ? `, thêm cát tinh ${menhInfo.highlightGood} trợ lực` : '';
   const s2 = `Cung Mệnh tọa tại ${menhPalace?.branch || ''} có ${menhInfo.namesText}${goodNote}, cho thấy bạn ${menhInfo.traitText}.`;
 
-  // Câu 3: Luận đúng trọng tâm chủ đề người xem hỏi (khác nhau rõ rệt theo từng cung & từng lá số)
+  const gr = chart.generalReading;
+  const sections = [
+    ['cong_danh', gr?.careerReading],
+    ['tai_loc', gr?.wealthReading],
+    ['tinh_duyen', gr?.loveReading],
+  ].map(([topic, reading]) => ({
+    topic,
+    text: cleanForSpeech(reading || '').split(/(?<=[.!?])\s+/).slice(0, 3).join(' '),
+  })).filter(section => section.text);
   let s3 = '';
-  if (birthInfo.topic === 'tong_quan') {
+  if (birthInfo.topic === 'tong_quan' && !sections.length) {
     const taiPalace = findPalace(chart, 'tài bạch');
     const quanPalace = findPalace(chart, 'quan lộc');
     const taiInfo = describePalaceStars(taiPalace);
@@ -164,10 +181,9 @@ function buildConcisePersonalizedTuViScript(
     s3 = fortune
       ? fortune.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ')
       : `Bước sang ${yr}, bạn nên tận dụng thế mạnh của sao ${menhInfo.namesText} để chủ động mở rộng cơ hội và giữ nhịp ổn định.`;
-  } else {
+  } else if (birthInfo.topic !== 'tong_quan') {
     const topicPalace = findPalace(chart, TOPIC_PALACE_KEYWORD[birthInfo.topic]);
     const tInfo = describePalaceStars(topicPalace);
-    const gr = chart.generalReading;
     const rawTopicReading =
       birthInfo.topic === 'tinh_duyen' ? gr?.loveReading :
       birthInfo.topic === 'tai_loc' ? gr?.wealthReading :
@@ -189,7 +205,12 @@ function buildConcisePersonalizedTuViScript(
   // Câu 4: Kết ngắn gọn, điều hướng về tuvicuatoi.com
   const s4 = `Xem chi tiết trọn bộ 12 cung tại tuvicuatoi.com nhé.`;
 
-  return cleanForSpeech([s1, s2, s3, s4].filter(Boolean).join(' '));
+  const details = sections.filter(section => section.topic !== birthInfo.topic)
+    .map(section => section.text);
+  const advice = careerExample(chart);
+  if (birthInfo.topic === 'cong_danh' || !gr?.careerReading) details.unshift(advice);
+  else details.splice(1, 0, advice);
+  return cleanForSpeech([s1, s2, s3, ...details, s4].filter(Boolean).join(' '));
 }
 
 function buildConciseKinhDichScript(
@@ -298,11 +319,11 @@ export class TuViClient {
     }
 
     if (!spokenScript) {
-      spokenScript = buildConcisePersonalizedTuViScript(viewerName, birthInfo, chart);
+      spokenScript = buildPersonalizedTuViScript(viewerName, birthInfo, chart);
       displaySummary = spokenScript.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
     }
 
-    const scriptTitle = `Tính Cách Cốt Lõi — ${viewerName}`;
+    const scriptTitle = `Luận giải lá số — ${viewerName}`;
     return {
       kind: 'tuvi',
       chart,
