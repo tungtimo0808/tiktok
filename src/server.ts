@@ -263,6 +263,7 @@ app.post('/api/config', async (req, res) => {
   }
 
   if (body.ttsVoice !== undefined && updated.ttsVoice !== prevConfig.ttsVoice) {
+    io.emit('voice:changed', { ttsVoice: updated.ttsVoice });
     void orchestrator.switchVoiceRealtime(updated.ttsVoice);
   }
 
@@ -360,8 +361,26 @@ app.post('/api/playback/voice', async (req, res) => {
     res.status(400).json({ success: false, error: 'Thiếu ttsVoice' });
     return;
   }
+  io.emit('voice:changed', { ttsVoice });
   const updated = await orchestrator.switchVoiceRealtime(ttsVoice);
   res.json({ success: true, ttsVoice, currentReading: updated });
+});
+
+// Tạo audio động theo đúng giọng đọc hiện tại (Nam/Nữ) cho lá số mẫu & lời nhắc khi rảnh
+app.post('/api/tts/speak', async (req, res) => {
+  const text = String(req.body?.text || '').trim();
+  if (!text) {
+    res.status(400).json({ success: false, error: 'Thiếu text' });
+    return;
+  }
+  const cfg = orchestrator.getConfig();
+  const voice = String(req.body?.ttsVoice || cfg.ttsVoice || 'vi-VN-HoaiMyNeural').trim();
+  const result = await ttsService.synthesize(text, voice, cfg.ttsRate);
+  if (!result) {
+    res.status(503).json({ success: false, error: 'Chưa tạo được giọng đọc' });
+    return;
+  }
+  res.json({ success: true, audioUrl: result.audioUrl, provider: result.provider, voice });
 });
 
 // Điều khiển hiệu ứng chống tĩnh & auto nói khi rảnh realtime

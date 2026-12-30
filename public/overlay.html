@@ -2636,16 +2636,21 @@
       setSpeakingUI(false, 'Chờ lượt tiếp theo');
     };
     function pauseReminder() {
+      idlePromptVersion++;
       reminder.pause();
       reminder.currentTime = 0;
       scheduleReminder();
     }
-    function playIdlePrompt(forceMode) {
+    let idlePromptVersion = 0;
+    let activeIdleDemo = null;
+    async function playIdlePrompt(forceMode, reuseDemo) {
+      const myVer = ++idlePromptVersion;
       const choices = examples.filter(item => item !== previousExample);
       // Mặc định khi rảnh: đọc 2 lá số mẫu có sẵn xen kẽ 1 lời mời comment (ưu tiên đọc mẫu ngay lượt đầu!)
-      const wantDemo = forceMode === 'demo' || (forceMode !== 'guide' && choices.length > 0 && demoCountSinceGuide < 2);
-      const demo = wantDemo && choices[Math.floor(Math.random() * choices.length)];
-      if (demo) {
+      const wantDemo = Boolean(reuseDemo) || forceMode === 'demo' || (forceMode !== 'guide' && choices.length > 0 && demoCountSinceGuide < 2);
+      const demo = reuseDemo || (wantDemo && choices[Math.floor(Math.random() * choices.length)]);
+      activeIdleDemo = demo || null;
+      if (demo && !reuseDemo) {
         previousExample = demo;
         demoCountSinceGuide++;
         if (autoThemeOnReading) cycleNextThemeOnReading();
@@ -2657,10 +2662,32 @@
         showVipHonorPlaque(`✦ LÁ SỐ MẪU MINH HỌA · TUVICUATOI.COM ✦`);
         triggerTuViConstellationReveal();
         spawnGoldenCrane();
-      } else {
+      } else if (!demo) {
         demoCountSinceGuide = 0;
       }
-      reminder.src = demo ? demo.audioUrl : '/assets/reminder.mp3';
+
+      // Nếu đang chọn giọng Nam (hoặc giọng tùy chỉnh), tạo audio đúng giọng đã chọn thay vì file MP3 nữ tĩnh!
+      let srcUrl = demo ? demo.audioUrl : '/assets/reminder.mp3';
+      if (isMaleVoiceName(currentVoiceSetting)) {
+        const speakText = demo
+          ? `Đây là lá số mẫu minh họa tại Tử Vi Của Tôi chấm com. ${demo.displaySummary || ''}`.slice(0, 420)
+          : `Chào mừng các bạn đến với livestream Tử Vi Của Tôi chấm com. Hãy bình luận ngày tháng năm sinh, giờ sinh và giới tính để xem lá số Tử Vi, hoặc gõ quẻ kèm câu hỏi để gieo quẻ Kinh Dịch trực tiếp nhé.`;
+        try {
+          const resp = await fetch('/api/tts/speak', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: speakText, ttsVoice: currentVoiceSetting }),
+          });
+          const data = await resp.json();
+          if (myVer !== idlePromptVersion || !isAudioHost() || activeQueueId) return;
+          if (data && data.success && data.audioUrl) {
+            srcUrl = data.audioUrl;
+          }
+        } catch {}
+      }
+      if (myVer !== idlePromptVersion || !isAudioHost() || activeQueueId) return;
+
+      reminder.src = srcUrl;
       reminder.playbackRate = currentPlaybackRate;
       reminder.play().then(() => {
         pendingIdleMode = null;
@@ -3520,6 +3547,17 @@
         triggerLotusBloom(`🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`);
       }
       playReading(payload);
+    });
+    socket.on('voice:changed', ({ ttsVoice }) => {
+      if (!ttsVoice) return;
+      currentVoiceSetting = ttsVoice;
+      applyHostAvatar(hostAvatarMode, currentVoiceSetting);
+      // Nếu đang đọc lá số mẫu / lời nhắc khi rảnh -> đổi sang đúng giọng Nam/Nữ mới ngay lập tức!
+      if (isAudioHost() && !activeQueueId && !reminder.paused) {
+        const curDemo = activeIdleDemo;
+        pauseReminder();
+        void playIdlePrompt(curDemo ? 'demo' : 'guide', curDemo);
+      }
     });
     socket.on('playback:rate', ({ playbackRate }) => {
       const r = Number(playbackRate);

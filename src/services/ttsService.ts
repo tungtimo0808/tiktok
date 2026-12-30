@@ -168,7 +168,7 @@ export class TtsService {
     const cleanVoice = voice.startsWith('edge:') ? voice.slice(5) : voice;
     const edgeVoice = cleanVoice.startsWith('vi-VN-')
       ? cleanVoice
-      : /nam|male|minh|tuyen|vinh|dung|son|binh|tuan|hung/i.test(cleanVoice)
+      : /nam|male|minh|tuyen|tuyên|vinh|vĩnh|son|sơn|binh|bình|tuan|tuấn|hung|hùng|đức|duc|đăng|dang|trí|tri|adam/i.test(cleanVoice)
         ? 'vi-VN-NamMinhNeural'
         : 'vi-VN-HoaiMyNeural';
     // Xuất MP3 chuẩn 1.0x để trình duyệt/OBS điều chỉnh tốc độ realtime mượt mà từ Dashboard
