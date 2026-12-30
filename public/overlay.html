@@ -1377,6 +1377,7 @@
     .stage.fx-off .fx-canvas,
     .stage.fx-off .bagua-ambient,
     .stage.fx-off .lotus-portal,
+    .stage.fx-off .mode-portal,
     .stage.fx-off .ceremony-banner,
     .stage.fx-off .sparkles,
     .stage.fx-off .danmaku-layer,
@@ -1384,6 +1385,251 @@
       display: none !important;
     }
     .stage.fx-off .parchment-frame { animation: none !important; }
+
+    /* === PORTAL CHUYỂN CHẾ ĐỘ LỘNG LẪY (TỬ VI ⇄ KINH DỊCH) === */
+    .mode-portal {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      pointer-events: none;
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.2cqw;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 224, 130, 0.32), rgba(11, 46, 36, 0.9) 58%, rgba(6, 24, 19, 0.96) 100%);
+      backdrop-filter: blur(5px);
+    }
+
+    .mode-portal.is-active {
+      animation: modePortalAnim 1.85s cubic-bezier(0.18, 0.85, 0.32, 1) forwards;
+    }
+
+    @keyframes modePortalAnim {
+      0%   { opacity: 0; transform: scale(1.12); }
+      18%  { opacity: 1; transform: scale(1); }
+      74%  { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.95); }
+    }
+
+    .mode-portal-emblem {
+      width: 44cqw;
+      height: 44cqw;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 3.2cqw rgba(255, 218, 118, 0.95));
+    }
+
+    .mode-portal-ring {
+      position: absolute;
+      inset: 0;
+      animation: spinCW 5.5s linear infinite;
+    }
+
+    .mode-portal-core {
+      width: 58%;
+      height: 58%;
+      animation: spinCCW 7.5s linear infinite;
+    }
+
+    .mode-portal-title {
+      font-family: var(--font-serif);
+      font-size: 4.1cqw;
+      font-weight: 900;
+      color: #fff5cc;
+      text-transform: uppercase;
+      letter-spacing: 0.14cqw;
+      text-shadow: 0 0.3cqw 1.4cqw rgba(0, 0, 0, 0.7), 0 0 2.6cqw rgba(255, 214, 102, 0.9);
+      text-align: center;
+      padding: 0 4cqw;
+    }
+
+    .mode-portal-sub {
+      font-size: 1.95cqw;
+      font-weight: 700;
+      color: #d7f5e8;
+      background: rgba(16, 62, 48, 0.85);
+      border: 0.16cqw solid rgba(255, 224, 136, 0.85);
+      padding: 0.65cqw 2cqw;
+      border-radius: 999px;
+      letter-spacing: 0.05cqw;
+      box-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.4);
+    }
+
+    /* === NGHI THỨC GIEO QUẺ 3 ĐỒNG XU CỔ & DỰNG 6 HÀO TRỰC TIẾP === */
+    .kd-ritual {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2.2cqw 2.4cqw 2cqw;
+      gap: 1.6cqw;
+      background: radial-gradient(circle at 50% 44%, rgba(255, 245, 210, 0.92), rgba(244, 232, 200, 0.78));
+      border-radius: 1.4cqw;
+      border: 0.2cqw solid rgba(184, 149, 88, 0.8);
+      box-shadow: inset 0 0 2.4cqw rgba(196, 146, 52, 0.24);
+    }
+
+    .kd-ritual-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6cqw;
+    }
+
+    .kd-ritual-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65cqw;
+      background: linear-gradient(90deg, #8b1e24, #b57b1c);
+      color: #fff9e6;
+      padding: 0.48cqw 1.6cqw;
+      border-radius: 999px;
+      font-size: 1.65cqw;
+      font-weight: 800;
+      letter-spacing: 0.04cqw;
+      box-shadow: 0 0.4cqw 1.2cqw rgba(139, 30, 36, 0.35);
+    }
+
+    .kd-coins-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4cqw;
+      padding: 1.2cqw 0;
+      perspective: 600px;
+    }
+
+    .iching-coin {
+      width: 12.2cqw;
+      height: 12.2cqw;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 32% 28%, #fff1b5 0%, #e0ab3e 45%, #8d5c16 100%);
+      border: 0.38cqw solid #6b420c;
+      box-shadow: 0 0.9cqw 2cqw rgba(70, 42, 8, 0.42), inset 0 0 1cqw rgba(255, 245, 200, 0.7);
+      font-family: var(--font-serif);
+      color: #4f2c06;
+      font-weight: 900;
+      transform-style: preserve-3d;
+    }
+
+    .iching-coin::after {
+      content: '';
+      width: 3.1cqw;
+      height: 3.1cqw;
+      background: #f5ead1;
+      border: 0.24cqw solid #73480f;
+      box-shadow: inset 0 0 0.4cqw rgba(0, 0, 0, 0.35);
+    }
+
+    .iching-coin .coin-char {
+      position: absolute;
+      font-size: 1.5cqw;
+      font-weight: 900;
+      color: #4e2b07;
+    }
+    .iching-coin .c-top { top: 0.85cqw; }
+    .iching-coin .c-bot { bottom: 0.85cqw; }
+    .iching-coin .c-left { left: 1.05cqw; }
+    .iching-coin .c-right { right: 1.05cqw; }
+
+    .iching-coin.is-tails {
+      background: radial-gradient(circle at 32% 28%, #d7ebe2 0%, #4e8c72 48%, #1d4a3a 100%);
+      border-color: #15382c;
+    }
+    .iching-coin.is-tails .coin-char { color: #f6e7bd; }
+
+    .iching-coin.is-tossing {
+      animation: coinTossFlip 0.44s cubic-bezier(0.25, 0.85, 0.35, 1);
+    }
+
+    @keyframes coinTossFlip {
+      0%   { transform: translateY(0) rotateX(0deg) rotateY(0deg) scale(1); }
+      45%  { transform: translateY(-6.2cqw) rotateX(540deg) rotateY(220deg) scale(1.16); filter: drop-shadow(0 2cqw 2cqw rgba(224, 171, 62, 0.7)); }
+      85%  { transform: translateY(0.8cqw) rotateX(720deg) rotateY(360deg) scale(0.95); }
+      100% { transform: translateY(0) rotateX(720deg) rotateY(360deg) scale(1); }
+    }
+
+    .kd-coin-labels {
+      display: flex;
+      gap: 4.5cqw;
+      font-size: 1.45cqw;
+      font-weight: 800;
+      color: #5b3810;
+    }
+
+    .kd-tower {
+      width: 78%;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 0.75cqw;
+      background: rgba(255, 252, 240, 0.82);
+      border: 0.16cqw solid rgba(184, 149, 88, 0.65);
+      border-radius: 1.1cqw;
+      padding: 1.2cqw 1.8cqw;
+    }
+
+    .kd-tower-row {
+      display: grid;
+      grid-template-columns: 7.5cqw 1fr 14cqw;
+      align-items: center;
+      gap: 1.2cqw;
+      min-height: 2.55cqw;
+      opacity: 0.28;
+      transform: scale(0.96);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .kd-tower-row.is-cast {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .kd-tower-idx {
+      font-size: 1.42cqw;
+      font-weight: 800;
+      color: var(--jade-deep);
+    }
+
+    .kd-tower-bar {
+      height: 1.55cqw;
+      display: flex;
+      gap: 2cqw;
+      align-items: center;
+    }
+
+    .kd-tower-bar .seg {
+      flex: 1;
+      height: 100%;
+      border-radius: 0.35cqw;
+      background: linear-gradient(90deg, #174939, #246c55);
+      box-shadow: 0 0.2cqw 0.6cqw rgba(20, 63, 50, 0.28);
+    }
+
+    .kd-tower-row.is-moving .kd-tower-bar .seg {
+      background: linear-gradient(90deg, #a81e24, #d63638);
+      box-shadow: 0 0 1.2cqw rgba(214, 54, 56, 0.65);
+    }
+
+    .kd-tower-type {
+      font-size: 1.32cqw;
+      font-weight: 800;
+      text-align: right;
+      color: #5b432a;
+    }
+
+    .kd-tower-row.is-moving .kd-tower-type {
+      color: #b51f24;
+    }
   </style>
 </head>
 <body>
@@ -1446,6 +1692,25 @@
           <text x="0" y="6" text-anchor="middle" font-size="16" font-weight="900" fill="#a81f24">紫</text>
         </g>
       </svg>
+    </div>
+
+    <!-- Portal chuyển chế độ lộng lẫy Tử Vi ⇄ Kinh Dịch -->
+    <div id="modePortal" class="mode-portal" aria-hidden="true">
+      <div class="mode-portal-emblem">
+        <svg class="mode-portal-ring" viewBox="0 0 240 240" fill="none">
+          <circle cx="120" cy="120" r="112" stroke="#ffe79e" stroke-width="3" stroke-dasharray="12 6"/>
+          <circle cx="120" cy="120" r="95" stroke="#f3be4f" stroke-width="2"/>
+          <polygon points="120,10 198,42 230,120 198,198 120,230 42,198 10,120 42,42" stroke="#fff2c2" stroke-width="2.2" fill="rgba(243,210,128,0.1)"/>
+        </svg>
+        <svg class="mode-portal-core" viewBox="0 0 120 120" fill="none">
+          <circle cx="60" cy="60" r="54" fill="#123d30" stroke="#ffe599" stroke-width="3"/>
+          <path d="M60 6 A54 54 0 0 1 60 114 A27 27 0 0 1 60 60 A27 27 0 0 0 60 6 Z" fill="#ffe79e"/>
+          <circle cx="60" cy="33" r="8" fill="#123d30"/>
+          <circle cx="60" cy="87" r="8" fill="#ffe79e"/>
+        </svg>
+      </div>
+      <div id="modePortalTitle" class="mode-portal-title">☯ KHAI QUẺ KINH DỊCH LỤC HÀO ☯</div>
+      <div id="modePortalSub" class="mode-portal-sub">Đang khởi 3 đồng xu cổ · Luận giải trực tiếp từ Palm_tuvi</div>
     </div>
 
     <div id="ceremonyBanner" class="ceremony-banner" aria-hidden="true"></div>
@@ -2021,15 +2286,28 @@
         s2.textContent = bian ? (bian.pureVietnameseName || '') : 'Luận theo Quái từ';
 
         if (sp1L) {
+          const relMap = {
+            DUNG_SINH_THE: 'Dụng Sinh Thể',
+            THE_KHAC_DUNG: 'Thể Khắc Dụng',
+            TY_HOA: 'Tỷ Hòa (Cân Bằng)',
+            THE_SINH_DUNG: 'Thể Sinh Dụng',
+            DUNG_KHAC_THE: 'Dụng Khắc Thể',
+          };
+          const rawRel = payload.kinhDich.tiYong?.benStage?.relation || payload.kinhDich.tiYong?.relation || '';
+          const fortune = payload.kinhDich.tiYong?.benStage?.fortune || payload.kinhDich.tiYong?.favorability || '';
           sp1L.textContent = 'Hỗ Quái (Diễn Biến)';
           sp1V.textContent = ho ? `${ho.unicode} ${ho.hanVietName}` : 'Ổn định';
           sp1S.textContent = ho?.pureVietnameseName || 'Quá trình phát triển';
-          sp2L.textContent = 'Quan Hệ Thể · Dụng';
-          sp2V.textContent = payload.kinhDich.tiYong?.relation || 'Bình hòa';
-          sp2S.textContent = payload.kinhDich.tiYong?.favorability || 'Luận theo ngũ hành';
+          sp2L.textContent = 'Thể · Dụng (Palm_tuvi)';
+          sp2V.textContent = relMap[rawRel] || rawRel || 'Bình Hòa';
+          sp2S.textContent = fortune
+            ? `${payload.kinhDich.tiYong?.tiElement || ''} / ${payload.kinhDich.tiYong?.yongElement || ''} · ${fortune}`
+            : 'Luận theo ngũ hành';
           sp3L.textContent = 'Phương Pháp Gieo';
-          sp3V.textContent = payload.kinhDich.casting?.method || 'Kinh Dịch';
-          sp3S.textContent = 'Bản đầy đủ tại tuvicuatoi.com';
+          sp3V.textContent = payload.kinhDich.casting?.method === 'mai_hoa_numbers'
+            ? 'Mai Hoa Dịch Số'
+            : 'Gieo 3 Đồng Xu Cổ';
+          sp3S.textContent = 'Luận chuẩn tại tuvicuatoi.com';
         }
         return;
       }
@@ -2069,12 +2347,177 @@
       }
     }
 
+    let lastBoardKind = 'tuvi';
+    let lastCastAnimatedId = null;
+    let castRitualTimers = [];
+
+    function clearCastRitualTimers() {
+      castRitualTimers.forEach((id) => clearTimeout(id));
+      castRitualTimers = [];
+    }
+
+    function triggerModeTransition(targetKind) {
+      if (fxLevel === 'off') return;
+      const portal = document.getElementById('modePortal');
+      const titleEl = document.getElementById('modePortalTitle');
+      const subEl = document.getElementById('modePortalSub');
+      if (titleEl) {
+        titleEl.textContent = targetKind === 'kinh_dich'
+          ? '☯ KHAI QUẺ KINH DỊCH LỤC HÀO ☯'
+          : '🔮 KHAI MỞ THIÊN BÀN TỬ VI 🔮';
+      }
+      if (subEl) {
+        subEl.textContent = targetKind === 'kinh_dich'
+          ? 'Gieo 3 đồng xu cổ · Luận giải trực tiếp từ tuvicuatoi.com'
+          : 'An sao 12 cung cổ thư · Luận giải trực tiếp từ tuvicuatoi.com';
+      }
+      if (portal) {
+        portal.classList.remove('is-active');
+        void portal.offsetWidth;
+        portal.classList.add('is-active');
+      }
+      launchRoyalFireworks(4);
+      spawnFlowerShower('lotus', 46);
+      spawnShockwave(0.5, 0.42, '#ffe79e');
+      setTimeout(() => spawnShockwave(0.5, 0.42, '#7ef2c2'), 260);
+      spawnComet();
+      setTimeout(spawnComet, 320);
+    }
+
+    function playKinhDichCastingRitual(payload, isModeSwitch) {
+      clearCastRitualTimers();
+      lastCastAnimatedId = payload.queueId;
+      const kd = payload.kinhDich;
+      const linesArr = kd?.casting?.lines || [7, 8, 7, 8, 9, 7];
+      const tosses = kd?.casting?.coinTosses || [];
+      const isMaiHoa = kd?.casting?.method === 'mai_hoa_numbers';
+
+      const lineName = (v) => {
+        if (v === 9) return 'Lão Dương ○ (ĐỘNG)';
+        if (v === 6) return 'Lão Âm × (ĐỘNG)';
+        if (v === 7) return 'Thiếu Dương —';
+        return 'Thiếu Âm - -';
+      };
+
+      const towerRows = [1, 2, 3, 4, 5, 6].map((pos) => `
+        <div class="kd-tower-row" id="kdRitualRow${pos}">
+          <span class="kd-tower-idx">Hào ${pos}</span>
+          <div class="kd-tower-bar" id="kdRitualBar${pos}"></div>
+          <span class="kd-tower-type" id="kdRitualType${pos}">Đang chờ...</span>
+        </div>
+      `).join('');
+
+      mainBoard.innerHTML = `
+        <div class="kd-ritual">
+          <div class="kd-ritual-head">
+            <div class="kd-badge">☯ ${isMaiHoa ? 'MAI HOA DỊCH SỐ' : 'NGHI THỨC GIEO 3 ĐỒNG XU CỔ'} · @${escapeHtml(payload.uniqueId)} ☯</div>
+            <div class="kd-question">“${escapeHtml(payload.request?.question || '')}”</div>
+            <div id="kdRitualStep" class="kd-ritual-step">✨ Chuẩn bị khởi quẻ Hào 1 / 6...</div>
+          </div>
+
+          <div class="kd-coins-stage">
+            <div class="iching-coin" id="kdCoin0"><span class="coin-char c-top">乾</span><span class="coin-char c-bot">隆</span><span class="coin-char c-left">寶</span><span class="coin-char c-right">通</span></div>
+            <div class="iching-coin" id="kdCoin1"><span class="coin-char c-top">乾</span><span class="coin-char c-bot">隆</span><span class="coin-char c-left">寶</span><span class="coin-char c-right">通</span></div>
+            <div class="iching-coin" id="kdCoin2"><span class="coin-char c-top">乾</span><span class="coin-char c-bot">隆</span><span class="coin-char c-left">寶</span><span class="coin-char c-right">通</span></div>
+          </div>
+          <div id="kdCoinLabels" class="kd-coin-labels">
+            <span>Xu 1: —</span><span>Xu 2: —</span><span>Xu 3: —</span>
+          </div>
+
+          <div class="kd-tower">${towerRows}</div>
+        </div>
+      `;
+
+      readingTitle.textContent = `Đang gieo quẻ Kinh Dịch — ${payload.nickname}`;
+      readingText.textContent = `Đang tiến hành nghi thức gieo quẻ cho câu hỏi “${payload.request?.question || ''}”. Xin chờ 6 hào hoàn tất để mở Bản Quái & lời luận từ Palm_tuvi...`;
+      updateHighlightStrip(payload);
+
+      const startDelay = isModeSwitch ? 750 : 120;
+      for (let i = 0; i < 6; i++) {
+        const tId = setTimeout(() => {
+          if (renderedQueueId !== payload.queueId) return;
+          const pos = i + 1;
+          const val = linesArr[i] ?? 7;
+          const isYang = val === 7 || val === 9;
+          const isMoving = val === 6 || val === 9;
+          const toss = Array.isArray(tosses[i]) && tosses[i].length === 3
+            ? tosses[i]
+            : (val === 9 ? [1, 1, 1] : val === 6 ? [0, 0, 0] : val === 7 ? [1, 0, 0] : [1, 1, 0]);
+
+          const stepEl = document.getElementById('kdRitualStep');
+          if (stepEl) stepEl.textContent = `🪙 Lần gieo ${pos} / 6 — Khởi được ${lineName(val)}`;
+
+          for (let c = 0; c < 3; c++) {
+            const coinEl = document.getElementById(`kdCoin${c}`);
+            if (coinEl) {
+              coinEl.classList.remove('is-tossing', 'is-tails');
+              void coinEl.offsetWidth;
+              if (toss[c] === 0) coinEl.classList.add('is-tails');
+              coinEl.classList.add('is-tossing');
+            }
+          }
+
+          const lblEl = document.getElementById('kdCoinLabels');
+          if (lblEl) {
+            lblEl.innerHTML = toss
+              .map((v, idx) => `<span>Xu ${idx + 1}: ${v === 1 ? '☀️ Ngửa' : '🌙 Sấp'}</span>`)
+              .join('');
+          }
+
+          const rowEl = document.getElementById(`kdRitualRow${pos}`);
+          const barEl = document.getElementById(`kdRitualBar${pos}`);
+          const typeEl = document.getElementById(`kdRitualType${pos}`);
+          if (barEl) {
+            barEl.innerHTML = isYang
+              ? '<div class="seg"></div>'
+              : '<div class="seg"></div><div class="seg"></div>';
+          }
+          if (typeEl) typeEl.textContent = lineName(val);
+          if (rowEl) {
+            rowEl.classList.add('is-cast');
+            if (isMoving) rowEl.classList.add('is-moving');
+          }
+
+          burstParticles(isMoving ? 'gift' : 'reading', isMoving ? 24 : 12);
+          if (isMoving) spawnShockwave(0.5, 0.36, '#ff8aa8');
+        }, startDelay + i * 470);
+        castRitualTimers.push(tId);
+      }
+
+      // Sau khi hoàn tất Hào 6 -> bùng nổ Hoa Sen + mở bảng Quẻ Kinh Dịch hoàn chỉnh & lời luận Palm_tuvi
+      const finishTimer = setTimeout(() => {
+        if (renderedQueueId !== payload.queueId) return;
+        renderKinhDichBoard(payload);
+        readingTitle.textContent = payload.scriptTitle;
+        readingText.textContent = payload.displaySummary || payload.spokenScript;
+        updateHighlightStrip(payload);
+        triggerLotusBloom(`☯ ${kd.content.benQuai.unicode} ${kd.content.benQuai.hanVietName.toUpperCase()} ☯`);
+        launchRoyalFireworks(3);
+      }, startDelay + 6 * 470 + 520);
+      castRitualTimers.push(finishTimer);
+    }
+
     function displayReadingCard(payload) {
+      const prevKind = lastBoardKind;
+      const isNewReading = payload.queueId !== renderedQueueId;
+      const isModeSwitch = Boolean(prevKind && payload.kind && prevKind !== payload.kind && isNewReading);
+
       lastPayload = payload;
       renderedQueueId = payload.queueId;
+      if (payload.kind) lastBoardKind = payload.kind;
+
+      if (isModeSwitch) {
+        triggerModeTransition(payload.kind);
+      }
+
       if (payload.kind === 'kinh_dich' && payload.kinhDich) {
+        if (payload.queueId !== lastCastAnimatedId && fxLevel !== 'off') {
+          playKinhDichCastingRitual(payload, isModeSwitch);
+          return;
+        }
         renderKinhDichBoard(payload);
       } else if (payload.chart) {
+        clearCastRitualTimers();
         renderTuViChart(payload);
       }
       readingTitle.textContent = payload.scriptTitle;
@@ -2291,10 +2734,9 @@
     socket.on('reading:visual', (payload) => {
       if (!payload) return;
       if (payload.queueId !== renderedQueueId) {
-        const label = payload.kind === 'kinh_dich'
-          ? `☯ ${payload.nickname || 'Khách'} · KHAI QUẺ KINH DỊCH ☯`
-          : `🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`;
-        triggerLotusBloom(label);
+        if (payload.kind !== 'kinh_dich') {
+          triggerLotusBloom(`🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`);
+        }
         displayReadingCard(payload);
       }
       if (payload.ttsProvider === 'synthesizing' && !isAudioHost()) {
@@ -2302,20 +2744,14 @@
       }
     });
     socket.on('obs:play', (payload) => {
-      if (payload && payload.queueId !== renderedQueueId) {
-        const label = payload.kind === 'kinh_dich'
-          ? `☯ ${payload.nickname || 'Khách'} · KHAI QUẺ KINH DỊCH ☯`
-          : `🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`;
-        triggerLotusBloom(label);
+      if (payload && payload.queueId !== renderedQueueId && payload.kind !== 'kinh_dich') {
+        triggerLotusBloom(`🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`);
       }
       playReading(payload);
     });
     socket.on('reading:start', (payload) => {
-      if (payload && payload.queueId !== renderedQueueId) {
-        const label = payload.kind === 'kinh_dich'
-          ? `☯ ${payload.nickname || 'Khách'} · KHAI QUẺ KINH DỊCH ☯`
-          : `🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`;
-        triggerLotusBloom(label);
+      if (payload && payload.queueId !== renderedQueueId && payload.kind !== 'kinh_dich') {
+        triggerLotusBloom(`🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`);
       }
       playReading(payload);
     });

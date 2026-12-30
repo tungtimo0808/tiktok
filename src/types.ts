@@ -130,17 +130,27 @@ export interface KinhDichCastData {
   casting: {
     method: string;
     lines: number[]; // 6 values in {6,7,8,9} from Hào 1 -> Hào 6
+    coinTosses?: number[][];
   };
   chuHy: {
     movingCount: number;
     movingLines: number[];
     ruleSummary: string;
+    primary?: { scope?: string; hexagramId?: number; line?: number };
+    secondary?: { scope?: string; hexagramId?: number; line?: number };
   };
   tiYong?: {
     applicable?: boolean;
     tiElement?: string;
     yongElement?: string;
+    relation?: string;
+    favorability?: string;
     benStage?: {
+      relation?: string;
+      fortune?: string;
+      score?: number;
+    };
+    bianStage?: {
       relation?: string;
       fortune?: string;
       score?: number;

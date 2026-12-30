@@ -213,32 +213,68 @@ export function buildPersonalizedTuViScript(
   return cleanForSpeech([s1, s2, s3, ...details, s4].filter(Boolean).join(' '));
 }
 
-function buildConciseKinhDichScript(
+function buildPalmTuViKinhDichReading(
   viewerName: string,
   req: ParsedKinhDichInfo,
   cast: KinhDichCastData,
-): string {
+): { displaySummary: string; spokenScript: string } {
   const ben = cast.content.benQuai;
+  const ho = cast.content.hoQuai;
   const bian = cast.content.bianQuai;
   const movingLines = cast.chuHy?.movingLines || [];
 
-  const s1 = `Chào bạn ${viewerName}, với câu hỏi "${req.question}", quẻ Kinh Dịch khởi được là ${ben.hanVietName} (${ben.pureVietnameseName}).`;
+  // Chọn Hào chủ theo đúng Luật Chu Hy từ Palm_tuvi (primary.line -> movingLines[0])
+  const primaryLinePos = cast.chuHy?.primary?.line || movingLines[0];
+  const primaryLineObj = primaryLinePos && Array.isArray(ben.lines)
+    ? ben.lines.find((l) => l.position === primaryLinePos)
+    : undefined;
 
-  let s2 = ben.guaciTranslation ? cleanForSpeech(ben.guaciTranslation) : cleanForSpeech(ben.imagery || '');
-  if (movingLines.length > 0 && Array.isArray(ben.lines)) {
-    const lineObj = ben.lines.find((l) => l.position === movingLines[0]);
-    if (lineObj) {
-      s2 = `Động tại ${lineObj.label} (Hào ${movingLines[0]}): ${cleanForSpeech(lineObj.meaning || lineObj.translation)}`;
-    }
-  }
+  const benOverview = cleanForSpeech(ben.overview || ben.guaciTranslation || ben.imagery || '');
+  const lineAdvice = primaryLineObj
+    ? `Động tại ${primaryLineObj.label} (Hào ${primaryLinePos}): ${cleanForSpeech(primaryLineObj.meaning || primaryLineObj.translation || '')}`
+    : (ben.daxiang ? `Lời khuyên Đại Tượng: ${cleanForSpeech(ben.daxiang.replace(/^[^.]*\.\s*\(/, '').replace(/\)$/, ''))}` : '');
 
-  const s3 = bian && movingLines.length > 0
-    ? `Quẻ biến sang ${bian.hanVietName} (${bian.pureVietnameseName}), khuyên bạn giữ vững tâm thế và hành động đúng thời điểm.`
-    : `Tượng quẻ: ${cleanForSpeech(ben.imagery || '')}`;
+  const hoText = ho?.overview
+    ? `Diễn biến bên trong mang khí quẻ ${ho.hanVietName}: ${cleanForSpeech(ho.overview)}`
+    : '';
 
-  const s4 = `Xem chi tiết Lục Hào tại tuvicuatoi.com nhé.`;
+  const bianText = bian && movingLines.length > 0
+    ? `Quẻ biến sang ${bian.hanVietName} (${bian.pureVietnameseName}): ${cleanForSpeech(bian.overview || bian.guaciTranslation || '')}`
+    : '';
 
-  return cleanForSpeech([s1, s2, s3, s4].filter(Boolean).join(' '));
+  const tiYongText = cast.tiYong?.applicable && cast.tiYong.benStage?.fortune
+    ? `Xét Thể (${cast.tiYong.tiElement}) và Dụng (${cast.tiYong.yongElement}) cho thấy khí quẻ ${cast.tiYong.benStage.fortune}${cast.tiYong.bianStage?.fortune ? `, về sau chuyển hướng ${cast.tiYong.bianStage.fortune}` : ''}.`
+    : '';
+
+  // Bản hiển thị cố định trên khung giấy dó bên cạnh MC (~430-520 ký tự chuẩn Palm_tuvi)
+  const displayParts = [
+    `Quẻ ${ben.hanVietName} (${ben.pureVietnameseName}): ${benOverview}`,
+    lineAdvice,
+    bianText || tiYongText,
+  ].filter(Boolean);
+  const displaySummary = cleanForSpeech(displayParts.join(' '))
+    .split(/(?<=[.!?])\s+/)
+    .reduce((acc, s) => (!acc ? s : (acc + ' ' + s).length <= 510 ? acc + ' ' + s : acc), '');
+
+  // Bản đọc sâu đầy đủ từ Palm_tuvi (~650-760 ký tự)
+  const spokenParts = [
+    `Chào bạn ${viewerName}, với câu hỏi "${req.question}", quẻ Kinh Dịch khởi được là ${ben.hanVietName}, nghĩa là ${ben.pureVietnameseName}.`,
+    benOverview,
+    lineAdvice,
+    hoText,
+    bianText,
+    tiYongText,
+    `Muốn xem trọn bộ Lục Hào chi tiết hơn, bạn nhớ ghé Tử Vi Của Tôi chấm com nhé.`,
+  ].filter(Boolean);
+
+  const spokenScript = cleanForSpeech(spokenParts.join(' '))
+    .split(/(?<=[.!?])\s+/)
+    .reduce((acc, s) => (!acc ? s : (acc + ' ' + s).length <= 780 ? acc + ' ' + s : acc), '');
+
+  return {
+    displaySummary: displaySummary || benOverview,
+    spokenScript: spokenScript || displaySummary,
+  };
 }
 
 export class TuViClient {
@@ -372,8 +408,50 @@ export class TuViClient {
     }
 
     const cast = json.data;
-    const spokenScript = buildConciseKinhDichScript(viewerName, req, cast);
-    const displaySummary = spokenScript.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
+    let { displaySummary, spokenScript } = buildPalmTuViKinhDichReading(viewerName, req, cast);
+
+    // Nếu có INTERNAL_API_SECRET bên Palm_tuvi thì gọi thêm /api/kinh-dich/interpret lấy luận AI chuyên sâu
+    if (this.internalSecret) {
+      try {
+        const interpRes = await fetch(`${this.baseUrl}/api/kinh-dich/interpret`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-Internal-Secret': this.internalSecret,
+          },
+          body: JSON.stringify({
+            question: req.question,
+            castData: cast,
+            locale: 'vi',
+          }),
+          signal: AbortSignal.timeout(12_000),
+        });
+        if (interpRes.ok) {
+          const interpJson = (await interpRes.json()) as {
+            success?: boolean;
+            data?: { summary?: string; interpretation?: string; advice?: string };
+          };
+          const aiText = cleanForSpeech(
+            interpJson.data?.interpretation || interpJson.data?.summary || '',
+          );
+          if (aiText.length > 60) {
+            const trimmedAi = aiText
+              .split(/(?<=[.!?])\s+/)
+              .reduce((acc, s) => (!acc ? s : (acc + ' ' + s).length <= 640 ? acc + ' ' + s : acc), '');
+            spokenScript = cleanForSpeech(
+              `Chào bạn ${viewerName}, với câu hỏi "${req.question}", quẻ ${cast.content.benQuai.hanVietName}: ${trimmedAi} Muốn xem trọn bộ Lục Hào chi tiết hơn, bạn nhớ ghé Tử Vi Của Tôi chấm com nhé.`,
+            );
+            displaySummary = cleanForSpeech(trimmedAi)
+              .split(/(?<=[.!?])\s+/)
+              .reduce((acc, s) => (!acc ? s : (acc + ' ' + s).length <= 500 ? acc + ' ' + s : acc), '');
+          }
+        }
+      } catch {
+        // Giữ nguyên bản luận chuẩn từ Palm_tuvi /api/kinh-dich/cast
+      }
+    }
+
     const scriptTitle = `Kinh Dịch: ${cast.content.benQuai.hanVietName} — ${viewerName}`;
 
     return {
