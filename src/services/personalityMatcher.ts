@@ -210,7 +210,7 @@ export class PersonalityMatcher {
       .replace(/\s+/g, ' ')
       .trim();
 
-    const spokenBodyTrimmed = takeSentences(fullSpokenBody, 11, 1100);
+    const spokenBodyTrimmed = takeSentences(fullSpokenBody, 8, 740);
 
     const spokenScript = [
       `Chào bạn ${viewerName}.`,

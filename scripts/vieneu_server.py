@@ -72,6 +72,24 @@ def resolve_voice(model, requested: str):
     return None
 
 
+def split_into_chunks(text: str, max_len: int = 240):
+    import re
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    chunks = []
+    buf = ""
+    for s in sentences:
+        if not buf:
+            buf = s
+        elif len(buf) + 1 + len(s) <= max_len:
+            buf = f"{buf} {s}"
+        else:
+            chunks.append(buf)
+            buf = s
+    if buf:
+        chunks.append(buf)
+    return chunks or [text]
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         print(f"[VieNeu-v3turbo] {fmt % args}", flush=True)
@@ -120,10 +138,16 @@ class Handler(BaseHTTPRequestHandler):
 
             with _lock:
                 voice_data = resolve_voice(_tts, voice_req)
-                if voice_data is not None:
-                    audio = _tts.infer(text=text, voice=voice_data)
+                chunks = split_into_chunks(text, 240)
+                if len(chunks) == 1:
+                    audio = _tts.infer(text=chunks[0], voice=voice_data) if voice_data is not None else _tts.infer(text=chunks[0])
                 else:
-                    audio = _tts.infer(text=text)
+                    import numpy as np
+                    parts = []
+                    for ch in chunks:
+                        a = _tts.infer(text=ch, voice=voice_data) if voice_data is not None else _tts.infer(text=ch)
+                        parts.append(np.asarray(a))
+                    audio = np.concatenate(parts, axis=0)
 
                 with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
                     tmp_path = tf.name

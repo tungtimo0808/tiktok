@@ -1629,33 +1629,41 @@
       { branch: 'Tý', name: 'HUYNH ĐỆ' }, { branch: 'Hợi', name: 'PHU THÊ' },
     ];
 
+    const isObsEnv = Boolean(window.obsstudio || /OBS\//i.test(navigator.userAgent));
     let activeQueueId = null;
     let audioOwner = false;
     let playbackVersion = 0;
     let selectedSpeaker = false;
     const isAudioHost = () => audioOwner && selectedSpeaker;
     function registerSpeaker() {
-      if (audioOwner && socket.connected) socket.emit('obs:ready');
+      if (audioOwner && socket.connected) socket.emit('obs:ready', { isObs: isObsEnv });
     }
     socket.on('connect', registerSpeaker);
     socket.on('obs:request', registerSpeaker);
-    socket.on('obs:selected', selected => { selectedSpeaker = selected; });
+    socket.on('obs:selected', selected => {
+      selectedSpeaker = selected;
+      if (!selected) {
+        pauseReminder();
+        stopAudio();
+      }
+    });
     socket.on('disconnect', () => {
       selectedSpeaker = false;
       pauseReminder();
       stopAudio();
     });
-    if (window.obsstudio || /OBS\//i.test(navigator.userAgent)) {
-      if (navigator.locks) {
-        navigator.locks.request('tuvi-live-audio', async () => {
-          audioOwner = true;
-          registerSpeaker();
-          await new Promise(resolve => window.addEventListener('pagehide', resolve, {once:true}));
-          audioOwner = false;
-          pauseReminder();
-          stopAudio();
-        });
-      } else audioOwner = true;
+    if (navigator.locks) {
+      navigator.locks.request('tuvi-live-audio', async () => {
+        audioOwner = true;
+        registerSpeaker();
+        await new Promise(resolve => window.addEventListener('pagehide', resolve, {once:true}));
+        audioOwner = false;
+        pauseReminder();
+        stopAudio();
+      });
+    } else {
+      audioOwner = true;
+      registerSpeaker();
     }
     const reminder = document.body.appendChild(new Audio());
     let examples = [], previousExample = null, invitations = 0;
@@ -2280,12 +2288,35 @@
         }
       }
     });
+    socket.on('reading:visual', (payload) => {
+      if (!payload) return;
+      if (payload.queueId !== renderedQueueId) {
+        const label = payload.kind === 'kinh_dich'
+          ? `☯ ${payload.nickname || 'Khách'} · KHAI QUẺ KINH DỊCH ☯`
+          : `🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`;
+        triggerLotusBloom(label);
+        displayReadingCard(payload);
+      }
+      if (payload.ttsProvider === 'synthesizing' && !isAudioHost()) {
+        setSpeakingUI(false, '⏳ Đang tạo giọng đọc...');
+      }
+    });
     socket.on('obs:play', (payload) => {
-      triggerLotusBloom(`🌸 ${payload?.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`);
+      if (payload && payload.queueId !== renderedQueueId) {
+        const label = payload.kind === 'kinh_dich'
+          ? `☯ ${payload.nickname || 'Khách'} · KHAI QUẺ KINH DỊCH ☯`
+          : `🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`;
+        triggerLotusBloom(label);
+      }
       playReading(payload);
     });
     socket.on('reading:start', (payload) => {
-      triggerLotusBloom(`🌸 ${payload?.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`);
+      if (payload && payload.queueId !== renderedQueueId) {
+        const label = payload.kind === 'kinh_dich'
+          ? `☯ ${payload.nickname || 'Khách'} · KHAI QUẺ KINH DỊCH ☯`
+          : `🌸 ${payload.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`;
+        triggerLotusBloom(label);
+      }
       playReading(payload);
     });
     socket.on('playback:rate', ({ playbackRate }) => {

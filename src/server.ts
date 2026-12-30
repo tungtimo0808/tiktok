@@ -77,12 +77,15 @@ function previewSnapshot() {
   };
 }
 let speakerId: string | undefined;
+let speakerIsObs = false;
 let legacySpeaker = false;
 orchestrator.on('stateChanged', () => io.emit('state:snapshot', previewSnapshot()));
 orchestrator.on('feed', (event) => io.emit('feed:event', event));
 orchestrator.on('giftAlert', (alert) => io.emit('gift:alert', alert));
 orchestrator.on('reading:start', (payload) => {
   io.emit('reading:preview', { scriptTitle: payload.scriptTitle, ttsProvider: payload.ttsProvider });
+  // Mọi tab đều hiển thị lá số / quẻ Kinh Dịch mới tức thì; chỉ 1 loa duy nhất phát âm thanh
+  io.emit('reading:visual', { ...payload, audioUrl: null });
   if (speakerId) io.to(speakerId).emit(legacySpeaker ? 'reading:start' : 'obs:play', payload);
 });
 orchestrator.on('reading:stop', () => io.emit('reading:stop'));
@@ -98,6 +101,7 @@ io.on('connection', (socket) => {
       ], {windowsHide:true, timeout:15000}, (_, output) => {
         if (socket.connected && !speakerId && output.trim() === 'obs-browser-page') {
           speakerId = socket.id;
+          speakerIsObs = true;
           legacySpeaker = true;
         }
       });
@@ -108,9 +112,14 @@ io.on('connection', (socket) => {
       if (transport.name === 'websocket') detectObs(transport.req?.socket.remotePort);
     });
   }
-  socket.on('obs:ready', () => {
-    if (!speakerId || speakerId === socket.id) {
+  socket.on('obs:ready', (meta?: { isObs?: boolean }) => {
+    const isObs = meta?.isObs !== false;
+    if (!speakerId || speakerId === socket.id || (isObs && !speakerIsObs)) {
+      if (speakerId && speakerId !== socket.id) {
+        io.to(speakerId).emit('obs:selected', false);
+      }
       speakerId = socket.id;
+      speakerIsObs = isObs;
       legacySpeaker = false;
     }
     socket.emit('obs:selected', speakerId === socket.id);
@@ -118,6 +127,7 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => {
     if (speakerId === socket.id) {
       speakerId = undefined;
+      speakerIsObs = false;
       io.emit('obs:request');
     }
   });
