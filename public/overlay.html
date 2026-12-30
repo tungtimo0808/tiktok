@@ -1034,37 +1034,68 @@
     .live-guide-pills {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1cqw;
+      gap: 1.1cqw;
     }
 
-    .guide-pill-item {
+    .guide-col-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.52cqw;
+      padding: 0.95cqw 1.25cqw;
+      border-radius: 1cqw;
+      background: rgba(10, 14, 14, 0.48);
+      border: 0.14cqw solid rgba(255, 232, 163, 0.48);
+      box-shadow: inset 0 0 1.4cqw rgba(255, 224, 132, 0.08);
+    }
+
+    .guide-col-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.8cqw;
-      padding: 0.62cqw 1.15cqw;
-      border-radius: 0.85cqw;
-      background: rgba(10, 14, 14, 0.42);
-      border: 0.12cqw solid rgba(255, 232, 163, 0.42);
-      color: #fffaf0;
-      font-size: 1.42cqw;
-      font-weight: 700;
+      gap: 0.6cqw;
+      font-family: var(--font-serif);
+      font-size: 1.55cqw;
+      font-weight: 900;
+      color: var(--gold-bright);
+      letter-spacing: 0.03cqw;
     }
 
-    .guide-pill-tag {
-      color: var(--gold-bright);
-      font-weight: 800;
-      font-size: 1.25cqw;
-      white-space: nowrap;
+    .guide-col-rule {
+      font-size: 1.22cqw;
+      font-weight: 600;
+      color: rgba(255, 245, 218, 0.86);
+    }
+
+    .guide-example-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42cqw;
+      margin-top: 0.12cqw;
     }
 
     .guide-pill-code {
+      display: block;
+      padding: 0.42cqw 0.85cqw;
+      border-radius: 0.65cqw;
+      background: rgba(255, 236, 179, 0.12);
+      border: 0.11cqw dashed rgba(255, 224, 138, 0.45);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.38cqw;
       color: #ffffff;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .live-guide-foot {
+      text-align: center;
+      font-size: 1.22cqw;
+      font-weight: 700;
+      color: rgba(255, 236, 188, 0.88);
+      letter-spacing: 0.02cqw;
+      padding-top: 0.25cqw;
+      border-top: 0.1cqw solid rgba(255, 232, 163, 0.22);
     }
 
     /* Sóng lụa hào quang nhẹ nhàng phía nền dưới (đẳng cấp TV studio, chừa chỗ cho chat TikTok) */
@@ -2405,22 +2436,31 @@
       <div id="mainBoard" style="flex:1;min-height:0;display:flex;flex-direction:column;"></div>
     </div>
 
-    <!-- Hướng dẫn cú pháp bình luận gọn đẹp ngay dưới lá số -->
+    <!-- Bảng hướng dẫn chi tiết cách bình luận Tử Vi & Kinh Dịch ngay dưới lá số -->
     <div class="live-guide-bar">
       <div class="live-guide-head">
-        <span class="live-guide-title">✦ Cú Pháp Bình Luận Lên Sóng</span>
+        <span class="live-guide-title">✦ Hướng Dẫn Cách Bình Luận Lên Sóng ✦</span>
         <span class="coin-chip" id="coinChipBadge">🎁 ≥ <span id="minCoinsGuide">1</span> xu</span>
       </div>
       <div class="live-guide-pills">
-        <div class="guide-pill-item">
-          <span class="guide-pill-tag">🔮 Tử Vi</span>
-          <span class="guide-pill-code">15/08/1995 14h nam</span>
+        <div class="guide-col-card">
+          <div class="guide-col-head"><span>🔮 XEM LÁ SỐ TỬ VI</span></div>
+          <div class="guide-col-rule">Cú pháp: Ngày/Tháng/Năm + Giờ + Nam/Nữ</div>
+          <div class="guide-example-list">
+            <span class="guide-pill-code">15/08/1995 14h nam</span>
+            <span class="guide-pill-code">20/03/1998 8h nữ tình duyên</span>
+          </div>
         </div>
-        <div class="guide-pill-item">
-          <span class="guide-pill-tag">☯ Kinh Dịch</span>
-          <span class="guide-pill-code">quẻ công việc tháng này</span>
+        <div class="guide-col-card">
+          <div class="guide-col-head"><span>☯ GIEO QUẺ KINH DỊCH</span></div>
+          <div class="guide-col-rule">Cú pháp: quẻ + Câu hỏi muốn xem</div>
+          <div class="guide-example-list">
+            <span class="guide-pill-code">quẻ công việc tháng này</span>
+            <span class="guide-pill-code">gieo quẻ 18 29 tài lộc</span>
+          </div>
         </div>
       </div>
+      <div class="live-guide-foot">✦ Hệ thống tự động lập lá số &amp; đọc luận giải trực tiếp theo thứ tự bình luận · tuvicuatoi.com ✦</div>
     </div>
 
     <!-- Phần bên dưới để màu nền chủ đề sạch + sóng ánh kim nhẹ cho bình luận TikTok Live -->
@@ -2574,15 +2614,22 @@
       document.addEventListener('pointerdown', handleFirstGesture, { passive: true });
     }
     const reminder = document.body.appendChild(new Audio());
-    let examples = [], previousExample = null, invitations = 0;
+    let examples = [], previousExample = null, demoCountSinceGuide = 0;
     fetch('/assets/examples.json', {cache:'no-store'}).then(r => r.json())
-      .then(data => { examples = data; }).catch(console.warn);
-    let queueBusy = true;
+      .then(data => {
+        examples = Array.isArray(data) ? data : [];
+        // Khi mới mở trang và chưa có comment nào, tự đọc luôn 1 lá số mẫu sau ~3.5 giây!
+        if (!activeQueueId && audioEl.paused && reminder.paused) {
+          nextReminder = Math.min(nextReminder, Date.now() + 3500);
+        }
+      }).catch(console.warn);
+    let queueBusy = false;
     let reminderDelay = 10000;
     let fxLevel = 'vivid';
-    let nextReminder = Date.now() + reminderDelay;
-    function scheduleReminder() {
-      nextReminder = Date.now() + (reminderDelay > 0 ? reminderDelay : 99999999);
+    let nextReminder = Date.now() + 4000;
+    function scheduleReminder(customMs) {
+      const delay = customMs !== undefined ? customMs : (reminderDelay > 0 ? reminderDelay : 99999999);
+      nextReminder = Date.now() + delay;
     }
     reminder.onended = () => {
       scheduleReminder();
@@ -2595,20 +2642,23 @@
     }
     function playIdlePrompt(forceMode) {
       const choices = examples.filter(item => item !== previousExample);
-      const wantDemo = forceMode === 'demo' || (forceMode !== 'guide' && invitations >= 2);
+      // Mặc định khi rảnh: đọc 2 lá số mẫu có sẵn xen kẽ 1 lời mời comment (ưu tiên đọc mẫu ngay lượt đầu!)
+      const wantDemo = forceMode === 'demo' || (forceMode !== 'guide' && choices.length > 0 && demoCountSinceGuide < 2);
       const demo = wantDemo && choices[Math.floor(Math.random() * choices.length)];
       if (demo) {
         previousExample = demo;
-        invitations = 0;
+        demoCountSinceGuide++;
         if (autoThemeOnReading) cycleNextThemeOnReading();
         renderTuViChart(demo);
         readingTitle.textContent = demo.scriptTitle;
         readingText.textContent = demo.displaySummary;
         updateHighlightStrip(demo);
         triggerRevealFX('reading');
+        showVipHonorPlaque(`✦ LÁ SỐ MẪU MINH HỌA · TUVICUATOI.COM ✦`);
         triggerTuViConstellationReveal();
+        spawnGoldenCrane();
       } else {
-        invitations++;
+        demoCountSinceGuide = 0;
       }
       reminder.src = demo ? demo.audioUrl : '/assets/reminder.mp3';
       reminder.playbackRate = currentPlaybackRate;
@@ -2618,7 +2668,7 @@
         setSpeakingUI(true, demo ? 'Đang đọc lá số mẫu' : 'Đang hướng dẫn xem tử vi');
       }).catch(err => {
         if (err && err.name === 'NotAllowedError') {
-          pendingIdleMode = forceMode || 'guide';
+          pendingIdleMode = forceMode || (demo ? 'demo' : 'guide');
           audioUnlockBtn.classList.add('show');
           setSpeakingUI(false, 'Bấm bật âm thanh ở trên');
         } else if (err && err.name !== 'AbortError') {
@@ -3300,8 +3350,11 @@
         currentPlaybackRate = parsePlaybackRate(snap.config.ttsRate || '+20%');
         audioEl.playbackRate = currentPlaybackRate;
         if (snap.config.idleReminderSeconds !== undefined) {
-          reminderDelay = Math.max(0, Number(snap.config.idleReminderSeconds)) * 1000;
-          scheduleReminder();
+          const nextDelay = Math.max(0, Number(snap.config.idleReminderSeconds)) * 1000;
+          if (nextDelay !== reminderDelay) {
+            reminderDelay = nextDelay;
+            scheduleReminder();
+          }
         }
         if (snap.config.fxLevel) {
           applyFxLevel(snap.config.fxLevel);
