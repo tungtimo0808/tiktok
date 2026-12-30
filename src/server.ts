@@ -35,6 +35,7 @@ const initialConfig: RuntimeConfig = {
   hostAvatar: 'auto',
   overlayTheme: 'jade',
   autoThemeMinutes: 0,
+  autoThemeOnReading: true,
 };
 
 const store = new LedgerStore(path.join(DATA_DIR, 'tiktok_tuvi.sqlite'));
@@ -352,7 +353,7 @@ app.post('/api/overlay/fx', (req, res) => {
   if (body.hostAvatar === 'auto' || body.hostAvatar === 'female' || body.hostAvatar === 'male' || body.hostAvatar === 'off') {
     patch.hostAvatar = body.hostAvatar;
   }
-  const validThemes = ['jade', 'crimson', 'amethyst', 'obsidian', 'lotus'] as const;
+  const validThemes = ['jade', 'crimson', 'pine', 'night', 'peach', 'temple'] as const;
   if (typeof body.overlayTheme === 'string' && (validThemes as readonly string[]).includes(body.overlayTheme)) {
     patch.overlayTheme = body.overlayTheme as RuntimeConfig['overlayTheme'];
   }
@@ -362,6 +363,9 @@ app.post('/api/overlay/fx', (req, res) => {
       patch.autoThemeMinutes = Math.max(0, Math.min(60, Math.round(mins)));
     }
   }
+  if (body.autoThemeOnReading !== undefined) {
+    patch.autoThemeOnReading = Boolean(body.autoThemeOnReading);
+  }
   const updated = Object.keys(patch).length > 0 ? orchestrator.updateConfig(patch) : orchestrator.getConfig();
   const action = typeof body.action === 'string' ? body.action : undefined;
   io.emit('overlay:fx', {
@@ -370,6 +374,7 @@ app.post('/api/overlay/fx', (req, res) => {
     hostAvatar: updated.hostAvatar,
     overlayTheme: updated.overlayTheme,
     autoThemeMinutes: updated.autoThemeMinutes,
+    autoThemeOnReading: updated.autoThemeOnReading,
     ttsVoice: updated.ttsVoice,
     ...(action ? { action } : {}),
   });
@@ -380,6 +385,7 @@ app.post('/api/overlay/fx', (req, res) => {
     hostAvatar: updated.hostAvatar,
     overlayTheme: updated.overlayTheme,
     autoThemeMinutes: updated.autoThemeMinutes,
+    autoThemeOnReading: updated.autoThemeOnReading,
     action: action || null,
   });
 });

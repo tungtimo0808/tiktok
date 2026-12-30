@@ -225,8 +225,9 @@ export interface RuntimeConfig {
   idleReminderSeconds: number;
   fxLevel: 'off' | 'normal' | 'vivid';
   hostAvatar: 'auto' | 'female' | 'male' | 'off';
-  overlayTheme: 'jade' | 'crimson' | 'amethyst' | 'obsidian' | 'lotus';
+  overlayTheme: 'jade' | 'crimson' | 'pine' | 'night' | 'peach' | 'temple';
   autoThemeMinutes: number;
+  autoThemeOnReading: boolean;
 }
 
 export interface TikTokConnectionStatus {

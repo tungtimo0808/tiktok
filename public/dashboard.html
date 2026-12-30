@@ -295,20 +295,22 @@
         </div>
 
         <div class="row" style="border-top:1px solid var(--border); padding-top:10px;">
-          <span class="muted">🎨 Mẫu giao diện (đổi realtime kèm hiệu ứng chuyển cảnh):</span>
+          <span class="muted">🎨 6 Mẫu Tranh Thủ Công (tự đổi mỗi lượt khách mới):</span>
           <button style="background:#15523f;" onclick="setOverlayTheme('jade')">🌿 Ngọc Bích</button>
           <button style="background:#8a1c24;" onclick="setOverlayTheme('crimson')">🏮 Chu Sa Đỏ</button>
-          <button style="background:#4b237a;" onclick="setOverlayTheme('amethyst')">🔮 Tử Vi Tím</button>
-          <button style="background:#262420;border:1px solid #d4a64a;" onclick="setOverlayTheme('obsidian')">🖤 Hắc Kim</button>
-          <button style="background:#1f3f72;" onclick="setOverlayTheme('lotus')">🌸 Bạch Liên</button>
+          <button style="background:#214a59;" onclick="setOverlayTheme('pine')">🌲 Thanh Tùng</button>
+          <button style="background:#1d2e54;" onclick="setOverlayTheme('night')">🌙 Dạ Nguyệt</button>
+          <button style="background:#6d3b47;" onclick="setOverlayTheme('peach')">🌸 Đào Nguyên</button>
+          <button style="background:#4b2b1e;border:1px solid #d4a64a;" onclick="setOverlayTheme('temple')">⛩️ Hồng Mai</button>
           <button class="gold" onclick="cycleRandomTheme()">🎲 Đổi ngẫu nhiên</button>
         </div>
 
         <div class="row">
-          <span class="muted">Tự động xoay vòng giao diện:</span>
-          <button onclick="setAutoTheme(0)">Tắt</button>
-          <button onclick="setAutoTheme(2)">Mỗi 2 phút</button>
-          <button onclick="setAutoTheme(5)">Mỗi 5 phút</button>
+          <span class="muted">Tự đổi mẫu giao diện:</span>
+          <button class="green" onclick="setAutoThemeOnReading(true)">✨ Tự đổi mỗi lượt mới</button>
+          <button onclick="setAutoThemeOnReading(false)">Giữ 1 mẫu</button>
+          <button onclick="setAutoTheme(2)">Xoay 2 phút</button>
+          <button onclick="setAutoTheme(5)">Xoay 5 phút</button>
         </div>
         <div id="configMsg" class="notice"></div>
       </div>
@@ -634,18 +636,28 @@
         const labels = {
           jade: '🌿 Ngọc Bích Sơn Thủy',
           crimson: '🏮 Chu Sa Hoàng Cung (Đỏ Son)',
-          amethyst: '🔮 Tử Vi Tinh Tú (Tím Hoàng Gia)',
-          obsidian: '🖤 Hắc Kim Đạo Gia (Đen Khảm Vàng)',
-          lotus: '🌸 Bạch Liên Thanh Nhã (Lam Đêm)',
+          pine: '🌲 Thanh Tùng Bạch Hạc',
+          night: '🌙 Dạ Nguyệt Mai Hoa',
+          peach: '🌸 Đào Nguyên Tiên Cảnh',
+          temple: '⛩️ Hồng Mai Đền Cổ',
         };
-        setMsg(`🎨 Đã chuyển giao diện sang ${labels[theme] || theme} kèm hiệu ứng chuyển cảnh trên OBS!`);
+        setMsg(`🎨 Đã chuyển giao diện sang ${labels[theme] || theme} kèm hiệu ứng rèm lụa trên OBS!`);
       }
     }
 
     function cycleRandomTheme() {
-      const all = ['jade', 'crimson', 'amethyst', 'obsidian', 'lotus'].filter((t) => t !== currentThemeVal);
+      const all = ['jade', 'crimson', 'pine', 'night', 'peach', 'temple'].filter((t) => t !== currentThemeVal);
       const next = all[Math.floor(Math.random() * all.length)];
       setOverlayTheme(next);
+    }
+
+    async function setAutoThemeOnReading(enabled) {
+      const res = await api('/api/overlay/fx', { autoThemeOnReading: enabled });
+      if (res.success) {
+        setMsg(enabled
+          ? '✨ Đã bật: mỗi lượt lá số / Kinh Dịch mới tự động đổi sang 1 mẫu tranh khác kèm rèm lụa mở cảnh!'
+          : 'Đã tắt tự đổi mẫu theo từng lượt (giữ nguyên mẫu hiện tại).');
+      }
     }
 
     async function setAutoTheme(mins) {
@@ -653,7 +665,7 @@
       if (res.success) {
         setMsg(mins > 0
           ? `🔄 Đã bật tự động đổi giao diện siêu đẹp mỗi ${mins} phút!`
-          : 'Đã tắt tự động đổi giao diện.');
+          : 'Đã tắt tự động đổi giao diện theo thời gian.');
       }
     }
 
