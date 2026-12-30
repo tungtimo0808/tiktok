@@ -138,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
 
             with _lock:
                 voice_data = resolve_voice(_tts, voice_req)
-                chunks = split_into_chunks(text, 240)
+                chunks = split_into_chunks(text, 300)
                 if len(chunks) == 1:
                     audio = _tts.infer(text=chunks[0], voice=voice_data) if voice_data is not None else _tts.infer(text=chunks[0])
                 else:

@@ -256,20 +256,18 @@ function buildPalmTuViKinhDichReading(
     .split(/(?<=[.!?])\s+/)
     .reduce((acc, s) => (!acc ? s : (acc + ' ' + s).length <= 510 ? acc + ' ' + s : acc), '');
 
-  // Bản đọc sâu đầy đủ từ Palm_tuvi (~650-760 ký tự)
+  // Bản đọc súc tích, chuẩn Palm_tuvi (~360-430 ký tự) để VieNeu-TTS v3turbo tạo giọng nhanh cho livestream
   const spokenParts = [
     `Chào bạn ${viewerName}, với câu hỏi "${req.question}", quẻ Kinh Dịch khởi được là ${ben.hanVietName}, nghĩa là ${ben.pureVietnameseName}.`,
-    benOverview,
-    lineAdvice,
-    hoText,
-    bianText,
-    tiYongText,
+    benOverview.split(/(?<=[.!?])\s+/).slice(0, 1).join(' '),
+    lineAdvice.split(/(?<=[.!?])\s+/).slice(0, 1).join(' '),
+    (bianText || tiYongText || hoText).split(/(?<=[.!?])\s+/).slice(0, 1).join(' '),
     `Muốn xem trọn bộ Lục Hào chi tiết hơn, bạn nhớ ghé Tử Vi Của Tôi chấm com nhé.`,
   ].filter(Boolean);
 
   const spokenScript = cleanForSpeech(spokenParts.join(' '))
     .split(/(?<=[.!?])\s+/)
-    .reduce((acc, s) => (!acc ? s : (acc + ' ' + s).length <= 780 ? acc + ' ' + s : acc), '');
+    .reduce((acc, s) => (!acc ? s : (acc + ' ' + s).length <= 440 ? acc + ' ' + s : acc), '');
 
   return {
     displaySummary: displaySummary || benOverview,

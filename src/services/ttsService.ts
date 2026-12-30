@@ -136,7 +136,7 @@ export class TtsService {
           mode: 'v3turbo',
           format: 'wav',
         }),
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(22_000),
       });
       if (!res.ok) {
         throw new Error(`VieNeu HTTP ${res.status}`);
