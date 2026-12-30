@@ -58,15 +58,23 @@
     }
 
     .stage[data-theme="crimson"] .parchment-frame {
-      padding: 20.6% 14.6% 14.4% 14.6%;
+      padding: 20.8% 15.2% 15.2% 15.2%;
     }
     .stage[data-theme="crimson"] .plaque-brand {
-      top: 10.6%;
-      left: 31.4%;
-      width: 37.2%;
-      height: 7.7%;
+      top: 10.9%;
+      left: 32.8%;
+      width: 34.4%;
+      height: 7.3%;
       background: transparent;
       box-shadow: none;
+    }
+    .stage[data-theme="crimson"] .plaque-brand-text {
+      font-size: 3.45cqw;
+    }
+    .stage[data-theme="crimson"] .plaque-brand-seal {
+      width: 3.2cqw;
+      height: 3.2cqw;
+      font-size: 2.05cqw;
     }
 
     .stage[data-theme="pine"] {
@@ -433,6 +441,22 @@
       pointer-events: none;
     }
 
+    .parchment-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255, 244, 198, 0.16) 49%, rgba(255, 250, 224, 0.24) 51%, transparent 70%);
+      transform: translateX(-130%);
+      animation: foilGlimmer 8.5s ease-in-out infinite;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    @keyframes foilGlimmer {
+      0%, 62% { transform: translateX(-130%); }
+      100%    { transform: translateX(130%); }
+    }
+
     .parchment-frame > #mainBoard {
       position: relative;
       z-index: 2;
@@ -691,14 +715,17 @@
     .cb-val .jade { color: var(--jade-star); }
     .cb-val .red { color: var(--crimson); }
 
-    /* KINH DỊCH trên nền giấy cổ */
+    /* KINH DỊCH trên nền giấy cổ (căn chuẩn tuyệt đối trong khung vàng) */
     .kd-board {
       flex: 1;
       min-height: 0;
+      width: 100%;
+      padding: 0.55cqw 0.75cqw;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.1cqw;
+      gap: 0.85cqw;
+      overflow: hidden;
     }
 
     .kd-header {
@@ -706,64 +733,74 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.5cqw;
+      gap: 0.42cqw;
+      flex-shrink: 0;
     }
 
     .kd-badge {
-      background: #1a493a;
+      background: var(--tag-bg);
       color: var(--gold-bright);
-      padding: 0.35cqw 1.3cqw;
+      padding: 0.3cqw 1.2cqw;
       border-radius: 999px;
-      font-size: 1.15cqw;
+      font-size: 1.08cqw;
       font-weight: 700;
       border: 0.12cqw solid var(--border-gold);
     }
 
     .kd-question {
       font-family: var(--font-serif);
-      font-size: 1.95cqw;
+      font-size: 1.72cqw;
       font-weight: 700;
       font-style: italic;
       color: var(--ink-dark);
       background: rgba(251, 245, 230, 0.94);
       border: 0.14cqw solid var(--border-gold);
-      padding: 0.6cqw 1.6cqw;
-      border-radius: 0.9cqw;
+      padding: 0.48cqw 1.4cqw;
+      border-radius: 0.85cqw;
+      max-width: 96%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .kd-hex-row {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 1.2cqw;
+      grid-template-columns: 1fr 1.08fr 1fr;
+      gap: 0.95cqw;
       align-items: stretch;
+      flex: 1;
+      min-height: 0;
     }
 
     .kd-hex-card {
-      background: rgba(251, 245, 230, 0.95);
+      background: rgba(251, 245, 230, 0.96);
       border: 0.16cqw solid #bfa06d;
-      border-radius: 1.1cqw;
-      padding: 1.3cqw 1cqw;
+      border-radius: 1cqw;
+      padding: 0.9cqw 0.8cqw;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 0.65cqw;
+      gap: 0.45cqw;
       justify-content: center;
+      min-width: 0;
+      overflow: hidden;
     }
 
-    .kd-hex-card.primary { border: 0.22cqw solid var(--crimson); }
-    .kd-tag { font-size: 1.1cqw; font-weight: 800; color: #7c5c34; text-transform: uppercase; }
+    .kd-hex-card.primary { border: 0.2cqw solid var(--crimson); }
+    .kd-tag { font-size: 1.02cqw; font-weight: 800; color: #7c5c34; text-transform: uppercase; }
 
     .kd-lines {
       display: flex;
       flex-direction: column;
-      gap: 0.7cqw;
-      width: 17cqw;
-      margin: 0.4cqw 0;
+      gap: 0.52cqw;
+      width: 100%;
+      max-width: 13.5cqw;
+      margin: 0.28cqw 0;
     }
 
     .kd-line {
-      height: 1.35cqw;
+      height: 1.15cqw;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -772,7 +809,7 @@
     .kd-bar {
       height: 100%;
       background: #1b4b3c;
-      border-radius: 0.25cqw;
+      border-radius: 0.22cqw;
     }
     .kd-line.yang .kd-bar { width: 100%; }
     .kd-line.yin .kd-bar { width: 43%; }
@@ -780,25 +817,26 @@
 
     .kd-hex-name {
       font-family: var(--font-serif);
-      font-size: 1.9cqw;
+      font-size: 1.52cqw;
       font-weight: 800;
       color: var(--ink-dark);
+      line-height: 1.22;
     }
 
-    .kd-hex-sub { font-size: 1.15cqw; color: var(--ink-muted); font-weight: 600; }
-    .kd-arrow { display: grid; place-items: center; font-size: 2.8cqw; color: var(--crimson); font-weight: 900; }
+    .kd-hex-sub { font-size: 1.02cqw; color: var(--ink-muted); font-weight: 600; line-height: 1.25; }
+    .kd-arrow { display: grid; place-items: center; font-size: 2.5cqw; color: var(--crimson); font-weight: 900; }
 
-    .kd-insights { display: flex; flex-direction: column; gap: 0.65cqw; }
+    .kd-insights { display: flex; flex-direction: column; gap: 0.48cqw; flex-shrink: 0; }
     .kd-pill-card {
-      background: rgba(251, 245, 230, 0.94);
-      border-left: 0.35cqw solid #1d4d3e;
+      background: rgba(251, 245, 230, 0.95);
+      border-left: 0.32cqw solid var(--tag-bg);
       border-top: 0.1cqw solid #c9ac78;
       border-right: 0.1cqw solid #c9ac78;
       border-bottom: 0.1cqw solid #c9ac78;
-      border-radius: 0.8cqw;
-      padding: 0.75cqw 1.1cqw;
-      font-size: 1.22cqw;
-      line-height: 1.42;
+      border-radius: 0.72cqw;
+      padding: 0.52cqw 0.9cqw;
+      font-size: 1.1cqw;
+      line-height: 1.35;
       color: var(--ink-dark);
     }
     .kd-pill-card b { color: var(--crimson); }
@@ -942,20 +980,150 @@
     }
 
     .kd-host-wrap {
-      width: 24cqw;
-      height: 22cqw;
-      margin: 0 auto;
+      width: 100%;
+      height: 100%;
+      min-height: 20cqw;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+      min-width: 0;
     }
 
-    /* Khoảng trống phía dưới chỉ để màu nền chủ đề sạch sẽ cho chat TikTok Live */
+    /* Thanh hướng dẫn cú pháp bình luận tinh gọn, sang trọng ngay dưới khung lá số */
+    .live-guide-bar {
+      position: relative;
+      z-index: 5;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7cqw;
+      padding: 1.15cqw 1.8cqw;
+      border-radius: 1.35cqw;
+      background: linear-gradient(95deg, rgba(0, 0, 0, 0.34), rgba(255, 224, 136, 0.12), rgba(0, 0, 0, 0.34));
+      border: 0.16cqw solid rgba(243, 210, 128, 0.55);
+      box-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.32), inset 0 0.08cqw 0 rgba(255, 245, 204, 0.28);
+      overflow: hidden;
+    }
+
+    .live-guide-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 25%, rgba(255, 238, 178, 0.16) 50%, transparent 75%);
+      transform: translateX(-140%);
+      animation: plaqueShimmer 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .live-guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1cqw;
+    }
+
+    .live-guide-title {
+      font-family: var(--font-serif);
+      font-size: 1.62cqw;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: 0.04cqw;
+      text-transform: uppercase;
+    }
+
+    .live-guide-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1cqw;
+    }
+
+    .guide-pill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8cqw;
+      padding: 0.62cqw 1.15cqw;
+      border-radius: 0.85cqw;
+      background: rgba(10, 14, 14, 0.42);
+      border: 0.12cqw solid rgba(255, 232, 163, 0.42);
+      color: #fffaf0;
+      font-size: 1.42cqw;
+      font-weight: 700;
+    }
+
+    .guide-pill-tag {
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 1.25cqw;
+      white-space: nowrap;
+    }
+
+    .guide-pill-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #ffffff;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Sóng lụa hào quang nhẹ nhàng phía nền dưới (đẳng cấp TV studio, chừa chỗ cho chat TikTok) */
     .lower-backdrop {
+      position: relative;
       flex: 1 1 auto;
       min-height: 0;
       pointer-events: none;
+      overflow: hidden;
+    }
+
+    .aurora-wave {
+      position: absolute;
+      left: -20%;
+      right: -20%;
+      bottom: -15%;
+      height: 85%;
+      background:
+        radial-gradient(ellipse 60% 45% at 25% 60%, rgba(255, 218, 120, 0.14), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 78% 55%, rgba(255, 240, 190, 0.1), transparent 70%);
+      filter: blur(18px);
+      animation: auroraDrift 11s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0%   { transform: translateX(-6%) translateY(4%) scale(1); opacity: 0.65; }
+      50%  { transform: translateX(5%) translateY(-5%) scale(1.08); opacity: 1; }
+      100% { transform: translateX(-3%) translateY(2%) scale(1.02); opacity: 0.75; }
+    }
+
+    /* Tia sáng hào quang hoàng kim tỏa sau Mandala khi chuyển mẫu */
+    .curtain-rays {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      width: 96cqw;
+      height: 96cqw;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 228, 138, 0.28) 0deg 10deg,
+        transparent 10deg 30deg
+      );
+      border-radius: 50%;
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 45%, transparent 72%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 45%, transparent 72%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .theme-curtain.is-morphing .curtain-rays {
+      animation: raysFlare 1.95s ease-out forwards;
+    }
+
+    @keyframes raysFlare {
+      0%, 20% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(0deg); }
+      38%     { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(35deg); }
+      72%     { opacity: 0.85; transform: translate(-50%, -50%) scale(1.18) rotate(75deg); }
+      100%    { opacity: 0; transform: translate(-50%, -50%) scale(1.35) rotate(110deg); }
     }
 
     .stage.host-off .host-pip {
@@ -2010,6 +2178,7 @@
       <div class="curtain-half curtain-left"></div>
       <div class="curtain-half curtain-right"></div>
       <div class="curtain-seam"></div>
+      <div class="curtain-rays"></div>
       <div class="curtain-crest">
         <svg class="curtain-mandala" viewBox="0 0 240 240" fill="none">
           <circle cx="120" cy="120" r="110" stroke="#ffe79e" stroke-width="2.5" stroke-dasharray="10 6"/>
@@ -2076,8 +2245,28 @@
       <div id="mainBoard" style="flex:1;min-height:0;display:flex;flex-direction:column;"></div>
     </div>
 
-    <!-- Phần bên dưới chỉ để màu nền sạch sẽ cho phần bình luận trực tiếp của TikTok -->
-    <div class="lower-backdrop" aria-hidden="true"></div>
+    <!-- Hướng dẫn cú pháp bình luận gọn đẹp ngay dưới lá số -->
+    <div class="live-guide-bar">
+      <div class="live-guide-head">
+        <span class="live-guide-title">✦ Cú Pháp Bình Luận Lên Sóng</span>
+        <span class="coin-chip" id="coinChipBadge">🎁 ≥ <span id="minCoinsGuide">1</span> xu</span>
+      </div>
+      <div class="live-guide-pills">
+        <div class="guide-pill-item">
+          <span class="guide-pill-tag">🔮 Tử Vi</span>
+          <span class="guide-pill-code">15/08/1995 14h nam</span>
+        </div>
+        <div class="guide-pill-item">
+          <span class="guide-pill-tag">☯ Kinh Dịch</span>
+          <span class="guide-pill-code">quẻ công việc tháng này</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phần bên dưới để màu nền chủ đề sạch + sóng ánh kim nhẹ cho bình luận TikTok Live -->
+    <div class="lower-backdrop" aria-hidden="true">
+      <div class="aurora-wave"></div>
+    </div>
 
     <!-- Kho lưu phần tử ẩn để giữ tương thích toàn bộ logic âm thanh & đồng bộ Socket.IO -->
     <div id="hiddenHostPark" style="display:none;" aria-hidden="true">
@@ -2097,7 +2286,7 @@
       <span id="readingTitle"></span>
       <span id="speakingState"></span>
       <div id="readingText"><b id="minCoinsInline">1</b></div>
-      <span id="coinChipBadge"></span><span id="minCoinsGuide">1</span><span id="guideLineText"></span>
+      <span id="guideLineText"></span>
       <span id="queueCount">0</span><ul id="queueList"></ul>
       <div id="recentItems"></div>
       <span id="hl1Label"></span><span id="hl1Value"></span><span id="hl1Sub"></span>
@@ -3611,6 +3800,18 @@
 
     function renderHostFrame(nowMs) {
       if (hostCtx && hostCanvas && hostAvatarMode !== 'off') {
+        // Tự đồng bộ kích thước buffer pixel theo đúng tỷ lệ hộp chứa (tuyệt đối không bao giờ kéo giãn méo mặt!)
+        const boxW = hostPipEl ? hostPipEl.clientWidth : 0;
+        const boxH = hostPipEl ? hostPipEl.clientHeight : 0;
+        if (boxW > 20 && boxH > 20) {
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          const targetW = Math.round(boxW * dpr);
+          const targetH = Math.round(boxH * dpr);
+          if (Math.abs(hostCanvas.width - targetW) > 2 || Math.abs(hostCanvas.height - targetH) > 2) {
+            hostCanvas.width = targetW;
+            hostCanvas.height = targetH;
+          }
+        }
         const prof = HOST_PROFILES[activeHostGender] || HOST_PROFILES.female;
         const w = hostCanvas.width;
         const h = hostCanvas.height;
@@ -3656,7 +3857,7 @@
           const drawW = imgW * drawScale;
           const drawH = imgH * drawScale;
           const offX = -drawW / 2;
-          const offY = -drawH * 0.42;
+          const offY = -drawH * 0.45;
 
           // Nhịp thở tự nhiên + hơi gật đầu nhẹ khi đang nói
           const breathY = Math.sin(t * 1.65) * 2.0;
