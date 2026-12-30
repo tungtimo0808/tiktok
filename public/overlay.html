@@ -2819,11 +2819,13 @@
 
     let lastBoardKind = 'tuvi';
     let lastCastAnimatedId = null;
+    let activeCastQueueId = null;
     let castRitualTimers = [];
 
     function clearCastRitualTimers() {
       castRitualTimers.forEach((id) => clearTimeout(id));
       castRitualTimers = [];
+      activeCastQueueId = null;
     }
 
     function triggerModeTransition(targetKind) {
@@ -2858,6 +2860,7 @@
       clearCastRitualTimers();
       mountHostPipInto(null);
       lastCastAnimatedId = payload.queueId;
+      activeCastQueueId = payload.queueId;
       const kd = payload.kinhDich;
       const linesArr = kd?.casting?.lines || [7, 8, 7, 8, 9, 7];
       const tosses = kd?.casting?.coinTosses || [];
@@ -2958,10 +2961,12 @@
       // Sau khi hoàn tất Hào 6 -> bùng nổ Hoa Sen + mở bảng Quẻ Kinh Dịch hoàn chỉnh & lời luận Palm_tuvi
       const finishTimer = setTimeout(() => {
         if (renderedQueueId !== payload.queueId) return;
-        renderKinhDichBoard(payload);
-        readingTitle.textContent = payload.scriptTitle;
-        readingText.textContent = payload.displaySummary || payload.spokenScript;
-        updateHighlightStrip(payload);
+        activeCastQueueId = null;
+        const latest = (lastPayload && lastPayload.queueId === payload.queueId) ? lastPayload : payload;
+        renderKinhDichBoard(latest);
+        readingTitle.textContent = latest.scriptTitle;
+        readingText.textContent = latest.displaySummary || latest.spokenScript;
+        updateHighlightStrip(latest);
         triggerLotusBloom(`☯ ${kd.content.benQuai.unicode} ${kd.content.benQuai.hanVietName.toUpperCase()} ☯`);
         launchRoyalFireworks(3);
       }, startDelay + 6 * 470 + 520);
@@ -2984,6 +2989,10 @@
       }
 
       if (payload.kind === 'kinh_dich' && payload.kinhDich) {
+        if (activeCastQueueId === payload.queueId) {
+          // Nghi thức tung 3 đồng xu cho quẻ này đang chạy — tuyệt đối không ghi đè sang bảng kết quả sớm!
+          return;
+        }
         if (payload.queueId !== lastCastAnimatedId && fxLevel !== 'off') {
           playKinhDichCastingRitual(payload, isModeSwitch);
           return;
