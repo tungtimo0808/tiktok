@@ -262,6 +262,28 @@
           <button onclick="setRealtimeRate(1.40)">1.4x</button>
           <button onclick="setRealtimeRate(1.55)">1.55x</button>
         </div>
+
+        <div class="row" style="border-top:1px solid var(--border); padding-top:10px;">
+          <label style="flex:1 1 200px;">
+            Tự động nói khi rảnh (<b id="idleSecLabel" style="color:var(--gold)">10s</b> — chống bị TikTok quét tĩnh)
+            <input id="idleSecSlider" type="range" min="0" max="60" step="5" value="10" oninput="onIdleSecSlide(this.value)" />
+          </label>
+          <button onclick="setIdleReminder(0)">Tắt</button>
+          <button onclick="setIdleReminder(5)">5s</button>
+          <button class="green" onclick="setIdleReminder(10)">10s</button>
+          <button onclick="setIdleReminder(15)">15s</button>
+          <button onclick="setIdleReminder(30)">30s</button>
+        </div>
+
+        <div class="row">
+          <span class="muted">Hiệu ứng động OBS:</span>
+          <button class="gold" onclick="setFxLevel('vivid')">🌟 Rực rỡ</button>
+          <button onclick="setFxLevel('normal')">✨ Đẹp chuẩn</button>
+          <button onclick="setFxLevel('off')">Tắt FX</button>
+          <button onclick="triggerOverlayAction('guide')">🎙️ Đọc hướng dẫn ngay</button>
+          <button onclick="triggerOverlayAction('demo')">🔮 Đọc lá số mẫu</button>
+          <button onclick="triggerOverlayAction('celebrate')">🎆 Bắn hiệu ứng</button>
+        </div>
         <div id="configMsg" class="notice"></div>
       </div>
 
@@ -435,6 +457,9 @@
         const curRate = rateMatch ? Math.min(1.75, Math.max(0.75, 1 + Number(rateMatch[1]) / 100)) : 1.2;
         document.getElementById('rateSlider').value = curRate.toFixed(2);
         document.getElementById('rateValueLabel').textContent = `${curRate.toFixed(2)}x`;
+        const idleSec = Number(snap.config.idleReminderSeconds ?? 10);
+        document.getElementById('idleSecSlider').value = idleSec;
+        document.getElementById('idleSecLabel').textContent = idleSec === 0 ? 'Tắt' : `${idleSec}s`;
       }
       if (snap.tiktok) renderTikTokStatus(snap.tiktok);
 
@@ -536,6 +561,46 @@
       const res = await api('/api/playback/voice', { ttsVoice: voice });
       if (res.success) {
         setMsg(`🎙️ Đã chuyển sang ${label} ngay trên OBS!`);
+      }
+    }
+
+    let idleDebounceTimer = null;
+    function onIdleSecSlide(val) {
+      const s = Number(val);
+      document.getElementById('idleSecLabel').textContent = s === 0 ? 'Tắt' : `${s}s`;
+      clearTimeout(idleDebounceTimer);
+      idleDebounceTimer = setTimeout(() => setIdleReminder(s), 100);
+    }
+
+    async function setIdleReminder(seconds) {
+      const s = Math.max(0, Math.min(120, Number(seconds)));
+      document.getElementById('idleSecSlider').value = s;
+      document.getElementById('idleSecLabel').textContent = s === 0 ? 'Tắt' : `${s}s`;
+      const res = await api('/api/overlay/fx', { idleReminderSeconds: s });
+      if (res.success) {
+        setMsg(s === 0
+          ? 'Đã tắt tự động đọc khi rảnh.'
+          : `⏱️ Đã chỉnh tự động nói / đọc mẫu mỗi ${s} giây khi rảnh (áp dụng ngay trên OBS)!`);
+      }
+    }
+
+    async function setFxLevel(level) {
+      const res = await api('/api/overlay/fx', { fxLevel: level });
+      if (res.success) {
+        const names = { vivid: 'Rực rỡ 🌟', normal: 'Đẹp chuẩn ✨', off: 'Tắt' };
+        setMsg(`✨ Đã chuyển hiệu ứng chuyển động OBS sang chế độ: ${names[level] || level}`);
+      }
+    }
+
+    async function triggerOverlayAction(action) {
+      const res = await api('/api/overlay/fx', { action });
+      if (res.success) {
+        const labels = {
+          guide: '🎙️ Đang phát giọng hướng dẫn ngay trên OBS!',
+          demo: '🔮 Đang đọc 1 lá số mẫu ngay trên OBS!',
+          celebrate: '🎆 Đã bắn pháo hoa & hiệu ứng tương tác trên OBS!',
+        };
+        setMsg(labels[action] || 'Đã kích hoạt hiệu ứng!');
       }
     }
 

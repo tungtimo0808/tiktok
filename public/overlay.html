@@ -1022,11 +1022,132 @@
       font-weight: 800;
       flex-shrink: 0;
     }
+
+    /* === HỆ THỐNG HIỆU ỨNG ĐỘNG CHỐNG TĨNH & TƯƠNG TÁC LIVE === */
+    .fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .danmaku-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 14;
+    }
+
+    .danmaku-pill {
+      position: absolute;
+      bottom: 12%;
+      max-width: 78%;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7cqw;
+      padding: 0.65cqw 1.35cqw;
+      border-radius: 999px;
+      font-size: 1.55cqw;
+      font-weight: 700;
+      color: #fffef7;
+      background: linear-gradient(90deg, rgba(16, 62, 49, 0.94), rgba(24, 86, 67, 0.92));
+      border: 0.16cqw solid rgba(243, 210, 128, 0.85);
+      box-shadow: 0 0.7cqw 2cqw rgba(0, 0, 0, 0.35), 0 0 1.4cqw rgba(243, 210, 128, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      animation: danmakuRise 4.8s cubic-bezier(0.22, 0.68, 0.35, 1) forwards;
+    }
+
+    .danmaku-pill.is-reading {
+      background: linear-gradient(90deg, rgba(140, 26, 30, 0.95), rgba(188, 126, 26, 0.94));
+      border-color: #ffe8a3;
+      box-shadow: 0 0.8cqw 2.4cqw rgba(188, 126, 26, 0.45);
+    }
+
+    .danmaku-pill.is-gift {
+      background: linear-gradient(90deg, rgba(173, 30, 35, 0.96), rgba(212, 146, 28, 0.96));
+      border-color: #fff2be;
+      font-size: 1.72cqw;
+      box-shadow: 0 0.8cqw 2.8cqw rgba(255, 214, 102, 0.55);
+    }
+
+    .danmaku-pill.is-join {
+      background: rgba(15, 48, 39, 0.84);
+      border-color: rgba(240, 202, 120, 0.5);
+      font-size: 1.38cqw;
+      color: #f6e7c1;
+    }
+
+    @keyframes danmakuRise {
+      0%   { opacity: 0; transform: translateY(3cqw) scale(0.86); }
+      12%  { opacity: 1; transform: translateY(-4cqw) scale(1); }
+      78%  { opacity: 0.95; transform: translateY(-34cqw) scale(1); }
+      100% { opacity: 0; transform: translateY(-48cqw) scale(0.94); }
+    }
+
+    .live-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.32cqw;
+      font-weight: 800;
+      color: #ffe8a3;
+      padding-left: 0.7cqw;
+      margin-left: 0.5cqw;
+      border-left: 0.12cqw solid rgba(255, 232, 163, 0.35);
+      letter-spacing: 0.04cqw;
+    }
+
+    /* Ánh kim quét định kỳ trên biển tuvicuatoi.com */
+    .plaque-brand {
+      overflow: hidden;
+    }
+    .plaque-brand::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 245, 204, 0.55) 50%, transparent 75%);
+      transform: translateX(-140%);
+      animation: plaqueShimmer 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes plaqueShimmer {
+      0%, 68% { transform: translateX(-140%); }
+      100%    { transform: translateX(140%); }
+    }
+
+    /* Hiệu ứng chiếu sáng luân phiên nhẹ 12 cung khi rảnh */
+    .palace.is-spotlight {
+      box-shadow: inset 0 0 0 0.2cqw rgba(224, 174, 72, 0.95), 0 0 1.4cqw rgba(243, 210, 128, 0.45);
+      background: linear-gradient(180deg, rgba(255, 250, 230, 0.98), rgba(248, 234, 194, 0.95));
+      transition: box-shadow 0.45s ease, background 0.45s ease;
+    }
+
+    /* Hiệu ứng mở quyển lá số khi có lượt mới */
+    .is-reveal {
+      animation: cardRevealGlow 0.9s ease-out;
+    }
+    @keyframes cardRevealGlow {
+      0%   { box-shadow: 0 0 0 rgba(243, 210, 128, 0); transform: scale(0.992); }
+      40%  { box-shadow: 0 0 3.2cqw rgba(243, 210, 128, 0.65); transform: scale(1.004); }
+      100% { box-shadow: 0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.36); transform: scale(1); }
+    }
+
+    .stage.fx-off .fx-canvas,
+    .stage.fx-off .sparkles,
+    .stage.fx-off .danmaku-layer,
+    .stage.fx-off .plaque-brand::after {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
-  <div class="stage">
+  <div class="stage" id="overlayStage">
     <div class="stage-frame"></div>
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+    <div id="danmakuLayer" class="danmaku-layer" aria-hidden="true"></div>
 
     <!-- Hạt ánh kim trôi nhẹ -->
     <div class="sparkles" aria-hidden="true">
@@ -1062,6 +1183,7 @@
       <div class="live-pill">
         <span class="dot"></span>
         <span id="liveStatusText">LIVE</span>
+        <span id="liveClock" class="live-clock"></span>
       </div>
     </div>
 
@@ -1222,10 +1344,11 @@
     fetch('/assets/examples.json', {cache:'no-store'}).then(r => r.json())
       .then(data => { examples = data; }).catch(console.warn);
     let queueBusy = true;
-    const reminderDelay = 10000;
+    let reminderDelay = 10000;
+    let fxLevel = 'vivid';
     let nextReminder = Date.now() + reminderDelay;
     function scheduleReminder() {
-      nextReminder = Date.now() + reminderDelay;
+      nextReminder = Date.now() + (reminderDelay > 0 ? reminderDelay : 99999999);
     }
     reminder.onended = () => {
       scheduleReminder();
@@ -1236,12 +1359,10 @@
       reminder.currentTime = 0;
       scheduleReminder();
     }
-    setInterval(() => {
-      if (!isAudioHost() || !socket.connected || queueBusy ||
-          activeQueueId || !audioEl.paused || !reminder.paused || Date.now() < nextReminder) return;
-      scheduleReminder();
+    function playIdlePrompt(forceMode) {
       const choices = examples.filter(item => item !== previousExample);
-      const demo = invitations >= 2 && choices[Math.floor(Math.random()*choices.length)];
+      const wantDemo = forceMode === 'demo' || (forceMode !== 'guide' && invitations >= 2);
+      const demo = wantDemo && choices[Math.floor(Math.random() * choices.length)];
       if (demo) {
         previousExample = demo;
         invitations = 0;
@@ -1249,13 +1370,23 @@
         readingTitle.textContent = demo.scriptTitle;
         readingText.textContent = demo.displaySummary;
         updateHighlightStrip(demo);
-      } else invitations++;
+        triggerRevealFX('reading');
+      } else {
+        invitations++;
+      }
       reminder.src = demo ? demo.audioUrl : '/assets/reminder.mp3';
+      reminder.playbackRate = currentPlaybackRate;
       reminder.play().then(() => {
         setSpeakingUI(true, demo ? 'Đang đọc lá số mẫu' : 'Đang hướng dẫn xem tử vi');
       }).catch(err => {
         if (err.name !== 'AbortError') setSpeakingUI(false, 'Lỗi âm thanh · ' + err.name);
       });
+    }
+    setInterval(() => {
+      if (reminderDelay <= 0 || !isAudioHost() || !socket.connected || queueBusy ||
+          activeQueueId || !audioEl.paused || !reminder.paused || Date.now() < nextReminder) return;
+      scheduleReminder();
+      playIdlePrompt();
     }, 500);
     let renderedQueueId = null;
     let lastPayload = null;
@@ -1708,6 +1839,13 @@
         if (minCoinsInline) minCoinsInline.textContent = minC;
         currentPlaybackRate = parsePlaybackRate(snap.config.ttsRate || '+20%');
         audioEl.playbackRate = currentPlaybackRate;
+        if (snap.config.idleReminderSeconds !== undefined) {
+          reminderDelay = Math.max(0, Number(snap.config.idleReminderSeconds)) * 1000;
+          scheduleReminder();
+        }
+        if (snap.config.fxLevel) {
+          applyFxLevel(snap.config.fxLevel);
+        }
       }
       if (snap.tiktok) {
         if (snap.tiktok.state === 'connected') {
@@ -1751,13 +1889,61 @@
     socket.on('tiktok:status', (tiktok) => renderSnapshot({ tiktok }));
     socket.on('gift:alert', (alert) => {
       showGiftToast(`🎁 ${alert.nickname} tặng ${alert.giftName} (+${alert.coins} xu · Số dư: ${alert.newBalance} xu)`);
+      spawnDanmaku(`🎁 ${alert.nickname} tặng ${alert.giftName} (+${alert.coins} xu)`, 'gift');
+      burstParticles('gift', 44);
     });
-    socket.on('obs:play', playReading);
+    socket.on('feed:event', (ev) => {
+      if (!ev) return;
+      if (ev.type === 'chat' && ev.text) {
+        spawnDanmaku(`💬 ${ev.nickname || ev.uniqueId || 'Khách'}: ${ev.text.slice(0, 48)}`, 'chat');
+        burstParticles('comment', 12);
+      } else if (ev.type === 'reading') {
+        spawnDanmaku(`✨ Đã nhận lá số · ${ev.nickname || ev.uniqueId || 'Khách'}`, 'reading');
+        burstParticles('reading', 26);
+      }
+    });
+    socket.on('viewer:like', (data) => {
+      burstParticles('like', Math.min(14, Math.max(4, Number(data?.count || 4))));
+    });
+    let lastJoinBubbleAt = 0;
+    socket.on('viewer:join', (data) => {
+      const now = Date.now();
+      if (now - lastJoinBubbleAt < 1800) return;
+      lastJoinBubbleAt = now;
+      const name = data?.nickname || data?.uniqueId;
+      if (name) spawnDanmaku(`✦ Chào ${name} vừa ghé phòng`, 'join');
+    });
+    socket.on('overlay:fx', (cfg) => {
+      if (!cfg) return;
+      if (cfg.idleReminderSeconds !== undefined) {
+        reminderDelay = Math.max(0, Number(cfg.idleReminderSeconds)) * 1000;
+        scheduleReminder();
+      }
+      if (cfg.fxLevel) applyFxLevel(cfg.fxLevel);
+      if (cfg.action === 'celebrate') {
+        spawnDanmaku('🎆 Cảm ơn cả nhà đang xem Tử Vi trực tiếp tại tuvicuatoi.com!', 'gift');
+        burstParticles('gift', 55);
+      } else if (cfg.action === 'guide' || cfg.action === 'demo') {
+        if (isAudioHost() || !window.obsstudio) {
+          pauseReminder();
+          playIdlePrompt(cfg.action);
+        }
+      }
+    });
+    socket.on('obs:play', (payload) => {
+      triggerRevealFX('reading');
+      playReading(payload);
+    });
+    socket.on('reading:start', (payload) => {
+      triggerRevealFX('reading');
+      playReading(payload);
+    });
     socket.on('playback:rate', ({ playbackRate }) => {
       const r = Number(playbackRate);
       if (Number.isFinite(r) && r >= 0.75 && r <= 1.75) {
         currentPlaybackRate = r;
         audioEl.playbackRate = r;
+        reminder.playbackRate = r;
         if (!audioEl.paused && lastPayload) {
           const voiceBadge = lastPayload.ttsProvider === 'vieneu-v3turbo'
             ? 'VieNeu v3turbo'
@@ -1773,6 +1959,187 @@
       stopAudio();
       activeQueueId = null;
     });
+
+    // === ENGINE HIỆU ỨNG ĐỘNG 60FPS + ĐỒNG HỒ LIVE + DANMAKU + SPOTLIGHT 12 CUNG ===
+    const overlayStage = document.getElementById('overlayStage');
+    const fxCanvas = document.getElementById('fxCanvas');
+    const danmakuLayer = document.getElementById('danmakuLayer');
+    const liveClockEl = document.getElementById('liveClock');
+    const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+    const ambientParticles = [];
+    const burstList = [];
+
+    function applyFxLevel(level) {
+      fxLevel = level === 'off' || level === 'normal' ? level : 'vivid';
+      if (overlayStage) overlayStage.classList.toggle('fx-off', fxLevel === 'off');
+      initAmbientParticles();
+    }
+
+    function triggerRevealFX(kind) {
+      const pf = document.querySelector('.parchment-frame');
+      const rc = document.querySelector('.reading-card');
+      [pf, rc].forEach((el) => {
+        if (!el) return;
+        el.classList.remove('is-reveal');
+        void el.offsetWidth;
+        el.classList.add('is-reveal');
+      });
+      if (fxLevel !== 'off') burstParticles(kind || 'reading', 22);
+    }
+
+    function spawnDanmaku(text, variant) {
+      if (!danmakuLayer || fxLevel === 'off') return;
+      const pill = document.createElement('div');
+      pill.className = `danmaku-pill ${variant ? 'is-' + variant : ''}`;
+      pill.textContent = text;
+      const leftPct = 6 + Math.random() * 18;
+      pill.style.left = `${leftPct}%`;
+      danmakuLayer.appendChild(pill);
+      while (danmakuLayer.children.length > 7) {
+        danmakuLayer.removeChild(danmakuLayer.firstChild);
+      }
+      setTimeout(() => pill.remove(), 5000);
+    }
+
+    function resizeFxCanvas() {
+      if (!fxCanvas || !overlayStage) return;
+      const rect = overlayStage.getBoundingClientRect();
+      fxCanvas.width = Math.max(360, Math.round(rect.width));
+      fxCanvas.height = Math.max(640, Math.round(rect.height));
+    }
+
+    function initAmbientParticles() {
+      ambientParticles.length = 0;
+      if (!fxCanvas || fxLevel === 'off') return;
+      const count = fxLevel === 'vivid' ? 32 : 14;
+      for (let i = 0; i < count; i++) {
+        ambientParticles.push({
+          x: Math.random() * (fxCanvas.width || 540),
+          y: Math.random() * (fxCanvas.height || 960),
+          r: 1.6 + Math.random() * 3.4,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: -(0.35 + Math.random() * 0.75),
+          alpha: 0.25 + Math.random() * 0.55,
+          phase: Math.random() * Math.PI * 2,
+          kind: i % 4 === 0 ? 'petal' : 'gold',
+        });
+      }
+    }
+
+    function burstParticles(type, count) {
+      if (!fxCanvas || fxLevel === 'off') return;
+      const w = fxCanvas.width || 540;
+      const h = fxCanvas.height || 960;
+      const n = fxLevel === 'normal' ? Math.ceil(count * 0.6) : count;
+      const originX = type === 'gift' ? w * (0.25 + Math.random() * 0.5) : w * (0.2 + Math.random() * 0.6);
+      const originY = type === 'like' ? h * 0.88 : type === 'gift' ? h * 0.45 : h * 0.72;
+      for (let i = 0; i < n; i++) {
+        const angle = type === 'like'
+          ? -Math.PI / 2 + (Math.random() - 0.5) * 0.9
+          : Math.random() * Math.PI * 2;
+        const speed = type === 'gift' ? 2.2 + Math.random() * 4.8 : 1.2 + Math.random() * 2.8;
+        burstList.push({
+          x: originX + (Math.random() - 0.5) * 40,
+          y: originY + (Math.random() - 0.5) * 24,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (type === 'like' ? 1.8 : 0.9),
+          r: type === 'gift' ? 3.2 + Math.random() * 4.2 : 2.4 + Math.random() * 3,
+          life: 1,
+          decay: 0.012 + Math.random() * 0.014,
+          type,
+        });
+      }
+    }
+
+    function renderFxFrame() {
+      if (fxCtx && fxCanvas && fxLevel !== 'off') {
+        const w = fxCanvas.width;
+        const h = fxCanvas.height;
+        fxCtx.clearRect(0, 0, w, h);
+
+        for (const p of ambientParticles) {
+          p.phase += 0.025;
+          p.x += p.vx + Math.sin(p.phase) * 0.35;
+          p.y += p.vy;
+          if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) p.x = -12;
+
+          const twinkle = p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 2));
+          fxCtx.save();
+          fxCtx.globalAlpha = twinkle;
+          if (p.kind === 'petal') {
+            fxCtx.translate(p.x, p.y);
+            fxCtx.rotate(p.phase);
+            fxCtx.fillStyle = '#ffe59c';
+            fxCtx.beginPath();
+            fxCtx.ellipse(0, 0, p.r * 1.9, p.r * 0.85, 0, 0, Math.PI * 2);
+            fxCtx.fill();
+          } else {
+            fxCtx.fillStyle = '#fff0b3';
+            fxCtx.shadowColor = '#f3c65f';
+            fxCtx.shadowBlur = 8;
+            fxCtx.beginPath();
+            fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+          fxCtx.restore();
+        }
+
+        for (let i = burstList.length - 1; i >= 0; i--) {
+          const b = burstList[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vy += b.type === 'like' ? -0.02 : 0.045;
+          b.life -= b.decay;
+          if (b.life <= 0) {
+            burstList.splice(i, 1);
+            continue;
+          }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, b.life);
+          if (b.type === 'like') {
+            fxCtx.font = `${Math.round(b.r * 5)}px sans-serif`;
+            fxCtx.fillText('❤️', b.x, b.y);
+          } else {
+            fxCtx.fillStyle = b.type === 'gift' ? '#ffe07d' : b.type === 'reading' ? '#ffd56b' : '#7ef2c2';
+            fxCtx.shadowColor = fxCtx.fillStyle;
+            fxCtx.shadowBlur = 10;
+            fxCtx.beginPath();
+            fxCtx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+          fxCtx.restore();
+        }
+      }
+      requestAnimationFrame(renderFxFrame);
+    }
+
+    // Đồng hồ LIVE chạy từng giây (chống đứng khung hình)
+    function updateLiveClock() {
+      if (!liveClockEl) return;
+      const now = new Date();
+      liveClockEl.textContent = now.toLocaleTimeString('vi-VN', { hour12: false });
+    }
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+
+    // Luân phiên chiếu sáng nhẹ 12 cung khi rảnh
+    let spotlightIdx = 0;
+    setInterval(() => {
+      if (fxLevel === 'off') return;
+      const cells = document.querySelectorAll('#mainBoard .palace');
+      if (!cells.length) return;
+      cells.forEach((c) => c.classList.remove('is-spotlight'));
+      const target = cells[spotlightIdx % cells.length];
+      if (target) target.classList.add('is-spotlight');
+      spotlightIdx = (spotlightIdx + 1) % cells.length;
+    }, 2800);
+
+    resizeFxCanvas();
+    initAmbientParticles();
+    window.addEventListener('resize', resizeFxCanvas);
+    requestAnimationFrame(renderFxFrame);
   </script>
 </body>
 </html>

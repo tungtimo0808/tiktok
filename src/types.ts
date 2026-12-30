@@ -212,6 +212,8 @@ export interface RuntimeConfig {
   ttsVoice: string;
   ttsRate: string;
   autoPlay: boolean;
+  idleReminderSeconds: number;
+  fxLevel: 'off' | 'normal' | 'vivid';
 }
 
 export interface TikTokConnectionStatus {

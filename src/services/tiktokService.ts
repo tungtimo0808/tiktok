@@ -225,6 +225,19 @@ export class TikTokService extends EventEmitter {
       this.emit('gift', payload);
     });
 
+    // Bắt thêm sự kiện thả tim & người vào phòng để bắn hiệu ứng động trên OBS Overlay
+    emitter.on(WebcastEvent.LIKE, (data: Record<string, unknown>) => {
+      const identity = extractUserIdentity(data);
+      const count = Math.max(1, Number(data.likeCount ?? data.count ?? 1));
+      this.emit('like', { ...identity, count });
+    });
+
+    emitter.on(WebcastEvent.MEMBER, (data: Record<string, unknown>) => {
+      const identity = extractUserIdentity(data);
+      if (!identity.uniqueId) return;
+      this.emit('join', identity);
+    });
+
     try {
       const state = await conn.connect();
       this.status = {

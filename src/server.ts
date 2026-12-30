@@ -30,6 +30,8 @@ const initialConfig: RuntimeConfig = {
   ttsVoice: (process.env.TTS_VOICE || 'vi-VN-HoaiMyNeural').trim(),
   ttsRate: (process.env.TTS_RATE || '+0%').trim(),
   autoPlay: true,
+  idleReminderSeconds: Math.max(0, Number(process.env.IDLE_REMINDER_SECONDS ?? 10)),
+  fxLevel: (process.env.FX_LEVEL === 'off' || process.env.FX_LEVEL === 'normal' ? process.env.FX_LEVEL : 'vivid'),
 };
 
 const store = new LedgerStore(path.join(DATA_DIR, 'tiktok_tuvi.sqlite'));
@@ -57,9 +59,11 @@ const io = new SocketIOServer(server, {
   cors: { origin: '*' },
 });
 
-// Wire TikTok events -> Orchestrator
+// Wire TikTok events -> Orchestrator & Overlay FX
 tiktokService.on('chat', (chat) => orchestrator.handleChat(chat));
 tiktokService.on('gift', (gift) => orchestrator.handleGift(gift));
+tiktokService.on('like', (like) => io.emit('viewer:like', like));
+tiktokService.on('join', (join) => io.emit('viewer:join', join));
 tiktokService.on('status', (status) => io.emit('tiktok:status', status));
 
 // Old preview tabs also play audio from snapshots. Never broadcast a playable URL.
@@ -200,7 +204,16 @@ app.post('/api/config', async (req, res) => {
     ...(body.ttsVoice !== undefined ? { ttsVoice: String(body.ttsVoice) } : {}),
     ...(body.ttsRate !== undefined ? { ttsRate: String(body.ttsRate) } : {}),
     ...(body.autoPlay !== undefined ? { autoPlay: Boolean(body.autoPlay) } : {}),
+    ...(body.idleReminderSeconds !== undefined ? { idleReminderSeconds: Math.max(0, Math.min(120, Number(body.idleReminderSeconds))) } : {}),
+    ...(body.fxLevel === 'off' || body.fxLevel === 'normal' || body.fxLevel === 'vivid' ? { fxLevel: body.fxLevel } : {}),
   });
+
+  if (body.idleReminderSeconds !== undefined || body.fxLevel !== undefined) {
+    io.emit('overlay:fx', {
+      idleReminderSeconds: updated.idleReminderSeconds,
+      fxLevel: updated.fxLevel,
+    });
+  }
 
   if (body.ttsRate !== undefined && updated.ttsRate !== prevConfig.ttsRate) {
     const m = String(updated.ttsRate).match(/([+-]?\d+)\s*%/);
@@ -308,6 +321,34 @@ app.post('/api/playback/voice', async (req, res) => {
   }
   const updated = await orchestrator.switchVoiceRealtime(ttsVoice);
   res.json({ success: true, ttsVoice, currentReading: updated });
+});
+
+// Điều khiển hiệu ứng chống tĩnh & auto nói khi rảnh realtime
+app.post('/api/overlay/fx', (req, res) => {
+  const body = req.body || {};
+  const patch: Partial<RuntimeConfig> = {};
+  if (body.idleReminderSeconds !== undefined) {
+    const sec = Number(body.idleReminderSeconds);
+    if (Number.isFinite(sec)) {
+      patch.idleReminderSeconds = Math.max(0, Math.min(120, Math.round(sec)));
+    }
+  }
+  if (body.fxLevel === 'off' || body.fxLevel === 'normal' || body.fxLevel === 'vivid') {
+    patch.fxLevel = body.fxLevel;
+  }
+  const updated = Object.keys(patch).length > 0 ? orchestrator.updateConfig(patch) : orchestrator.getConfig();
+  const action = typeof body.action === 'string' ? body.action : undefined;
+  io.emit('overlay:fx', {
+    idleReminderSeconds: updated.idleReminderSeconds,
+    fxLevel: updated.fxLevel,
+    ...(action ? { action } : {}),
+  });
+  res.json({
+    success: true,
+    idleReminderSeconds: updated.idleReminderSeconds,
+    fxLevel: updated.fxLevel,
+    action: action || null,
+  });
 });
 
 server.listen(PORT, process.env.TUVI_BIND_HOST || '::', () => {
