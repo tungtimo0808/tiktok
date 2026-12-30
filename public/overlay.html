@@ -2555,6 +2555,7 @@
         if (sfxCtx && sfxCtx.state === 'suspended') {
           sfxCtx.resume().catch(() => {});
         }
+        ensureOrientalBgm();
         if (!selectedSpeaker) {
           registerSpeaker({ visible: true, force: true, replayCurrent: false });
         }
@@ -2599,11 +2600,13 @@
       if (demo) {
         previousExample = demo;
         invitations = 0;
+        if (autoThemeOnReading) cycleNextThemeOnReading();
         renderTuViChart(demo);
         readingTitle.textContent = demo.scriptTitle;
         readingText.textContent = demo.displaySummary;
         updateHighlightStrip(demo);
         triggerRevealFX('reading');
+        triggerTuViConstellationReveal();
       } else {
         invitations++;
       }
@@ -3160,8 +3163,12 @@
 
       if (isModeSwitch) {
         triggerModeTransition(payload.kind);
-      } else if (isNewReading && autoThemeOnReading) {
+      }
+      if (isNewReading && autoThemeOnReading) {
         cycleNextThemeOnReading();
+      }
+      if (isNewReading) {
+        spawnGoldenCrane();
       }
 
       if (payload.kind === 'kinh_dich' && payload.kinhDich) {
@@ -3307,7 +3314,8 @@
         } else {
           applyHostAvatar(hostAvatarMode, currentVoiceSetting);
         }
-        if (snap.config.overlayTheme) {
+        if (snap.config.overlayTheme && snap.config.overlayTheme !== lastServerTheme) {
+          lastServerTheme = snap.config.overlayTheme;
           switchOverlayTheme(snap.config.overlayTheme, false);
         }
         if (snap.config.autoThemeMinutes !== undefined) {
@@ -3315,6 +3323,9 @@
         }
         if (snap.config.autoThemeOnReading !== undefined) {
           autoThemeOnReading = Boolean(snap.config.autoThemeOnReading);
+        }
+        if (snap.config.bgmEnabled !== undefined || snap.config.bgmVolume !== undefined) {
+          applyBgmConfig(snap.config.bgmEnabled, snap.config.bgmVolume);
         }
       }
       if (snap.tiktok) {
@@ -3408,9 +3419,15 @@
       if (cfg.fxLevel) applyFxLevel(cfg.fxLevel);
       if (cfg.ttsVoice) currentVoiceSetting = cfg.ttsVoice;
       if (cfg.hostAvatar) applyHostAvatar(cfg.hostAvatar, currentVoiceSetting);
-      if (cfg.overlayTheme) switchOverlayTheme(cfg.overlayTheme, true);
+      if (cfg.overlayTheme && cfg.overlayTheme !== lastServerTheme) {
+        lastServerTheme = cfg.overlayTheme;
+        switchOverlayTheme(cfg.overlayTheme, true);
+      }
       if (cfg.autoThemeMinutes !== undefined) configureAutoTheme(cfg.autoThemeMinutes);
       if (cfg.autoThemeOnReading !== undefined) autoThemeOnReading = Boolean(cfg.autoThemeOnReading);
+      if (cfg.bgmEnabled !== undefined || cfg.bgmVolume !== undefined) {
+        applyBgmConfig(cfg.bgmEnabled, cfg.bgmVolume);
+      }
       if (cfg.action === 'bloom') {
         triggerLotusBloom('🌸 KHAI MỞ LÁ SỐ TỬ VI · TUVICUATOI.COM 🌸');
         spawnDanmaku('🌸 Hoa Sen Khai Mệnh — Comment ngày sinh để lên sóng ngay!', 'reading');
@@ -3491,6 +3508,151 @@
     const smokeWisps = [];
     const orbitRibbons = [];
     const starBeams = [];
+    const skyLanterns = [];
+    const goldenCranes = [];
+
+    // === NHẠC NỀN CỔ PHONG ĐÔNG PHƯƠNG 100% KHÔNG BẢN QUYỀN (ĐÀN TRANH NGŨ ÂM + SÁO TRÚC THIỀN + TỰ GIẢM NHỎ KHI MC ĐỌC) ===
+    let bgmEnabled = true;
+    let bgmVolume = 35;
+    let bgmCtx = null;
+    let bgmMasterGain = null;
+    let bgmStarted = false;
+    let bgmStepTimer = null;
+    let bgmDuckTimer = null;
+    let bgmStepIdx = 0;
+
+    // Ngũ âm D Trưởng (D4, E4, F#4, A4, B4, D5, E5, F#5, A5) — giai điệu cổ trang thiền định thư thái
+    const BGM_MELODY = [
+      293.66, 329.63, 369.99, 440.00, 587.33, 440.00, 369.99, 329.63,
+      293.66, 440.00, 493.88, 587.33, 659.25, 587.33, 493.88, 440.00,
+      369.99, 440.00, 587.33, 739.99, 659.25, 587.33, 440.00, 369.99,
+      329.63, 369.99, 440.00, 493.88, 440.00, 369.99, 329.63, 293.66,
+    ];
+    const BGM_BASS = [146.83, 146.83, 164.81, 185.00, 146.83, 220.00, 185.00, 164.81];
+
+    function getTargetBgmGain() {
+      if (!bgmEnabled || bgmVolume <= 0 || !isAudioHost()) return 0.0001;
+      const base = (bgmVolume / 100) * 0.24;
+      const mcSpeaking = (!audioEl.paused && !audioEl.ended) || (!reminder.paused && !reminder.ended);
+      return mcSpeaking ? base * 0.26 : base;
+    }
+
+    function updateBgmGainSmooth() {
+      if (!bgmCtx || !bgmMasterGain || bgmCtx.state !== 'running') return;
+      const target = getTargetBgmGain();
+      const now = bgmCtx.currentTime;
+      bgmMasterGain.gain.cancelScheduledValues(now);
+      bgmMasterGain.gain.setTargetAtTime(target, now, 0.32);
+    }
+
+    function pluckGuzheng(ctx, dest, freq, time, vel) {
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc1.type = 'triangle';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, time);
+      osc2.frequency.setValueAtTime(freq * 2, time);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(freq * 4.2, time);
+      filter.frequency.exponentialRampToValueAtTime(freq * 1.35, time + 1.4);
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(vel, time + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 2.35);
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(gain);
+      gain.connect(dest);
+      osc1.start(time);
+      osc2.start(time);
+      osc1.stop(time + 2.45);
+      osc2.stop(time + 2.45);
+    }
+
+    function swellFlutePad(ctx, dest, freq, time, dur, vel) {
+      const osc = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, time);
+      lfo.frequency.setValueAtTime(4.6, time);
+      lfoGain.gain.setValueAtTime(freq * 0.007, time);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc.frequency);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1400, time);
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime(vel, time + dur * 0.38);
+      gain.gain.linearRampToValueAtTime(vel * 0.72, time + dur * 0.72);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(dest);
+      osc.start(time);
+      lfo.start(time);
+      osc.stop(time + dur + 0.05);
+      lfo.stop(time + dur + 0.05);
+    }
+
+    function ensureOrientalBgm() {
+      if (!bgmEnabled || bgmVolume <= 0) return;
+      try {
+        if (!bgmCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          bgmCtx = new AC();
+          bgmMasterGain = bgmCtx.createGain();
+          bgmMasterGain.gain.value = 0.0001;
+          bgmMasterGain.connect(bgmCtx.destination);
+        }
+        if (bgmCtx.state === 'suspended') {
+          bgmCtx.resume().then(() => updateBgmGainSmooth()).catch(() => {});
+        } else {
+          updateBgmGainSmooth();
+        }
+        if (!bgmStarted) {
+          bgmStarted = true;
+          bgmStepTimer = setInterval(() => {
+            if (!bgmCtx || bgmCtx.state !== 'running' || !bgmEnabled || bgmVolume <= 0 || !isAudioHost()) return;
+            const now = bgmCtx.currentTime + 0.04;
+            const note = BGM_MELODY[bgmStepIdx % BGM_MELODY.length];
+            pluckGuzheng(bgmCtx, bgmMasterGain, note, now, 0.22);
+            // Gảy thêm nốt hòa âm quãng 5 tạo cảm giác đàn tranh song tấu
+            if (bgmStepIdx % 4 === 0) {
+              const bass = BGM_BASS[Math.floor(bgmStepIdx / 4) % BGM_BASS.length];
+              pluckGuzheng(bgmCtx, bgmMasterGain, bass, now, 0.16);
+              swellFlutePad(bgmCtx, bgmMasterGain, note * 1.0, now + 0.18, 3.1, 0.095);
+            }
+            if (bgmStepIdx % 8 === 6) {
+              pluckGuzheng(bgmCtx, bgmMasterGain, note * 2, now + 0.22, 0.08);
+            }
+            bgmStepIdx++;
+          }, 860);
+          bgmDuckTimer = setInterval(updateBgmGainSmooth, 350);
+        }
+      } catch {
+        // Bỏ qua nếu trình duyệt chưa cho phép WebAudio
+      }
+    }
+
+    function applyBgmConfig(enabled, volume) {
+      if (enabled !== undefined) bgmEnabled = Boolean(enabled);
+      if (volume !== undefined && Number.isFinite(Number(volume))) {
+        bgmVolume = Math.max(0, Math.min(100, Number(volume)));
+      }
+      if (bgmEnabled && bgmVolume > 0) {
+        ensureOrientalBgm();
+      }
+      updateBgmGainSmooth();
+    }
+
+    // Tự khởi động nhạc nền trên OBS ngay khi vào trang
+    if (isObsEnv) {
+      setTimeout(ensureOrientalBgm, 1200);
+    }
 
     // === BỘ ÂM THANH PHONG CÁCH ĐÔNG PHƯƠNG (WEBAUDIO PROCEDURAL SFX - ĐỘC LẬP HOÀN TOÀN VỚI GIỌNG ĐỌC) ===
     let sfxCtx = null;
@@ -3670,6 +3832,7 @@
 
     function initSmokeWisps() {
       smokeWisps.length = 0;
+      skyLanterns.length = 0;
       if (!fxCanvas || fxLevel === 'off') return;
       const w = fxCanvas.width || 540;
       const h = fxCanvas.height || 960;
@@ -3683,6 +3846,35 @@
           alpha: 0.055 + Math.random() * 0.045,
         });
       }
+      // 7 Đèn Trời Khổng Minh / Đèn Lồng Cung Đình trôi nhẹ ở phần nền dưới
+      const lanternCount = fxLevel === 'vivid' ? 7 : 4;
+      for (let i = 0; i < lanternCount; i++) {
+        skyLanterns.push({
+          x: w * (0.08 + Math.random() * 0.84),
+          y: h * (0.68 + Math.random() * 0.34),
+          size: 7 + Math.random() * 8.5,
+          vy: -(0.24 + Math.random() * 0.32),
+          vx: (Math.random() - 0.5) * 0.18,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.52 + Math.random() * 0.36,
+        });
+      }
+    }
+
+    function spawnGoldenCrane() {
+      if (!fxCanvas || fxLevel === 'off') return;
+      const w = fxCanvas.width || 540;
+      const h = fxCanvas.height || 960;
+      const fromLeft = Math.random() > 0.5;
+      goldenCranes.push({
+        x: fromLeft ? -40 : w + 40,
+        y: h * (0.08 + Math.random() * 0.14),
+        vx: (fromLeft ? 1 : -1) * (2.6 + Math.random() * 1.4),
+        vy: (Math.random() - 0.5) * 0.35,
+        wingPhase: 0,
+        scale: 0.85 + Math.random() * 0.45,
+        trail: [],
+      });
     }
 
     function applyFxLevel(level) {
@@ -3961,6 +4153,126 @@
           fxCtx.restore();
         }
 
+        // 0b. Vòng Tinh Bàn Thiên Văn 28 Tú xoay nhẹ ở nền dưới + Đèn Trời Khổng Minh 3D bay lên
+        const astroY = h * 0.84;
+        const astroR = w * 0.34;
+        const astroAngle = performance.now() * 0.00018;
+        fxCtx.save();
+        fxCtx.translate(w * 0.5, astroY);
+        fxCtx.rotate(astroAngle);
+        fxCtx.globalAlpha = 0.14;
+        fxCtx.strokeStyle = themeAccent;
+        fxCtx.lineWidth = 1.2;
+        fxCtx.setLineDash([6, 8]);
+        fxCtx.beginPath();
+        fxCtx.arc(0, 0, astroR, 0, Math.PI * 2);
+        fxCtx.stroke();
+        fxCtx.setLineDash([]);
+        fxCtx.beginPath();
+        fxCtx.arc(0, 0, astroR * 0.72, 0, Math.PI * 2);
+        fxCtx.stroke();
+        for (let k = 0; k < 12; k++) {
+          const a = (k * Math.PI * 2) / 12;
+          fxCtx.beginPath();
+          fxCtx.moveTo(Math.cos(a) * astroR * 0.72, Math.sin(a) * astroR * 0.72);
+          fxCtx.lineTo(Math.cos(a) * astroR, Math.sin(a) * astroR);
+          fxCtx.stroke();
+        }
+        fxCtx.restore();
+
+        for (const lt of skyLanterns) {
+          lt.phase += 0.032;
+          lt.y += lt.vy;
+          lt.x += lt.vx + Math.sin(lt.phase) * 0.28;
+          if (lt.y < h * 0.61) {
+            lt.y = h + 28;
+            lt.x = w * (0.08 + Math.random() * 0.84);
+          }
+          const flicker = 0.82 + 0.18 * Math.sin(lt.phase * 3.1);
+          const s = lt.size;
+          fxCtx.save();
+          fxCtx.translate(lt.x, lt.y);
+          fxCtx.globalAlpha = lt.alpha * flicker;
+          // Hào quang ánh nến ấm
+          const halo = fxCtx.createRadialGradient(0, 0, 1, 0, 0, s * 2.5);
+          halo.addColorStop(0, 'rgba(255, 224, 130, 0.88)');
+          halo.addColorStop(0.5, 'rgba(255, 146, 56, 0.32)');
+          halo.addColorStop(1, 'rgba(255, 120, 40, 0)');
+          fxCtx.fillStyle = halo;
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, s * 2.5, 0, Math.PI * 2);
+          fxCtx.fill();
+          // Thân đèn lồng Khổng Minh
+          const bodyGrad = fxCtx.createLinearGradient(0, -s, 0, s * 0.9);
+          bodyGrad.addColorStop(0, '#ffd875');
+          bodyGrad.addColorStop(0.55, '#f07c2e');
+          bodyGrad.addColorStop(1, '#fff6cc');
+          fxCtx.fillStyle = bodyGrad;
+          fxCtx.beginPath();
+          fxCtx.moveTo(-s * 0.58, -s * 0.85);
+          fxCtx.quadraticCurveTo(0, -s * 1.15, s * 0.58, -s * 0.85);
+          fxCtx.lineTo(s * 0.42, s * 0.72);
+          fxCtx.lineTo(-s * 0.42, s * 0.72);
+          fxCtx.closePath();
+          fxCtx.fill();
+          // Ngọn lửa nhỏ bên trong
+          fxCtx.fillStyle = '#ffffff';
+          fxCtx.beginPath();
+          fxCtx.arc(0, s * 0.48, s * 0.22, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+
+        // 0c. Chim Hạc Tiên / Kim Phượng vỗ cánh lướt qua bầu trời kéo theo vệt bụi vàng
+        for (let i = goldenCranes.length - 1; i >= 0; i--) {
+          const cr = goldenCranes[i];
+          cr.x += cr.vx;
+          cr.y += cr.vy + Math.sin(cr.wingPhase * 0.5) * 0.25;
+          cr.wingPhase += 0.22;
+          cr.trail.push({ x: cr.x, y: cr.y, life: 1 });
+          if (cr.trail.length > 22) cr.trail.shift();
+          if (cr.x < -80 || cr.x > w + 80) {
+            goldenCranes.splice(i, 1);
+            continue;
+          }
+          // Đuôi ánh kim lấp lánh
+          for (let k = 0; k < cr.trail.length; k++) {
+            const tr = cr.trail[k];
+            const frac = k / cr.trail.length;
+            fxCtx.save();
+            fxCtx.globalAlpha = frac * 0.55;
+            fxCtx.fillStyle = '#ffe79e';
+            fxCtx.shadowColor = '#ffd15c';
+            fxCtx.shadowBlur = 10;
+            fxCtx.beginPath();
+            fxCtx.arc(tr.x, tr.y + (Math.random() - 0.5) * 4, 1.2 + frac * 2.4, 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.restore();
+          }
+          // Hình bóng Hạc Tiên vỗ cánh ánh vàng
+          const flap = Math.sin(cr.wingPhase) * 11 * cr.scale;
+          const dir = cr.vx >= 0 ? 1 : -1;
+          fxCtx.save();
+          fxCtx.translate(cr.x, cr.y);
+          fxCtx.scale(dir * cr.scale, cr.scale);
+          fxCtx.strokeStyle = '#fff5cc';
+          fxCtx.lineWidth = 2.6;
+          fxCtx.lineCap = 'round';
+          fxCtx.shadowColor = '#ffe07d';
+          fxCtx.shadowBlur = 14;
+          fxCtx.beginPath();
+          fxCtx.moveTo(-16, -flap);
+          fxCtx.quadraticCurveTo(-4, -flap * 0.45 - 4, 2, 0);
+          fxCtx.quadraticCurveTo(8, -flap * 0.5 - 3, 18, -flap * 0.9);
+          fxCtx.stroke();
+          // Cổ & mỏ hạc vươn dài
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, 0);
+          fxCtx.lineTo(13, 2);
+          fxCtx.stroke();
+          fxCtx.restore();
+        }
+
         // 1. Nền hoa đào 5 cánh + cánh sen + đom đóm vàng chuyển động liên tục 24/7
         for (const p of ambientParticles) {
           p.phase += 0.024;
@@ -4181,10 +4493,16 @@
       requestAnimationFrame(renderFxFrame);
     }
 
-    // Sao băng ngẫu nhiên mỗi 5.5 giây để khung hình luôn sống động 24/7
+    // Sao băng + Hạc Tiên bay lượn định kỳ để khung hình luôn đẳng cấp & sống động 24/7
     setInterval(() => {
       if (fxLevel === 'vivid') spawnComet();
-    }, 5500);
+    }, 3400);
+    setInterval(() => {
+      if (fxLevel === 'vivid') spawnGoldenCrane();
+    }, 10500);
+    setTimeout(() => {
+      if (fxLevel !== 'off') spawnGoldenCrane();
+    }, 2400);
 
     // Đồng hồ LIVE chạy từng giây (chống đứng khung hình)
     function updateLiveClock() {
@@ -4543,10 +4861,12 @@
       },
     };
 
-    let activeOverlayTheme = 'jade';
+    let activeOverlayTheme = THEME_ORDER[Math.floor(Math.random() * THEME_ORDER.length)];
+    let lastServerTheme = 'jade';
     let autoThemeOnReading = true;
     let autoThemeTimer = null;
     let themeMorphTimer = null;
+    if (overlayStage) overlayStage.setAttribute('data-theme', activeOverlayTheme);
 
     function cycleNextThemeOnReading() {
       const idx = THEME_ORDER.indexOf(activeOverlayTheme);

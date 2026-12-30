@@ -312,6 +312,15 @@
           <button onclick="setAutoTheme(2)">Xoay 2 phút</button>
           <button onclick="setAutoTheme(5)">Xoay 5 phút</button>
         </div>
+
+        <div class="row" style="border-top:1px solid var(--border); padding-top:10px;">
+          <label style="flex:1 1 200px;">
+            🎵 Nhạc nền Cổ Phong Không Bản Quyền (<b id="bgmVolLabel" style="color:var(--gold)">35%</b> — tự giảm nhỏ khi MC đọc)
+            <input id="bgmVolSlider" type="range" min="0" max="100" step="5" value="35" oninput="onBgmVolSlide(this.value)" />
+          </label>
+          <button class="green" onclick="setBgm(true)">🎵 Bật nhạc nền</button>
+          <button onclick="setBgm(false)">🔇 Tắt nhạc nền</button>
+        </div>
         <div id="configMsg" class="notice"></div>
       </div>
 
@@ -680,6 +689,29 @@
         };
         setMsg(labels[action] || 'Đã kích hoạt hiệu ứng!');
       }
+    }
+
+    let bgmDebounce = null;
+    function onBgmVolSlide(val) {
+      const vol = Math.max(0, Math.min(100, Number(val || 35)));
+      const lbl = document.getElementById('bgmVolLabel');
+      if (lbl) lbl.textContent = `${vol}%`;
+      clearTimeout(bgmDebounce);
+      bgmDebounce = setTimeout(async () => {
+        await api('/api/overlay/fx', { bgmEnabled: vol > 0, bgmVolume: vol });
+        setMsg(vol > 0 ? `🎵 Nhạc nền Cổ Phong: ${vol}% (tự giảm nhỏ khi MC đọc).` : '🔇 Đã tắt nhạc nền.');
+      }, 150);
+    }
+
+    async function setBgm(enabled) {
+      const vol = Number(document.getElementById('bgmVolSlider')?.value || 35);
+      const nextVol = enabled ? Math.max(15, vol) : 0;
+      const sl = document.getElementById('bgmVolSlider');
+      const lbl = document.getElementById('bgmVolLabel');
+      if (sl) sl.value = String(nextVol);
+      if (lbl) lbl.textContent = `${nextVol}%`;
+      await api('/api/overlay/fx', { bgmEnabled: enabled, bgmVolume: enabled ? nextVol : vol });
+      setMsg(enabled ? `🎵 Đã bật nhạc nền Cổ Phong không bản quyền (${nextVol}%).` : '🔇 Đã tắt nhạc nền.');
     }
 
     async function saveConfig() {

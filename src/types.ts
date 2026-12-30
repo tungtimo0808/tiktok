@@ -228,6 +228,8 @@ export interface RuntimeConfig {
   overlayTheme: 'jade' | 'crimson' | 'pine' | 'night' | 'peach' | 'temple';
   autoThemeMinutes: number;
   autoThemeOnReading: boolean;
+  bgmEnabled: boolean;
+  bgmVolume: number;
 }
 
 export interface TikTokConnectionStatus {

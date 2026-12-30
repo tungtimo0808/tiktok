@@ -36,6 +36,8 @@ const initialConfig: RuntimeConfig = {
   overlayTheme: 'jade',
   autoThemeMinutes: 0,
   autoThemeOnReading: true,
+  bgmEnabled: true,
+  bgmVolume: 35,
 };
 
 const store = new LedgerStore(path.join(DATA_DIR, 'tiktok_tuvi.sqlite'));
@@ -391,6 +393,15 @@ app.post('/api/overlay/fx', (req, res) => {
   if (body.autoThemeOnReading !== undefined) {
     patch.autoThemeOnReading = Boolean(body.autoThemeOnReading);
   }
+  if (body.bgmEnabled !== undefined) {
+    patch.bgmEnabled = Boolean(body.bgmEnabled);
+  }
+  if (body.bgmVolume !== undefined) {
+    const vol = Number(body.bgmVolume);
+    if (Number.isFinite(vol)) {
+      patch.bgmVolume = Math.max(0, Math.min(100, Math.round(vol)));
+    }
+  }
   const updated = Object.keys(patch).length > 0 ? orchestrator.updateConfig(patch) : orchestrator.getConfig();
   const action = typeof body.action === 'string' ? body.action : undefined;
   io.emit('overlay:fx', {
@@ -400,6 +411,8 @@ app.post('/api/overlay/fx', (req, res) => {
     overlayTheme: updated.overlayTheme,
     autoThemeMinutes: updated.autoThemeMinutes,
     autoThemeOnReading: updated.autoThemeOnReading,
+    bgmEnabled: updated.bgmEnabled,
+    bgmVolume: updated.bgmVolume,
     ttsVoice: updated.ttsVoice,
     ...(action ? { action } : {}),
   });
@@ -411,6 +424,8 @@ app.post('/api/overlay/fx', (req, res) => {
     overlayTheme: updated.overlayTheme,
     autoThemeMinutes: updated.autoThemeMinutes,
     autoThemeOnReading: updated.autoThemeOnReading,
+    bgmEnabled: updated.bgmEnabled,
+    bgmVolume: updated.bgmVolume,
     action: action || null,
   });
 });
