@@ -13,24 +13,42 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = os.environ.get("VIENEU_HOST", "127.0.0.1")
 PORT = int(os.environ.get("VIENEU_PORT", "8765"))
+VIENEU_DEVICE = os.environ.get("VIENEU_DEVICE", "auto").strip() or "auto"
+VIENEU_DTYPE = os.environ.get("VIENEU_DTYPE", "auto").strip() or "auto"
+VIENEU_MAX_BATCH = int(os.environ.get("VIENEU_MAX_BATCH_SIZE", "8"))
+VIENEU_MAX_STREAMS = int(os.environ.get("VIENEU_MAX_STREAMS", "4"))
 
 _lock = threading.Lock()
 _tts = None
 _voices = []
 _load_error = None
 _loading = False
+_device_info = "unknown"
 
 
 def load_model():
-    global _tts, _voices, _load_error, _loading
+    global _tts, _voices, _load_error, _loading, _device_info
     with _lock:
         if _tts is not None or _loading:
             return
         _loading = True
     try:
         from vieneu import Vieneu
-        print("[VieNeu-v3turbo] Loading ONNX model...", flush=True)
-        model = Vieneu()
+        gpu_label = "cpu"
+        use_cuda = False
+        try:
+            import torch
+            if torch.cuda.is_available() and VIENEU_DEVICE in ("auto", "cuda"):
+                use_cuda = True
+                gpu_label = f"cuda ({torch.cuda.get_device_name(0)})"
+        except Exception:
+            pass
+        print(f"[VieNeu-v3turbo] Loading model on {gpu_label}...", flush=True)
+        kwargs = {"device": VIENEU_DEVICE, "dtype": VIENEU_DTYPE}
+        if use_cuda:
+            kwargs["max_batch_size"] = VIENEU_MAX_BATCH
+            kwargs["max_streams"] = VIENEU_MAX_STREAMS
+        model = Vieneu(**kwargs)
         raw_voices = []
         try:
             for item in model.list_preset_voices():
@@ -45,7 +63,8 @@ def load_model():
             _voices = raw_voices
             _load_error = None
             _loading = False
-        print(f"[VieNeu-v3turbo] Ready! Loaded {len(raw_voices)} preset voices.", flush=True)
+            _device_info = gpu_label
+        print(f"[VieNeu-v3turbo] Ready on {gpu_label}! Loaded {len(raw_voices)} preset voices.", flush=True)
     except Exception as e:
         traceback.print_exc()
         with _lock:
@@ -109,6 +128,7 @@ class Handler(BaseHTTPRequestHandler):
                 {
                     "ok": _tts is not None,
                     "loading": _loading,
+                    "device": _device_info,
                     "error": _load_error,
                     "voices": _voices,
                 },
