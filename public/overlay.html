@@ -1023,14 +1023,130 @@
       flex-shrink: 0;
     }
 
-    /* === HỆ THỐNG HIỆU ỨNG ĐỘNG CHỐNG TĨNH & TƯƠNG TÁC LIVE === */
+    /* === HỆ THỐNG HIỆU ỨNG ĐỘNG CINEMATIC HẾT CỠ (HOA SEN · PHÁO HOA · BÁT QUÁI · SAO BĂNG · DANMAKU) === */
+    .bagua-ambient {
+      position: absolute;
+      left: 50%;
+      top: 33%;
+      width: 68cqw;
+      height: 68cqw;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.2;
+      animation: baguaSpinSlow 42s linear infinite;
+      filter: drop-shadow(0 0 2.5cqw rgba(243, 210, 128, 0.35));
+    }
+
+    @keyframes baguaSpinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
     .fx-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 12;
+      z-index: 13;
+    }
+
+    /* Hoa Sen Hoàng Kim + Vòng Hào Quang Bung Nở giữa màn hình khi có người cmt ngày sinh */
+    .lotus-portal {
+      position: absolute;
+      left: 50%;
+      top: 36%;
+      width: 56cqw;
+      height: 56cqw;
+      transform: translate(-50%, -50%) scale(0.2);
+      pointer-events: none;
+      z-index: 16;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lotus-portal.is-blooming {
+      animation: lotusPortalBloom 2.75s cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+    }
+
+    .lotus-ring-outer {
+      position: absolute;
+      inset: 0;
+      animation: spinCW 9s linear infinite;
+      filter: drop-shadow(0 0 2.2cqw rgba(255, 224, 130, 0.9));
+    }
+
+    .lotus-flower-core {
+      position: absolute;
+      width: 68%;
+      height: 68%;
+      animation: spinCCW 12s linear infinite;
+      filter: drop-shadow(0 0 3cqw rgba(255, 198, 214, 0.95));
+    }
+
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+    @keyframes lotusPortalBloom {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.18) rotate(-25deg); }
+      18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06) rotate(4deg); }
+      42%  { opacity: 0.96; transform: translate(-50%, -50%) scale(0.98) rotate(12deg); }
+      78%  { opacity: 0.85; transform: translate(-50%, -50%) scale(1.04) rotate(22deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.28) rotate(36deg); }
+    }
+
+    /* Banner Cung Đình Khai Mở Lá Số / Quà Tặng VIP */
+    .ceremony-banner {
+      position: absolute;
+      left: 50%;
+      top: 11.5%;
+      transform: translate(-50%, -2.5cqw) scale(0.82);
+      z-index: 18;
+      pointer-events: none;
+      opacity: 0;
+      max-width: 90%;
+      padding: 1.15cqw 2.4cqw;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 1cqw;
+      background: linear-gradient(90deg, rgba(132, 22, 28, 0.96), rgba(196, 128, 24, 0.97), rgba(132, 22, 28, 0.96));
+      border: 0.24cqw solid #fff0b3;
+      box-shadow: 0 1.1cqw 3.2cqw rgba(0, 0, 0, 0.48), 0 0 2.8cqw rgba(255, 220, 120, 0.72), inset 0 0.14cqw 0 rgba(255, 255, 255, 0.45);
+      color: #fffdf2;
+      font-family: var(--font-serif);
+      font-size: 2.05cqw;
+      font-weight: 800;
+      letter-spacing: 0.03cqw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ceremony-banner.is-jade {
+      background: linear-gradient(90deg, rgba(14, 66, 51, 0.97), rgba(32, 118, 86, 0.96), rgba(14, 66, 51, 0.97));
+      border-color: #ffe8a3;
+      box-shadow: 0 1.1cqw 3.2cqw rgba(0, 0, 0, 0.45), 0 0 2.6cqw rgba(126, 242, 194, 0.55);
+    }
+
+    .ceremony-banner.show {
+      animation: bannerSweep 3.8s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+    }
+
+    @keyframes bannerSweep {
+      0%   { opacity: 0; transform: translate(-50%, -3.2cqw) scale(0.75); }
+      14%  { opacity: 1; transform: translate(-50%, 0) scale(1.03); }
+      22%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      82%  { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -2.2cqw) scale(0.92); }
     }
 
     .danmaku-layer {
@@ -1038,55 +1154,57 @@
       inset: 0;
       pointer-events: none;
       overflow: hidden;
-      z-index: 14;
+      z-index: 15;
     }
 
     .danmaku-pill {
       position: absolute;
       bottom: 12%;
-      max-width: 78%;
+      max-width: 82%;
       display: inline-flex;
       align-items: center;
-      gap: 0.7cqw;
-      padding: 0.65cqw 1.35cqw;
+      gap: 0.75cqw;
+      padding: 0.72cqw 1.45cqw;
       border-radius: 999px;
-      font-size: 1.55cqw;
+      font-size: 1.62cqw;
       font-weight: 700;
       color: #fffef7;
-      background: linear-gradient(90deg, rgba(16, 62, 49, 0.94), rgba(24, 86, 67, 0.92));
-      border: 0.16cqw solid rgba(243, 210, 128, 0.85);
-      box-shadow: 0 0.7cqw 2cqw rgba(0, 0, 0, 0.35), 0 0 1.4cqw rgba(243, 210, 128, 0.28);
+      background: linear-gradient(90deg, rgba(16, 62, 49, 0.95), rgba(28, 98, 76, 0.93));
+      border: 0.18cqw solid rgba(255, 224, 140, 0.92);
+      box-shadow: 0 0.75cqw 2.2cqw rgba(0, 0, 0, 0.38), 0 0 1.8cqw rgba(255, 214, 112, 0.35);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      animation: danmakuRise 4.8s cubic-bezier(0.22, 0.68, 0.35, 1) forwards;
+      animation: danmakuRise 5.2s cubic-bezier(0.22, 0.68, 0.35, 1) forwards;
     }
 
     .danmaku-pill.is-reading {
-      background: linear-gradient(90deg, rgba(140, 26, 30, 0.95), rgba(188, 126, 26, 0.94));
-      border-color: #ffe8a3;
-      box-shadow: 0 0.8cqw 2.4cqw rgba(188, 126, 26, 0.45);
+      background: linear-gradient(90deg, rgba(145, 24, 34, 0.96), rgba(204, 134, 24, 0.95));
+      border-color: #fff0b3;
+      font-size: 1.78cqw;
+      box-shadow: 0 0.85cqw 2.6cqw rgba(204, 134, 24, 0.55);
     }
 
     .danmaku-pill.is-gift {
-      background: linear-gradient(90deg, rgba(173, 30, 35, 0.96), rgba(212, 146, 28, 0.96));
-      border-color: #fff2be;
-      font-size: 1.72cqw;
-      box-shadow: 0 0.8cqw 2.8cqw rgba(255, 214, 102, 0.55);
+      background: linear-gradient(90deg, rgba(178, 28, 38, 0.97), rgba(226, 156, 26, 0.97));
+      border-color: #fff6cc;
+      font-size: 1.85cqw;
+      box-shadow: 0 0.9cqw 3cqw rgba(255, 218, 108, 0.68);
     }
 
     .danmaku-pill.is-join {
-      background: rgba(15, 48, 39, 0.84);
-      border-color: rgba(240, 202, 120, 0.5);
-      font-size: 1.38cqw;
-      color: #f6e7c1;
+      background: rgba(15, 52, 42, 0.88);
+      border-color: rgba(245, 208, 125, 0.6);
+      font-size: 1.42cqw;
+      color: #faecc8;
     }
 
     @keyframes danmakuRise {
-      0%   { opacity: 0; transform: translateY(3cqw) scale(0.86); }
-      12%  { opacity: 1; transform: translateY(-4cqw) scale(1); }
-      78%  { opacity: 0.95; transform: translateY(-34cqw) scale(1); }
-      100% { opacity: 0; transform: translateY(-48cqw) scale(0.94); }
+      0%   { opacity: 0; transform: translateY(3cqw) scale(0.84); }
+      12%  { opacity: 1; transform: translateY(-4cqw) scale(1.02); }
+      20%  { opacity: 1; transform: translateY(-7cqw) scale(1); }
+      80%  { opacity: 0.96; transform: translateY(-38cqw) scale(1); }
+      100% { opacity: 0; transform: translateY(-54cqw) scale(0.94); }
     }
 
     .live-clock {
@@ -1108,44 +1226,125 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 25%, rgba(255, 245, 204, 0.55) 50%, transparent 75%);
+      background: linear-gradient(110deg, transparent 22%, rgba(255, 248, 212, 0.68) 50%, transparent 78%);
       transform: translateX(-140%);
-      animation: plaqueShimmer 5.5s ease-in-out infinite;
+      animation: plaqueShimmer 4.2s ease-in-out infinite;
       pointer-events: none;
     }
     @keyframes plaqueShimmer {
-      0%, 68% { transform: translateX(-140%); }
+      0%, 55% { transform: translateX(-140%); }
       100%    { transform: translateX(140%); }
     }
 
-    /* Hiệu ứng chiếu sáng luân phiên nhẹ 12 cung khi rảnh */
+    /* Hào quang thở nhẹ quanh khung lá số */
+    .parchment-frame {
+      animation: frameBreathing 6s ease-in-out infinite;
+    }
+    @keyframes frameBreathing {
+      0%, 100% { box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.45), 0 0 1.4cqw rgba(243, 210, 128, 0.16); }
+      50%      { box-shadow: 0 1cqw 3.4cqw rgba(0, 0, 0, 0.45), 0 0 2.8cqw rgba(243, 210, 128, 0.38); }
+    }
+
+    /* Hiệu ứng chiếu sáng luân phiên 12 cung & sóng năng lượng khai mệnh */
     .palace.is-spotlight {
-      box-shadow: inset 0 0 0 0.2cqw rgba(224, 174, 72, 0.95), 0 0 1.4cqw rgba(243, 210, 128, 0.45);
-      background: linear-gradient(180deg, rgba(255, 250, 230, 0.98), rgba(248, 234, 194, 0.95));
-      transition: box-shadow 0.45s ease, background 0.45s ease;
+      box-shadow: inset 0 0 0 0.24cqw rgba(232, 178, 68, 0.98), 0 0 1.8cqw rgba(255, 218, 120, 0.6);
+      background: linear-gradient(180deg, rgba(255, 251, 232, 0.99), rgba(250, 232, 185, 0.96));
+      transition: box-shadow 0.38s ease, background 0.38s ease;
+    }
+
+    .palace.is-wave-lit {
+      box-shadow: inset 0 0 0 0.3cqw #f2b73b, 0 0 2.4cqw rgba(255, 214, 102, 0.85);
+      background: linear-gradient(180deg, #fffdf0, #fae3a8);
+      transform: scale(1.025);
+      z-index: 6;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
 
     /* Hiệu ứng mở quyển lá số khi có lượt mới */
     .is-reveal {
-      animation: cardRevealGlow 0.9s ease-out;
+      animation: cardRevealGlow 1.15s ease-out;
     }
     @keyframes cardRevealGlow {
-      0%   { box-shadow: 0 0 0 rgba(243, 210, 128, 0); transform: scale(0.992); }
-      40%  { box-shadow: 0 0 3.2cqw rgba(243, 210, 128, 0.65); transform: scale(1.004); }
+      0%   { box-shadow: 0 0 0 rgba(255, 218, 120, 0); transform: scale(0.988); }
+      35%  { box-shadow: 0 0 4.2cqw rgba(255, 218, 120, 0.85), inset 0 0 2cqw rgba(255, 240, 180, 0.45); transform: scale(1.008); }
       100% { box-shadow: 0 0.8cqw 2.4cqw rgba(0, 0, 0, 0.36); transform: scale(1); }
     }
 
     .stage.fx-off .fx-canvas,
+    .stage.fx-off .bagua-ambient,
+    .stage.fx-off .lotus-portal,
+    .stage.fx-off .ceremony-banner,
     .stage.fx-off .sparkles,
     .stage.fx-off .danmaku-layer,
     .stage.fx-off .plaque-brand::after {
       display: none !important;
     }
+    .stage.fx-off .parchment-frame { animation: none !important; }
   </style>
 </head>
 <body>
   <div class="stage" id="overlayStage">
     <div class="stage-frame"></div>
+
+    <!-- Vòng Bát Quái ánh kim xoay chậm 24/7 -->
+    <svg class="bagua-ambient" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+      <circle cx="120" cy="120" r="112" stroke="#f3d280" stroke-width="1.4" stroke-dasharray="6 5"/>
+      <circle cx="120" cy="120" r="92" stroke="#f3d280" stroke-width="1.8"/>
+      <circle cx="120" cy="120" r="64" stroke="#f3d280" stroke-width="1.1" stroke-dasharray="3 4"/>
+      <polygon points="120,16 193,47 224,120 193,193 120,224 47,193 16,120 47,47" stroke="#f3d280" stroke-width="1.3" fill="none"/>
+      <path d="M120 56 A32 32 0 0 1 120 120 A32 32 0 0 0 120 184 A64 64 0 0 1 120 56 Z" fill="#f3d280" opacity="0.28"/>
+      <circle cx="120" cy="88" r="7" fill="#f3d280" opacity="0.5"/>
+      <circle cx="120" cy="152" r="7" stroke="#f3d280" stroke-width="2" opacity="0.5"/>
+    </svg>
+
+    <!-- Hoa Sen Hoàng Kim Bung Nở giữa màn hình khi có người cmt ngày sinh / mở lá số -->
+    <div id="lotusPortal" class="lotus-portal" aria-hidden="true">
+      <svg class="lotus-ring-outer" viewBox="0 0 240 240" fill="none">
+        <circle cx="120" cy="120" r="110" stroke="#ffe599" stroke-width="2.5" stroke-dasharray="10 6"/>
+        <circle cx="120" cy="120" r="94" stroke="#f6c75d" stroke-width="1.6"/>
+        <polygon points="120,14 195,45 226,120 195,195 120,226 45,195 14,120 45,45" stroke="#fff0b8" stroke-width="1.8" fill="rgba(243,210,128,0.08)"/>
+      </svg>
+      <svg class="lotus-flower-core" viewBox="0 0 200 200" fill="none">
+        <defs>
+          <radialGradient id="petalGold" cx="50%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#fff9db"/>
+            <stop offset="48%" stop-color="#ffb8cc"/>
+            <stop offset="100%" stop-color="#e58c38"/>
+          </radialGradient>
+          <radialGradient id="petalInner" cx="50%" cy="25%" r="75%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="55%" stop-color="#ffe08a"/>
+            <stop offset="100%" stop-color="#d48826"/>
+          </radialGradient>
+        </defs>
+        <g transform="translate(100,100)">
+          <g opacity="0.92">
+            <path d="M0,-88 C22,-60 22,-22 0,0 C-22,-22 -22,-60 0,-88Z" fill="url(#petalGold)" stroke="#fff4cc" stroke-width="1.2" transform="rotate(0)"/>
+            <path d="M0,-88 C22,-60 22,-22 0,0 C-22,-22 -22,-60 0,-88Z" fill="url(#petalGold)" stroke="#fff4cc" stroke-width="1.2" transform="rotate(45)"/>
+            <path d="M0,-88 C22,-60 22,-22 0,0 C-22,-22 -22,-60 0,-88Z" fill="url(#petalGold)" stroke="#fff4cc" stroke-width="1.2" transform="rotate(90)"/>
+            <path d="M0,-88 C22,-60 22,-22 0,0 C-22,-22 -22,-60 0,-88Z" fill="url(#petalGold)" stroke="#fff4cc" stroke-width="1.2" transform="rotate(135)"/>
+            <path d="M0,-88 C22,-60 22,-22 0,0 C-22,-22 -22,-60 0,-88Z" fill="url(#petalGold)" stroke="#fff4cc" stroke-width="1.2" transform="rotate(180)"/>
+            <path d="M0,-88 C22,-60 22,-22 0,0 C-22,-22 -22,-60 0,-88Z" fill="url(#petalGold)" stroke="#fff4cc" stroke-width="1.2" transform="rotate(225)"/>
+            <path d="M0,-88 C22,-60 22,-22 0,0 C-22,-22 -22,-60 0,-88Z" fill="url(#petalGold)" stroke="#fff4cc" stroke-width="1.2" transform="rotate(270)"/>
+            <path d="M0,-88 C22,-60 22,-22 0,0 C-22,-22 -22,-60 0,-88Z" fill="url(#petalGold)" stroke="#fff4cc" stroke-width="1.2" transform="rotate(315)"/>
+          </g>
+          <g opacity="0.96">
+            <path d="M0,-62 C16,-40 16,-14 0,0 C-16,-14 -16,-40 0,-62Z" fill="url(#petalInner)" stroke="#fff9e2" stroke-width="1" transform="rotate(22.5)"/>
+            <path d="M0,-62 C16,-40 16,-14 0,0 C-16,-14 -16,-40 0,-62Z" fill="url(#petalInner)" stroke="#fff9e2" stroke-width="1" transform="rotate(67.5)"/>
+            <path d="M0,-62 C16,-40 16,-14 0,0 C-16,-14 -16,-40 0,-62Z" fill="url(#petalInner)" stroke="#fff9e2" stroke-width="1" transform="rotate(112.5)"/>
+            <path d="M0,-62 C16,-40 16,-14 0,0 C-16,-14 -16,-40 0,-62Z" fill="url(#petalInner)" stroke="#fff9e2" stroke-width="1" transform="rotate(157.5)"/>
+            <path d="M0,-62 C16,-40 16,-14 0,0 C-16,-14 -16,-40 0,-62Z" fill="url(#petalInner)" stroke="#fff9e2" stroke-width="1" transform="rotate(202.5)"/>
+            <path d="M0,-62 C16,-40 16,-14 0,0 C-16,-14 -16,-40 0,-62Z" fill="url(#petalInner)" stroke="#fff9e2" stroke-width="1" transform="rotate(247.5)"/>
+            <path d="M0,-62 C16,-40 16,-14 0,0 C-16,-14 -16,-40 0,-62Z" fill="url(#petalInner)" stroke="#fff9e2" stroke-width="1" transform="rotate(292.5)"/>
+            <path d="M0,-62 C16,-40 16,-14 0,0 C-16,-14 -16,-40 0,-62Z" fill="url(#petalInner)" stroke="#fff9e2" stroke-width="1" transform="rotate(337.5)"/>
+          </g>
+          <circle cx="0" cy="0" r="15" fill="#fff8d6" stroke="#c97d1a" stroke-width="2"/>
+          <text x="0" y="6" text-anchor="middle" font-size="16" font-weight="900" fill="#a81f24">紫</text>
+        </g>
+      </svg>
+    </div>
+
+    <div id="ceremonyBanner" class="ceremony-banner" aria-hidden="true"></div>
     <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
     <div id="danmakuLayer" class="danmaku-layer" aria-hidden="true"></div>
 
@@ -1889,21 +2088,34 @@
     socket.on('tiktok:status', (tiktok) => renderSnapshot({ tiktok }));
     socket.on('gift:alert', (alert) => {
       showGiftToast(`🎁 ${alert.nickname} tặng ${alert.giftName} (+${alert.coins} xu · Số dư: ${alert.newBalance} xu)`);
+      showCeremonyBanner(`🎁 ${alert.nickname} TẶNG ${alert.giftName.toUpperCase()} (+${alert.coins} XU) 🎆`, false);
       spawnDanmaku(`🎁 ${alert.nickname} tặng ${alert.giftName} (+${alert.coins} xu)`, 'gift');
-      burstParticles('gift', 44);
+      launchRoyalFireworks(5);
+      spawnFlowerShower('lotus', 42);
+      spawnShockwave(0.5, 0.42, '#ffe07d');
     });
     socket.on('feed:event', (ev) => {
       if (!ev) return;
+      const nick = ev.nickname || ev.uniqueId || 'Khách';
       if (ev.type === 'chat' && ev.text) {
-        spawnDanmaku(`💬 ${ev.nickname || ev.uniqueId || 'Khách'}: ${ev.text.slice(0, 48)}`, 'chat');
-        burstParticles('comment', 12);
+        const looksLikeBirth = /\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\b(?:quẻ|gieo\s*quẻ|mai\s*hoa)\b/i.test(ev.text);
+        if (looksLikeBirth) {
+          triggerLotusBloom(`🌸 ${nick} · ${ev.text.slice(0, 32)} 🌸`);
+          spawnDanmaku(`🌸 ${nick}: ${ev.text.slice(0, 46)}`, 'reading');
+        } else {
+          spawnDanmaku(`🌸 ${nick}: ${ev.text.slice(0, 48)}`, 'chat');
+          spawnFlowerShower('peach', 18);
+          burstParticles('comment', 16);
+        }
       } else if (ev.type === 'reading') {
-        spawnDanmaku(`✨ Đã nhận lá số · ${ev.nickname || ev.uniqueId || 'Khách'}`, 'reading');
-        burstParticles('reading', 26);
+        triggerLotusBloom(`✨ KHAI MỞ LÁ SỐ · ${nick} ✨`);
+        spawnDanmaku(`✨ Đã nhận lá số · ${nick}`, 'reading');
       }
     });
     socket.on('viewer:like', (data) => {
-      burstParticles('like', Math.min(14, Math.max(4, Number(data?.count || 4))));
+      const n = Math.min(18, Math.max(5, Number(data?.count || 5)));
+      burstParticles('like', n);
+      spawnFlowerShower('peach', 6);
     });
     let lastJoinBubbleAt = 0;
     socket.on('viewer:join', (data) => {
@@ -1911,7 +2123,10 @@
       if (now - lastJoinBubbleAt < 1800) return;
       lastJoinBubbleAt = now;
       const name = data?.nickname || data?.uniqueId;
-      if (name) spawnDanmaku(`✦ Chào ${name} vừa ghé phòng`, 'join');
+      if (name) {
+        spawnDanmaku(`🌸 Chào ${name} vừa ghé xem Tử Vi`, 'join');
+        spawnFlowerShower('peach', 8);
+      }
     });
     socket.on('overlay:fx', (cfg) => {
       if (!cfg) return;
@@ -1920,9 +2135,15 @@
         scheduleReminder();
       }
       if (cfg.fxLevel) applyFxLevel(cfg.fxLevel);
-      if (cfg.action === 'celebrate') {
+      if (cfg.action === 'bloom') {
+        triggerLotusBloom('🌸 KHAI MỞ LÁ SỐ TỬ VI · TUVICUATOI.COM 🌸');
+        spawnDanmaku('🌸 Hoa Sen Khai Mệnh — Comment ngày sinh để lên sóng ngay!', 'reading');
+      } else if (cfg.action === 'celebrate') {
+        showCeremonyBanner('🎆 ĐẠI TIỆC TỬ VI TRỰC TIẾP · TUVICUATOI.COM 🎆', false);
         spawnDanmaku('🎆 Cảm ơn cả nhà đang xem Tử Vi trực tiếp tại tuvicuatoi.com!', 'gift');
-        burstParticles('gift', 55);
+        launchRoyalFireworks(6);
+        spawnFlowerShower('lotus', 48);
+        spawnShockwave(0.5, 0.36, '#ffe07d');
       } else if (cfg.action === 'guide' || cfg.action === 'demo') {
         if (isAudioHost() || !window.obsstudio) {
           pauseReminder();
@@ -1931,11 +2152,11 @@
       }
     });
     socket.on('obs:play', (payload) => {
-      triggerRevealFX('reading');
+      triggerLotusBloom(`🌸 ${payload?.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`);
       playReading(payload);
     });
     socket.on('reading:start', (payload) => {
-      triggerRevealFX('reading');
+      triggerLotusBloom(`🌸 ${payload?.nickname || 'Khách'} · KHAI MỞ THIÊN BÀN 🌸`);
       playReading(payload);
     });
     socket.on('playback:rate', ({ playbackRate }) => {
@@ -1960,19 +2181,67 @@
       activeQueueId = null;
     });
 
-    // === ENGINE HIỆU ỨNG ĐỘNG 60FPS + ĐỒNG HỒ LIVE + DANMAKU + SPOTLIGHT 12 CUNG ===
+    // === ENGINE HIỆU ỨNG CINEMATIC 60FPS: HOA SEN · HOA ĐÀO 5 CÁNH · PHÁO HOA · SAO BĂNG · SÓNG 12 CUNG ===
     const overlayStage = document.getElementById('overlayStage');
     const fxCanvas = document.getElementById('fxCanvas');
     const danmakuLayer = document.getElementById('danmakuLayer');
+    const lotusPortalEl = document.getElementById('lotusPortal');
+    const ceremonyBannerEl = document.getElementById('ceremonyBanner');
     const liveClockEl = document.getElementById('liveClock');
     const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+
     const ambientParticles = [];
+    const flowerList = [];
     const burstList = [];
+    const rocketList = [];
+    const shockwaves = [];
+    const comets = [];
 
     function applyFxLevel(level) {
       fxLevel = level === 'off' || level === 'normal' ? level : 'vivid';
       if (overlayStage) overlayStage.classList.toggle('fx-off', fxLevel === 'off');
       initAmbientParticles();
+    }
+
+    let bannerTimer = null;
+    function showCeremonyBanner(text, isJade) {
+      if (!ceremonyBannerEl || fxLevel === 'off') return;
+      ceremonyBannerEl.textContent = text;
+      ceremonyBannerEl.classList.toggle('is-jade', Boolean(isJade));
+      ceremonyBannerEl.classList.remove('show');
+      void ceremonyBannerEl.offsetWidth;
+      ceremonyBannerEl.classList.add('show');
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => ceremonyBannerEl.classList.remove('show'), 3900);
+    }
+
+    function runPalaceCascadeWave() {
+      if (fxLevel === 'off') return;
+      const cells = Array.from(document.querySelectorAll('#mainBoard .palace'));
+      cells.forEach((cell, idx) => {
+        setTimeout(() => {
+          cell.classList.add('is-wave-lit');
+          setTimeout(() => cell.classList.remove('is-wave-lit'), 380);
+        }, idx * 65);
+      });
+    }
+
+    function triggerLotusBloom(bannerText) {
+      if (fxLevel === 'off') return;
+      triggerRevealFX('reading');
+      if (lotusPortalEl) {
+        lotusPortalEl.classList.remove('is-blooming');
+        void lotusPortalEl.offsetWidth;
+        lotusPortalEl.classList.add('is-blooming');
+      }
+      if (bannerText) showCeremonyBanner(bannerText, true);
+      spawnShockwave(0.5, 0.36, '#ffe699');
+      setTimeout(() => spawnShockwave(0.5, 0.36, '#ffb8cf'), 220);
+      spawnFlowerShower('lotus', 44);
+      spawnFlowerShower('peach', 24);
+      spawnComet();
+      setTimeout(spawnComet, 280);
+      runPalaceCascadeWave();
     }
 
     function triggerRevealFX(kind) {
@@ -1984,7 +2253,7 @@
         void el.offsetWidth;
         el.classList.add('is-reveal');
       });
-      if (fxLevel !== 'off') burstParticles(kind || 'reading', 22);
+      if (fxLevel !== 'off') burstParticles(kind || 'reading', 28);
     }
 
     let danmakuLane = 0;
@@ -1995,14 +2264,14 @@
       pill.textContent = text;
       const lane = danmakuLane % 3;
       danmakuLane++;
-      const leftPct = 6 + lane * 8 + Math.random() * 5;
+      const leftPct = 5 + lane * 7 + Math.random() * 5;
       pill.style.left = `${leftPct}%`;
-      pill.style.bottom = `${11 + lane * 5.2}%`;
+      pill.style.bottom = `${11 + lane * 5.4}%`;
       danmakuLayer.appendChild(pill);
       while (danmakuLayer.children.length > 7) {
         danmakuLayer.removeChild(danmakuLayer.firstChild);
       }
-      setTimeout(() => pill.remove(), 5000);
+      setTimeout(() => pill.remove(), 5300);
     }
 
     function resizeFxCanvas() {
@@ -2015,44 +2284,164 @@
     function initAmbientParticles() {
       ambientParticles.length = 0;
       if (!fxCanvas || fxLevel === 'off') return;
-      const count = fxLevel === 'vivid' ? 32 : 14;
+      const w = fxCanvas.width || 540;
+      const h = fxCanvas.height || 960;
+      const count = fxLevel === 'vivid' ? 38 : 18;
       for (let i = 0; i < count; i++) {
+        const mode = i % 5 === 0 ? 'blossom' : i % 3 === 0 ? 'petal' : 'firefly';
         ambientParticles.push({
-          x: Math.random() * (fxCanvas.width || 540),
-          y: Math.random() * (fxCanvas.height || 960),
-          r: 1.6 + Math.random() * 3.4,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: -(0.35 + Math.random() * 0.75),
-          alpha: 0.25 + Math.random() * 0.55,
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: mode === 'blossom' ? 6.5 + Math.random() * 5.5 : mode === 'petal' ? 4.5 + Math.random() * 3.5 : 1.8 + Math.random() * 2.8,
+          vx: (Math.random() - 0.5) * 0.65,
+          vy: mode === 'firefly' ? -(0.35 + Math.random() * 0.65) : (0.45 + Math.random() * 0.7),
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.035,
+          alpha: 0.35 + Math.random() * 0.55,
           phase: Math.random() * Math.PI * 2,
-          kind: i % 4 === 0 ? 'petal' : 'gold',
+          mode,
+          tint: i % 2 === 0 ? '#ffd2df' : '#ffe69e',
         });
       }
     }
 
-    function burstParticles(type, count) {
+    function spawnShockwave(nx, ny, color) {
+      if (!fxCanvas || fxLevel === 'off') return;
+      shockwaves.push({
+        x: (fxCanvas.width || 540) * nx,
+        y: (fxCanvas.height || 960) * ny,
+        r: 12,
+        maxR: (fxCanvas.width || 540) * 0.58,
+        alpha: 0.92,
+        color: color || '#ffe699',
+      });
+    }
+
+    function spawnComet() {
+      if (!fxCanvas || fxLevel === 'off') return;
+      const w = fxCanvas.width || 540;
+      const h = fxCanvas.height || 960;
+      const fromLeft = Math.random() > 0.4;
+      comets.push({
+        x: fromLeft ? -20 : w + 20,
+        y: h * (0.08 + Math.random() * 0.42),
+        vx: (fromLeft ? 1 : -1) * (9 + Math.random() * 5),
+        vy: 3.5 + Math.random() * 3,
+        life: 1,
+        tail: [],
+      });
+    }
+
+    function spawnFlowerShower(style, count) {
+      if (!fxCanvas || fxLevel === 'off') return;
+      const w = fxCanvas.width || 540;
+      const h = fxCanvas.height || 960;
+      const n = fxLevel === 'normal' ? Math.ceil(count * 0.55) : count;
+      const cx = w * 0.5;
+      const cy = style === 'lotus' ? h * 0.36 : h * 0.72;
+      const palette = style === 'lotus'
+        ? ['#ffd6e7', '#ffb5d0', '#ffe7a3', '#fff4cc', '#f9c86b']
+        : ['#ffc4d6', '#ff9eb8', '#ffe3a8', '#fff5d6'];
+      for (let i = 0; i < n; i++) {
+        const isRadial = style === 'lotus' && i < n * 0.68;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = isRadial ? 2.2 + Math.random() * 5.2 : 1.1 + Math.random() * 2.5;
+        flowerList.push({
+          x: isRadial ? cx + (Math.random() - 0.5) * 30 : Math.random() * w,
+          y: isRadial ? cy + (Math.random() - 0.5) * 30 : (style === 'peach' ? cy + Math.random() * 50 : -20 - Math.random() * 90),
+          vx: isRadial ? Math.cos(angle) * speed : (Math.random() - 0.5) * 2.2,
+          vy: isRadial ? Math.sin(angle) * speed - 1.2 : (style === 'peach' ? -(2.2 + Math.random() * 3.4) : 1.4 + Math.random() * 2.2),
+          size: 7 + Math.random() * 9,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.08,
+          wobble: Math.random() * Math.PI * 2,
+          life: 1,
+          decay: 0.0045 + Math.random() * 0.0045,
+          color: palette[i % palette.length],
+          petals: i % 3 === 0 ? 5 : 1,
+        });
+      }
+      while (flowerList.length > 160) flowerList.shift();
+    }
+
+    function launchRoyalFireworks(count) {
+      if (!fxCanvas || fxLevel === 'off') return;
+      const w = fxCanvas.width || 540;
+      const h = fxCanvas.height || 960;
+      const n = fxLevel === 'normal' ? Math.max(2, Math.ceil(count * 0.6)) : count;
+      const colors = ['#ffe07d', '#ff8aa8', '#7ef2c2', '#ffd15c', '#ff9f59'];
+      for (let i = 0; i < n; i++) {
+        setTimeout(() => {
+          rocketList.push({
+            x: w * (0.16 + Math.random() * 0.68),
+            y: h * 0.92,
+            targetY: h * (0.18 + Math.random() * 0.34),
+            vx: (Math.random() - 0.5) * 1.6,
+            vy: -(10 + Math.random() * 3.5),
+            color: colors[i % colors.length],
+            trail: [],
+          });
+        }, i * 240);
+      }
+    }
+
+    function burstParticles(type, count, customX, customY, customColor) {
       if (!fxCanvas || fxLevel === 'off') return;
       const w = fxCanvas.width || 540;
       const h = fxCanvas.height || 960;
       const n = fxLevel === 'normal' ? Math.ceil(count * 0.6) : count;
-      const originX = type === 'gift' ? w * (0.25 + Math.random() * 0.5) : w * (0.2 + Math.random() * 0.6);
-      const originY = type === 'like' ? h * 0.88 : type === 'gift' ? h * 0.45 : h * 0.72;
+      const originX = customX !== undefined ? customX : w * (0.2 + Math.random() * 0.6);
+      const originY = customY !== undefined ? customY : (type === 'like' ? h * 0.88 : type === 'gift' ? h * 0.38 : h * 0.68);
       for (let i = 0; i < n; i++) {
         const angle = type === 'like'
-          ? -Math.PI / 2 + (Math.random() - 0.5) * 0.9
+          ? -Math.PI / 2 + (Math.random() - 0.5) * 0.95
           : Math.random() * Math.PI * 2;
-        const speed = type === 'gift' ? 2.2 + Math.random() * 4.8 : 1.2 + Math.random() * 2.8;
+        const speed = type === 'gift' ? 2.4 + Math.random() * 5.6 : 1.4 + Math.random() * 3.2;
         burstList.push({
-          x: originX + (Math.random() - 0.5) * 40,
-          y: originY + (Math.random() - 0.5) * 24,
+          x: originX + (Math.random() - 0.5) * 20,
+          y: originY + (Math.random() - 0.5) * 18,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - (type === 'like' ? 1.8 : 0.9),
-          r: type === 'gift' ? 3.2 + Math.random() * 4.2 : 2.4 + Math.random() * 3,
+          vy: Math.sin(angle) * speed - (type === 'like' ? 2.2 : 0.8),
+          r: type === 'gift' ? 3 + Math.random() * 4 : 2.2 + Math.random() * 3.2,
           life: 1,
-          decay: 0.012 + Math.random() * 0.014,
+          decay: 0.011 + Math.random() * 0.014,
           type,
+          color: customColor || (type === 'gift' ? '#ffe07d' : type === 'reading' ? '#ffd56b' : '#7ef2c2'),
         });
       }
+      while (burstList.length > 260) burstList.shift();
+    }
+
+    function drawBlossom(ctx, x, y, size, rot, color, alpha, petals) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+      if (petals >= 5) {
+        for (let k = 0; k < 5; k++) {
+          ctx.save();
+          ctx.rotate((k * Math.PI * 2) / 5);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.ellipse(0, -size * 0.52, size * 0.34, size * 0.54, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#fff5b8';
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 0.8);
+        ctx.quadraticCurveTo(size * 0.72, -size * 0.15, 0, size * 0.85);
+        ctx.quadraticCurveTo(-size * 0.72, -size * 0.15, 0, -size * 0.8);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     function renderFxFrame() {
@@ -2061,40 +2450,132 @@
         const h = fxCanvas.height;
         fxCtx.clearRect(0, 0, w, h);
 
+        // 1. Nền hoa đào 5 cánh + cánh sen + đom đóm vàng chuyển động liên tục 24/7
         for (const p of ambientParticles) {
-          p.phase += 0.025;
-          p.x += p.vx + Math.sin(p.phase) * 0.35;
+          p.phase += 0.024;
+          p.rot += p.vrot;
+          p.x += p.vx + Math.sin(p.phase) * 0.48;
           p.y += p.vy;
-          if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
-          if (p.x < -12) p.x = w + 12;
-          if (p.x > w + 12) p.x = -12;
+          if (p.vy > 0 && p.y > h + 18) { p.y = -18; p.x = Math.random() * w; }
+          if (p.vy < 0 && p.y < -18) { p.y = h + 18; p.x = Math.random() * w; }
+          if (p.x < -18) p.x = w + 18;
+          if (p.x > w + 18) p.x = -18;
 
           const twinkle = p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 2));
-          fxCtx.save();
-          fxCtx.globalAlpha = twinkle;
-          if (p.kind === 'petal') {
-            fxCtx.translate(p.x, p.y);
-            fxCtx.rotate(p.phase);
-            fxCtx.fillStyle = '#ffe59c';
-            fxCtx.beginPath();
-            fxCtx.ellipse(0, 0, p.r * 1.9, p.r * 0.85, 0, 0, Math.PI * 2);
-            fxCtx.fill();
+          if (p.mode === 'blossom') {
+            drawBlossom(fxCtx, p.x, p.y, p.size, p.rot, p.tint, twinkle, 5);
+          } else if (p.mode === 'petal') {
+            drawBlossom(fxCtx, p.x, p.y, p.size, p.rot, p.tint, twinkle, 1);
           } else {
-            fxCtx.fillStyle = '#fff0b3';
-            fxCtx.shadowColor = '#f3c65f';
-            fxCtx.shadowBlur = 8;
+            fxCtx.save();
+            fxCtx.globalAlpha = twinkle;
+            fxCtx.fillStyle = '#fff1b5';
+            fxCtx.shadowColor = '#f5c754';
+            fxCtx.shadowBlur = 10;
             fxCtx.beginPath();
-            fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
             fxCtx.fill();
+            fxCtx.restore();
           }
+        }
+
+        // 2. Vòng sóng hào quang lan tỏa
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += 7.5;
+          sw.alpha *= 0.93;
+          if (sw.alpha < 0.03 || sw.r > sw.maxR) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          fxCtx.save();
+          fxCtx.globalAlpha = sw.alpha;
+          fxCtx.strokeStyle = sw.color;
+          fxCtx.lineWidth = 3.5 * sw.alpha;
+          fxCtx.shadowColor = sw.color;
+          fxCtx.shadowBlur = 16;
+          fxCtx.beginPath();
+          fxCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          fxCtx.stroke();
           fxCtx.restore();
         }
 
+        // 3. Sao băng ánh kim bay vút qua màn hình
+        for (let i = comets.length - 1; i >= 0; i--) {
+          const c = comets[i];
+          c.tail.unshift({ x: c.x, y: c.y });
+          if (c.tail.length > 16) c.tail.pop();
+          c.x += c.vx;
+          c.y += c.vy;
+          c.life -= 0.015;
+          if (c.life <= 0 || c.x < -80 || c.x > w + 80 || c.y > h + 80) {
+            comets.splice(i, 1);
+            continue;
+          }
+          for (let t = 0; t < c.tail.length; t++) {
+            const pt = c.tail[t];
+            const frac = 1 - t / c.tail.length;
+            fxCtx.save();
+            fxCtx.globalAlpha = frac * c.life * 0.9;
+            fxCtx.fillStyle = t < 3 ? '#ffffff' : '#ffe285';
+            fxCtx.shadowColor = '#ffd25a';
+            fxCtx.shadowBlur = 12;
+            fxCtx.beginPath();
+            fxCtx.arc(pt.x, pt.y, 4.2 * frac, 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.restore();
+          }
+        }
+
+        // 4. Mưa hoa sen & hoa đào 5 cánh bung nở
+        for (let i = flowerList.length - 1; i >= 0; i--) {
+          const f = flowerList[i];
+          f.wobble += 0.05;
+          f.x += f.vx + Math.sin(f.wobble) * 0.7;
+          f.y += f.vy;
+          f.vx *= 0.988;
+          f.vy += 0.032;
+          f.rot += f.vrot;
+          f.life -= f.decay;
+          if (f.life <= 0 || f.y > h + 40) {
+            flowerList.splice(i, 1);
+            continue;
+          }
+          drawBlossom(fxCtx, f.x, f.y, f.size, f.rot, f.color, f.life, f.petals);
+        }
+
+        // 5. Tên lửa pháo hoa Hoàng Gia bay lên rồi nổ bung
+        for (let i = rocketList.length - 1; i >= 0; i--) {
+          const r = rocketList[i];
+          r.trail.unshift({ x: r.x, y: r.y });
+          if (r.trail.length > 10) r.trail.pop();
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.14;
+          for (let t = 0; t < r.trail.length; t++) {
+            const pt = r.trail[t];
+            fxCtx.save();
+            fxCtx.globalAlpha = (1 - t / r.trail.length) * 0.85;
+            fxCtx.fillStyle = r.color;
+            fxCtx.beginPath();
+            fxCtx.arc(pt.x, pt.y, 3.2 * (1 - t / r.trail.length), 0, Math.PI * 2);
+            fxCtx.fill();
+            fxCtx.restore();
+          }
+          if (r.y <= r.targetY || r.vy >= -1.2) {
+            burstParticles('gift', 36, r.x, r.y, r.color);
+            spawnShockwave(r.x / w, r.y / h, r.color);
+            rocketList.splice(i, 1);
+          }
+        }
+
+        // 6. Hạt pháo hoa & tim bay lên
         for (let i = burstList.length - 1; i >= 0; i--) {
           const b = burstList[i];
           b.x += b.vx;
           b.y += b.vy;
-          b.vy += b.type === 'like' ? -0.02 : 0.045;
+          b.vx *= 0.985;
+          b.vy += b.type === 'like' ? -0.025 : 0.055;
           b.life -= b.decay;
           if (b.life <= 0) {
             burstList.splice(i, 1);
@@ -2103,14 +2584,14 @@
           fxCtx.save();
           fxCtx.globalAlpha = Math.max(0, b.life);
           if (b.type === 'like') {
-            fxCtx.font = `${Math.round(b.r * 5)}px sans-serif`;
+            fxCtx.font = `${Math.round(b.r * 5.2)}px sans-serif`;
             fxCtx.fillText('❤️', b.x, b.y);
           } else {
-            fxCtx.fillStyle = b.type === 'gift' ? '#ffe07d' : b.type === 'reading' ? '#ffd56b' : '#7ef2c2';
-            fxCtx.shadowColor = fxCtx.fillStyle;
-            fxCtx.shadowBlur = 10;
+            fxCtx.fillStyle = b.color;
+            fxCtx.shadowColor = b.color;
+            fxCtx.shadowBlur = 12;
             fxCtx.beginPath();
-            fxCtx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2);
+            fxCtx.arc(b.x, b.y, b.r * Math.max(0.25, b.life), 0, Math.PI * 2);
             fxCtx.fill();
           }
           fxCtx.restore();
@@ -2118,6 +2599,11 @@
       }
       requestAnimationFrame(renderFxFrame);
     }
+
+    // Sao băng ngẫu nhiên mỗi 5.5 giây để khung hình luôn sống động 24/7
+    setInterval(() => {
+      if (fxLevel === 'vivid') spawnComet();
+    }, 5500);
 
     // Đồng hồ LIVE chạy từng giây (chống đứng khung hình)
     function updateLiveClock() {
@@ -2138,7 +2624,7 @@
       const target = cells[spotlightIdx % cells.length];
       if (target) target.classList.add('is-spotlight');
       spotlightIdx = (spotlightIdx + 1) % cells.length;
-    }, 2800);
+    }, 2600);
 
     resizeFxCanvas();
     initAmbientParticles();

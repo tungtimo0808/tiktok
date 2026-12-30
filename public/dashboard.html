@@ -282,7 +282,8 @@
           <button onclick="setFxLevel('off')">Tắt FX</button>
           <button onclick="triggerOverlayAction('guide')">🎙️ Đọc hướng dẫn ngay</button>
           <button onclick="triggerOverlayAction('demo')">🔮 Đọc lá số mẫu</button>
-          <button onclick="triggerOverlayAction('celebrate')">🎆 Bắn hiệu ứng</button>
+          <button onclick="triggerOverlayAction('bloom')">🌸 Hoa Khai Mệnh</button>
+          <button onclick="triggerOverlayAction('celebrate')">🎆 Pháo Hoa VIP</button>
         </div>
         <div id="configMsg" class="notice"></div>
       </div>
@@ -598,7 +599,8 @@
         const labels = {
           guide: '🎙️ Đang phát giọng hướng dẫn ngay trên OBS!',
           demo: '🔮 Đang đọc 1 lá số mẫu ngay trên OBS!',
-          celebrate: '🎆 Đã bắn pháo hoa & hiệu ứng tương tác trên OBS!',
+          bloom: '🌸 Đã bung Hoa Sen Khai Mệnh & mưa hoa đào trên OBS!',
+          celebrate: '🎆 Đã bắn đại tiệc Pháo Hoa VIP & mưa hoa trên OBS!',
         };
         setMsg(labels[action] || 'Đã kích hoạt hiệu ứng!');
       }
