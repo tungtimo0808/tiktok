@@ -81,6 +81,7 @@ function previewSnapshot() {
 }
 let speakerId: string | undefined;
 let speakerIsObs = false;
+let speakerVisible = true;
 let legacySpeaker = false;
 orchestrator.on('stateChanged', () => io.emit('state:snapshot', previewSnapshot()));
 orchestrator.on('feed', (event) => io.emit('feed:event', event));
@@ -105,6 +106,7 @@ io.on('connection', (socket) => {
         if (socket.connected && !speakerId && output.trim() === 'obs-browser-page') {
           speakerId = socket.id;
           speakerIsObs = true;
+          speakerVisible = true;
           legacySpeaker = true;
         }
       });
@@ -115,22 +117,45 @@ io.on('connection', (socket) => {
       if (transport.name === 'websocket') detectObs(transport.req?.socket.remotePort);
     });
   }
-  socket.on('obs:ready', (meta?: { isObs?: boolean }) => {
+  socket.on('obs:ready', (meta?: { isObs?: boolean; visible?: boolean; force?: boolean; replayCurrent?: boolean }) => {
     const isObs = meta?.isObs !== false;
-    if (!speakerId || speakerId === socket.id || (isObs && !speakerIsObs)) {
+    const visible = meta?.visible !== false;
+    const force = meta?.force === true;
+    const canTakeOver =
+      !speakerId ||
+      speakerId === socket.id ||
+      (isObs && !speakerIsObs) ||
+      (!speakerIsObs && (force || visible));
+
+    if (canTakeOver) {
       if (speakerId && speakerId !== socket.id) {
         io.to(speakerId).emit('obs:selected', false);
       }
       speakerId = socket.id;
       speakerIsObs = isObs;
+      speakerVisible = isObs ? true : visible;
       legacySpeaker = false;
+      console.log(`[AudioSpeaker] Đã chọn loa duy nhất: ${socket.id} (OBS=${isObs}, visible=${speakerVisible})`);
     }
-    socket.emit('obs:selected', speakerId === socket.id);
+    const selected = speakerId === socket.id;
+    socket.emit('obs:selected', selected);
+    if (selected && meta?.replayCurrent) {
+      const current = orchestrator.getSnapshot().currentReading;
+      if (current && current.audioUrl) {
+        socket.emit('obs:play', current);
+      }
+    }
+  });
+  socket.on('obs:visibility', (meta?: { visible?: boolean }) => {
+    if (speakerId === socket.id && !speakerIsObs) {
+      speakerVisible = Boolean(meta?.visible);
+    }
   });
   socket.on('disconnect', () => {
     if (speakerId === socket.id) {
       speakerId = undefined;
       speakerIsObs = false;
+      speakerVisible = false;
       io.emit('obs:request');
     }
   });

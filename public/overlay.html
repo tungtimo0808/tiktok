@@ -2336,15 +2336,23 @@
 
     const isObsEnv = Boolean(window.obsstudio || /OBS\//i.test(navigator.userAgent));
     let activeQueueId = null;
-    let audioOwner = false;
+    let audioOwner = !isObsEnv;
     let playbackVersion = 0;
     let selectedSpeaker = false;
+    let pendingPlayPayload = null;
+    let pendingIdleMode = null;
     const isAudioHost = () => audioOwner && selectedSpeaker;
-    function registerSpeaker() {
-      if (audioOwner && socket.connected) socket.emit('obs:ready', { isObs: isObsEnv });
+    function registerSpeaker(extra) {
+      if (audioOwner && socket.connected) {
+        socket.emit('obs:ready', {
+          isObs: isObsEnv,
+          visible: document.visibilityState === 'visible',
+          ...(extra || {}),
+        });
+      }
     }
-    socket.on('connect', registerSpeaker);
-    socket.on('obs:request', registerSpeaker);
+    socket.on('connect', () => registerSpeaker());
+    socket.on('obs:request', () => registerSpeaker());
     socket.on('obs:selected', selected => {
       selectedSpeaker = selected;
       if (!selected) {
@@ -2357,7 +2365,7 @@
       pauseReminder();
       stopAudio();
     });
-    if (navigator.locks) {
+    if (isObsEnv && navigator.locks) {
       navigator.locks.request('tuvi-live-audio', async () => {
         audioOwner = true;
         registerSpeaker();
@@ -2369,6 +2377,37 @@
     } else {
       audioOwner = true;
       registerSpeaker();
+    }
+    if (!isObsEnv) {
+      document.addEventListener('visibilitychange', () => {
+        if (!socket.connected) return;
+        if (document.visibilityState === 'visible') {
+          registerSpeaker({ visible: true });
+        } else {
+          socket.emit('obs:visibility', { visible: false });
+        }
+      });
+      const handleFirstGesture = (e) => {
+        if (e && e.target && e.target.id === 'audioUnlockBtn') return;
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!selectedSpeaker) {
+          registerSpeaker({ visible: true, force: true, replayCurrent: false });
+        }
+        if (pendingPlayPayload) {
+          const p = pendingPlayPayload;
+          pendingPlayPayload = null;
+          audioUnlockBtn.classList.remove('show');
+          playReading(p);
+        } else if (pendingIdleMode !== null) {
+          const m = pendingIdleMode;
+          pendingIdleMode = null;
+          audioUnlockBtn.classList.remove('show');
+          playIdlePrompt(m);
+        }
+      };
+      document.addEventListener('pointerdown', handleFirstGesture, { passive: true });
     }
     const reminder = document.body.appendChild(new Audio());
     let examples = [], previousExample = null, invitations = 0;
@@ -2408,9 +2447,17 @@
       reminder.src = demo ? demo.audioUrl : '/assets/reminder.mp3';
       reminder.playbackRate = currentPlaybackRate;
       reminder.play().then(() => {
+        pendingIdleMode = null;
+        audioUnlockBtn.classList.remove('show');
         setSpeakingUI(true, demo ? 'Đang đọc lá số mẫu' : 'Đang hướng dẫn xem tử vi');
       }).catch(err => {
-        if (err.name !== 'AbortError') setSpeakingUI(false, 'Lỗi âm thanh · ' + err.name);
+        if (err && err.name === 'NotAllowedError') {
+          pendingIdleMode = forceMode || 'guide';
+          audioUnlockBtn.classList.add('show');
+          setSpeakingUI(false, 'Bấm bật âm thanh ở trên');
+        } else if (err && err.name !== 'AbortError') {
+          setSpeakingUI(false, 'Lỗi âm thanh · ' + err.name);
+        }
       });
     }
     setInterval(() => {
@@ -2983,6 +3030,7 @@
           playPromise
             .then(() => {
               if (version !== playbackVersion) return;
+              pendingPlayPayload = null;
               audioEl.playbackRate = currentPlaybackRate;
               audioUnlockBtn.classList.remove('show');
               const voiceBadge = payload.ttsProvider === 'vieneu-v3turbo'
@@ -2992,8 +3040,10 @@
                   : 'Giọng AI';
               setSpeakingUI(true, `Đang đọc (${voiceBadge} · ${currentPlaybackRate.toFixed(2)}x)...`);
             })
-            .catch(() => {
+            .catch((err) => {
               if (version !== playbackVersion) return;
+              if (err && err.name === 'AbortError') return;
+              pendingPlayPayload = payload;
               audioUnlockBtn.classList.add('show');
               setSpeakingUI(false, 'Bấm bật âm thanh ở trên');
             });
@@ -3005,7 +3055,25 @@
 
     window.unlockAndPlayAudio = function unlockAndPlayAudio() {
       audioUnlockBtn.classList.remove('show');
-      if (lastPayload) playReading(lastPayload);
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!selectedSpeaker) {
+        registerSpeaker({ visible: true, force: true, replayCurrent: !pendingPlayPayload });
+      }
+      if (pendingPlayPayload) {
+        const p = pendingPlayPayload;
+        pendingPlayPayload = null;
+        playReading(p);
+      } else if (pendingIdleMode !== null) {
+        const m = pendingIdleMode;
+        pendingIdleMode = null;
+        playIdlePrompt(m);
+      } else if (lastPayload && lastPayload.audioUrl) {
+        playReading(lastPayload);
+      } else {
+        registerSpeaker({ visible: true, force: true, replayCurrent: true });
+      }
     };
 
     function formatQueueSummary(item) {
@@ -3754,13 +3822,20 @@
           analyserData = new Uint8Array(analyser.frequencyBinCount);
           analyser.connect(audioCtx.destination);
         }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        if (el && !wiredAudios.has(el)) {
-          const src = audioCtx.createMediaElementSource(el);
-          src.connect(analyser);
-          wiredAudios.add(el);
+        const wireIfRunning = () => {
+          // CHỈ nối createMediaElementSource khi AudioContext đang 'running'
+          // Tránh tuyệt đối lỗi trình duyệt tắt tiếng <audio> khi AudioContext bị 'suspended'!
+          if (!audioCtx || audioCtx.state !== 'running') return;
+          if (el && !wiredAudios.has(el)) {
+            const src = audioCtx.createMediaElementSource(el);
+            src.connect(analyser);
+            wiredAudios.add(el);
+          }
+        };
+        if (audioCtx.state === 'running') {
+          wireIfRunning();
+        } else if (audioCtx.state === 'suspended') {
+          audioCtx.resume().then(wireIfRunning).catch(() => {});
         }
       } catch {
         // Fallback sang mô phỏng nhịp âm tiếng Việt mượt nếu trình duyệt chặn MediaElementSource
