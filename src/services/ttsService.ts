@@ -136,7 +136,7 @@ export class TtsService {
           mode: 'v3turbo',
           format: 'wav',
         }),
-        signal: AbortSignal.timeout(22_000),
+        signal: AbortSignal.timeout(35_000),
       });
       if (!res.ok) {
         throw new Error(`VieNeu HTTP ${res.status}`);
@@ -171,17 +171,38 @@ export class TtsService {
       : /nam|male|minh|tuyen|tuyên|vinh|vĩnh|son|sơn|binh|bình|tuan|tuấn|hung|hùng|đức|duc|đăng|dang|trí|tri|adam/i.test(cleanVoice)
         ? 'vi-VN-NamMinhNeural'
         : 'vi-VN-HoaiMyNeural';
-    // Xuất MP3 chuẩn 1.0x để trình duyệt/OBS điều chỉnh tốc độ realtime mượt mà từ Dashboard
+    // Chia đoạn ~150 ký tự chạy song song để edge-tts (Nam/Nữ Neural) hoàn tất chỉ trong ~8-12s thay vì timeout!
+    const chunks = chunkTextForGoogleTts(text, 155);
+    const tmpFiles: string[] = [];
     try {
-      await execFileAsync(
-        'edge-tts',
-        [`--voice=${edgeVoice}`, '--rate=+0%', '--text', text, '--write-media', outPath],
-        { timeout: 10_000 },
+      const partBuffers = await Promise.all(
+        chunks.map(async (chunk, idx) => {
+          const tmpPath = `${outPath}.part${idx}.mp3`;
+          tmpFiles.push(tmpPath);
+          await execFileAsync(
+            'edge-tts',
+            [`--voice=${edgeVoice}`, '--rate=+0%', '--text', chunk, '--write-media', tmpPath],
+            { timeout: 28_000 },
+          );
+          if (!fs.existsSync(tmpPath) || fs.statSync(tmpPath).size < 128) {
+            throw new Error(`edge-tts part ${idx} rỗng`);
+          }
+          return fs.readFileSync(tmpPath);
+        }),
       );
-      return fs.existsSync(outPath) && fs.statSync(outPath).size > 256;
+      const merged = Buffer.concat(partBuffers);
+      if (merged.length < 256) return false;
+      fs.writeFileSync(outPath, merged);
+      return true;
     } catch (err) {
       console.warn('[TtsService] edge-tts lỗi -> chuyển dự phòng:', err instanceof Error ? err.message : err);
       return false;
+    } finally {
+      for (const tf of tmpFiles) {
+        try {
+          if (fs.existsSync(tf)) fs.unlinkSync(tf);
+        } catch {}
+      }
     }
   }
 
@@ -235,7 +256,7 @@ export class TtsService {
 
     const hash = crypto
       .createHash('sha256')
-      .update(`v3|${engineTag}|${voice}|${cleanText}`)
+      .update(`v4|${engineTag}|${voice}|${cleanText}`)
       .digest('hex')
       .slice(0, 24);
 
@@ -307,14 +328,16 @@ export class TtsService {
       }
     }
 
-    // Dự phòng cuối cùng: Google TTS
+    // Dự phòng cuối cùng: Google TTS (dùng hash riêng để KHÔNG bao giờ ghi đè cache giọng Nam!)
     const googleBuffer = await this.tryGoogleTts(cleanText);
     if (googleBuffer) {
-      fs.writeFileSync(mp3Path, googleBuffer);
+      const gHash = crypto.createHash('sha256').update(`google|${cleanText}`).digest('hex').slice(0, 24);
+      const gPath = path.join(this.cacheDir, `${gHash}.mp3`);
+      fs.writeFileSync(gPath, googleBuffer);
       return {
-        audioId: hash,
-        filePath: mp3Path,
-        audioUrl: `/api/tts/${hash}.mp3`,
+        audioId: gHash,
+        filePath: gPath,
+        audioUrl: `/api/tts/${gHash}.mp3`,
         provider: 'google-tts',
       };
     }
