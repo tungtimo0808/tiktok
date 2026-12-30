@@ -2082,7 +2082,7 @@
     <!-- Kho lưu phần tử ẩn để giữ tương thích toàn bộ logic âm thanh & đồng bộ Socket.IO -->
     <div id="hiddenHostPark" style="display:none;" aria-hidden="true">
       <div id="hostPip" class="host-pip" aria-label="MC trực tiếp">
-        <canvas id="hostCanvas" class="host-canvas" width="320" height="360"></canvas>
+        <canvas id="hostCanvas" class="host-canvas" width="360" height="270"></canvas>
         <div class="host-cam-badge">
           <span class="host-cam-dot"></span>
           <span>TRỰC TIẾP</span>
@@ -3649,28 +3649,36 @@
         if (prof.ready && prof.img) {
           hostCtx.clearRect(0, 0, w, h);
 
+          // Giữ đúng tỷ lệ ảnh gốc (cover crop ưu tiên phần đầu & vai, không bao giờ bị bẹt mặt hay cắt trán)
+          const imgW = prof.img.naturalWidth || 768;
+          const imgH = prof.img.naturalHeight || 1024;
+          const drawScale = Math.max(w / imgW, h / imgH);
+          const drawW = imgW * drawScale;
+          const drawH = imgH * drawScale;
+          const offX = -drawW / 2;
+          const offY = -drawH * 0.42;
+
           // Nhịp thở tự nhiên + hơi gật đầu nhẹ khi đang nói
-          const breathY = Math.sin(t * 1.65) * 2.2;
+          const breathY = Math.sin(t * 1.65) * 2.0;
           const swayX = Math.sin(t * 0.85) * 1.8 + (talking ? Math.sin(t * 3.1) * 1.4 : 0);
           const tiltRad = (Math.sin(t * 0.72) * 0.55 + (talking ? Math.sin(t * 2.4) * 0.75 : 0)) * (Math.PI / 180);
           const nodY = talking ? Math.sin(t * 3.8) * 1.6 * smoothMouth : 0;
-          const scale = 1.055 + Math.sin(t * 1.65) * 0.004;
+          const scale = 1.045 + Math.sin(t * 1.65) * 0.004;
 
           hostCtx.save();
           hostCtx.translate(w / 2 + swayX, h / 2 + breathY + nodY);
           hostCtx.rotate(tiltRad);
           hostCtx.scale(scale, scale);
-          hostCtx.drawImage(prof.img, -w / 2, -h / 2, w, h);
+          hostCtx.drawImage(prof.img, offX, offY, drawW, drawH);
 
-          // Hiệu ứng mở miệng + hạ cằm nhẹ đồng bộ âm thanh thực tế
+          // Hiệu ứng mở miệng + hạ cằm nhẹ đồng bộ âm thanh thực tế (tọa độ khớp tuyệt đối theo drawW/drawH)
           const open = smoothMouth;
           if (open > 0.035) {
-            const mx = (prof.mouth.x - 0.5) * w;
-            const my = (prof.mouth.y - 0.5) * h;
-            const mw = prof.mouth.w * w;
-            const openPx = open * 9.5;
+            const mx = offX + prof.mouth.x * drawW;
+            const my = offY + prof.mouth.y * drawH;
+            const mw = prof.mouth.w * drawW;
+            const openPx = open * (drawH * 0.024);
 
-            // Khoang miệng tối tự nhiên + ánh răng nhẹ phía trên
             hostCtx.save();
             hostCtx.beginPath();
             hostCtx.ellipse(mx, my + openPx * 0.35, mw * (0.42 + open * 0.1), openPx * 0.62, 0, 0, Math.PI * 2);
@@ -3683,21 +3691,20 @@
 
             if (open > 0.24) {
               hostCtx.beginPath();
-              hostCtx.ellipse(mx, my + openPx * 0.05, mw * 0.28, Math.min(2.6, openPx * 0.22), 0, 0, Math.PI);
+              hostCtx.ellipse(mx, my + openPx * 0.05, mw * 0.28, Math.min(2.8, openPx * 0.22), 0, 0, Math.PI);
               hostCtx.fillStyle = `rgba(246, 238, 228, ${Math.min(0.78, open * 0.9)})`;
               hostCtx.fill();
             }
             hostCtx.restore();
 
-            // Dịch chuyển môi dưới & vùng cằm ảnh thật xuống theo biên độ giọng nói
-            const sx = (prof.mouth.x - prof.mouth.w * 0.62) * prof.img.naturalWidth;
-            const sy = prof.mouth.y * prof.img.naturalHeight;
-            const sw = prof.mouth.w * 1.24 * prof.img.naturalWidth;
-            const sh = prof.mouth.jawH * prof.img.naturalHeight;
+            const sx = (prof.mouth.x - prof.mouth.w * 0.62) * imgW;
+            const sy = prof.mouth.y * imgH;
+            const sw = prof.mouth.w * 1.24 * imgW;
+            const sh = prof.mouth.jawH * imgH;
             const dx = mx - mw * 0.62;
             const dy = my + openPx * 0.68;
             const dw = mw * 1.24;
-            const dh = prof.mouth.jawH * h;
+            const dh = prof.mouth.jawH * drawH;
 
             hostCtx.save();
             hostCtx.beginPath();
@@ -3707,20 +3714,19 @@
             hostCtx.restore();
           }
 
-          // Hiệu ứng chớp mắt tự nhiên khớp đúng màu da mí mắt ảnh thật
+          // Hiệu ứng chớp mắt tự nhiên khớp đúng màu da & vị trí mí mắt ảnh thật
           if (blinkVal > 0.05) {
             [prof.leftEye, prof.rightEye].forEach((eye) => {
-              const ex = (eye.x - 0.5) * w;
-              const ey = (eye.y - 0.5) * h;
-              const erx = eye.rx * w;
-              const ery = eye.ry * h * (0.3 + blinkVal * 1.15);
+              const ex = offX + eye.x * drawW;
+              const ey = offY + eye.y * drawH;
+              const erx = eye.rx * drawW;
+              const ery = eye.ry * drawH * (0.3 + blinkVal * 1.15);
               hostCtx.save();
               hostCtx.beginPath();
               hostCtx.ellipse(ex, ey, erx, ery, 0, 0, Math.PI * 2);
               hostCtx.fillStyle = prof.lidColor;
               hostCtx.globalAlpha = Math.min(0.96, blinkVal * 1.05);
               hostCtx.fill();
-              // Đường mi mắt mảnh khi nhắm
               hostCtx.beginPath();
               hostCtx.moveTo(ex - erx * 0.85, ey + ery * 0.25);
               hostCtx.quadraticCurveTo(ex, ey + ery * 0.55, ex + erx * 0.85, ey + ery * 0.2);
