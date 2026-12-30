@@ -302,7 +302,7 @@ app.post('/api/simulate/chat', (req, res) => {
     nickname,
     avatarUrl: '',
     comment,
-  });
+  }, { allowDuplicate: true });
 
   res.json({ success: true });
 });

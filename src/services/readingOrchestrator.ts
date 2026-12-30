@@ -139,7 +139,7 @@ export class ReadingOrchestrator extends EventEmitter {
     }
   }
 
-  public handleChat(chat: IncomingChatEvent): void {
+  public handleChat(chat: IncomingChatEvent, options?: { allowDuplicate?: boolean }): void {
     this.pushFeed({
       type: 'chat',
       uniqueId: chat.uniqueId,
@@ -162,16 +162,26 @@ export class ReadingOrchestrator extends EventEmitter {
     }
 
     const request = parsed.data;
-    // Compare parsed details before charging coins, even across reconnects.
-    const user = this.store.normalizeUserId(chat.uniqueId);
-    const summary = summarizeRequest(request);
-    const same = (item: QueueItem | LiveReadingPayload) =>
-      item.uniqueId === user && summarizeRequest(item.request) === summary;
-    if (this.queue.some(same) ||
-        (this.processingItem && same(this.processingItem)) ||
-        this.store.listRecentReadings(100).some(item =>
-          item.uniqueId === user && item.birthSummary === summary &&
-          Date.now() - item.createdAt < 600000)) return;
+    // Chống trừ xu trùng khi khách spam liên tục trên live thật; chế độ giả lập Dashboard (allowDuplicate) luôn cho test thoải mái.
+    if (!options?.allowDuplicate) {
+      const user = this.store.normalizeUserId(chat.uniqueId);
+      const summary = summarizeRequest(request);
+      const same = (item: QueueItem | LiveReadingPayload) =>
+        item.uniqueId === user && summarizeRequest(item.request) === summary;
+      if (this.queue.some(same) ||
+          (this.processingItem && same(this.processingItem)) ||
+          this.store.listRecentReadings(100).some(item =>
+            item.uniqueId === user && item.birthSummary === summary &&
+            Date.now() - item.createdAt < 90000)) {
+        this.pushFeed({
+          type: 'system',
+          uniqueId: chat.uniqueId,
+          nickname: chat.nickname,
+          text: `Bỏ qua bình luận trùng vừa xử lý của ${chat.nickname} (${summary}).`,
+        });
+        return;
+      }
+    }
     const consumed = this.store.consumeCoinsForReading(
       chat.uniqueId,
       this.config.minCoinsPerReading,
