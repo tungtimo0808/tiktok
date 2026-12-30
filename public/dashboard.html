@@ -294,6 +294,30 @@
           <button onclick="setHostAvatar('off')">Tắt MC</button>
         </div>
 
+        <div class="row" style="border-top:1px solid var(--border); padding-top:10px; flex-direction:column; align-items:stretch; gap:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span class="muted"><b>🎬 Video MC Nhép Miệng (Người Thật):</b> tự chạy khi MC nói, tự dừng khi nghỉ</span>
+            <span id="hostVideoStatus" class="muted" style="font-size:12px;">Đang kiểm tra...</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <select id="hvGender" style="width:auto; min-width:110px;">
+              <option value="male">👨 MC Nam</option>
+              <option value="female">👩 MC Nữ</option>
+            </select>
+            <select id="hvKind" style="width:auto; min-width:140px;">
+              <option value="talk">🗣️ Video Đang Nói</option>
+              <option value="idle">😌 Video Đứng Yên (tùy chọn)</option>
+            </select>
+            <input id="hvFileInput" type="file" accept="video/mp4,video/webm" style="max-width:230px; padding:6px;" />
+            <button class="gold" onclick="uploadHostVideoFile()">⬆️ Tải file lên</button>
+            <button onclick="deleteHostVideo()" style="background:#5c2222;">🗑️ Xóa video</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <input id="hvUrlInput" type="text" placeholder="Hoặc dán link video .mp4 / .webm trực tiếp trên mạng..." style="flex:1; min-width:240px;" />
+            <button class="green" onclick="loadHostVideoFromUrl()">🌐 Tải từ link &amp; Dùng ngay</button>
+          </div>
+        </div>
+
         <div class="row" style="border-top:1px solid var(--border); padding-top:10px;">
           <span class="muted">🎨 6 Mẫu Tranh Thủ Công (tự đổi mỗi lượt khách mới):</span>
           <button style="background:#15523f;" onclick="setOverlayTheme('jade')">🌿 Ngọc Bích</button>
@@ -636,6 +660,87 @@
         setMsg(`📹 Webcam MC góc màn hình: ${names[mode] || mode} (áp dụng ngay trên OBS)!`);
       }
     }
+
+    function renderHostVideoStatus(videos) {
+      const el = document.getElementById('hostVideoStatus');
+      if (!el || !videos) return;
+      const fmt = (g, label) => {
+        const parts = [];
+        if (videos[g]?.talk) parts.push('Nói ✅');
+        if (videos[g]?.idle) parts.push('Nghỉ ✅');
+        return `${label}: ${parts.length ? parts.join(', ') : 'Dùng ảnh mặc định'}`;
+      };
+      el.textContent = `${fmt('male', '👨 Nam')} | ${fmt('female', '👩 Nữ')}`;
+    }
+
+    async function refreshHostVideoStatus() {
+      try {
+        const res = await api('/api/host-video/list');
+        if (res.success && res.videos) renderHostVideoStatus(res.videos);
+      } catch {}
+    }
+
+    async function uploadHostVideoFile() {
+      const fileInput = document.getElementById('hvFileInput');
+      const gender = document.getElementById('hvGender').value;
+      const kind = document.getElementById('hvKind').value;
+      const file = fileInput?.files?.[0];
+      if (!file) {
+        setMsg('⚠️ Hãy chọn file video (.mp4 hoặc .webm) trước khi bấm Tải file lên.');
+        return;
+      }
+      setMsg(`⏳ Đang tải video ${file.name} lên server...`);
+      try {
+        const resp = await fetch(`/api/host-video/upload/${gender}/${kind}`, {
+          method: 'POST',
+          headers: { 'Content-Type': file.type || 'video/mp4' },
+          body: file,
+        });
+        const res = await resp.json();
+        if (res.success) {
+          renderHostVideoStatus(res.videos);
+          setMsg(`🎬 Đã cập nhật video MC ${gender === 'male' ? 'Nam' : 'Nữ'} (${kind === 'talk' ? 'Đang nói' : 'Đứng yên'}) thành công! Overlay đã tự áp dụng ngay.`);
+          fileInput.value = '';
+        } else {
+          setMsg(`❌ Lỗi tải video: ${res.error || 'Không xác định'}`);
+        }
+      } catch (e) {
+        setMsg(`❌ Lỗi upload video: ${e.message}`);
+      }
+    }
+
+    async function loadHostVideoFromUrl() {
+      const urlInput = document.getElementById('hvUrlInput');
+      const gender = document.getElementById('hvGender').value;
+      const kind = document.getElementById('hvKind').value;
+      const url = (urlInput?.value || '').trim();
+      if (!url) {
+        setMsg('⚠️ Hãy dán link video trực tiếp (.mp4 / .webm).');
+        return;
+      }
+      setMsg('⏳ Server đang tải video từ link trên mạng...');
+      const res = await api('/api/host-video/from-url', { gender, kind, url });
+      if (res.success) {
+        renderHostVideoStatus(res.videos);
+        setMsg(`🎬 Đã tải & áp dụng video MC ${gender === 'male' ? 'Nam' : 'Nữ'} ngay trên Overlay!`);
+        urlInput.value = '';
+      } else {
+        setMsg(`❌ Không tải được video: ${res.error || 'URL không hợp lệ'}`);
+      }
+    }
+
+    async function deleteHostVideo() {
+      const gender = document.getElementById('hvGender').value;
+      const kind = document.getElementById('hvKind').value;
+      const resp = await fetch(`/api/host-video/${gender}/${kind}`, { method: 'DELETE' });
+      const res = await resp.json();
+      if (res.success) {
+        renderHostVideoStatus(res.videos);
+        setMsg(`🗑️ Đã xóa video MC ${gender === 'male' ? 'Nam' : 'Nữ'} (${kind}).`);
+      }
+    }
+
+    refreshHostVideoStatus();
 
     let currentThemeVal = 'jade';
     async function setOverlayTheme(theme) {

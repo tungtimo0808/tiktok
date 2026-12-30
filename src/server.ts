@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import fs from 'node:fs';
 import http from 'node:http';
 import { execFile } from 'node:child_process';
 import path from 'node:path';
@@ -19,6 +20,31 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const DATA_DIR = path.join(ROOT_DIR, 'data');
+const HOST_VIDEOS_DIR = path.join(DATA_DIR, 'host_videos');
+fs.mkdirSync(HOST_VIDEOS_DIR, { recursive: true });
+
+function getHostVideoManifest() {
+  const result: Record<'male' | 'female', { talk: string | null; idle: string | null }> = {
+    male: { talk: null, idle: null },
+    female: { talk: null, idle: null },
+  };
+  for (const gender of ['male', 'female'] as const) {
+    for (const kind of ['talk', 'idle'] as const) {
+      for (const ext of ['mp4', 'webm']) {
+        const fname = `host_${gender}_${kind}.${ext}`;
+        const fpath = path.join(HOST_VIDEOS_DIR, fname);
+        if (fs.existsSync(fpath)) {
+          const stat = fs.statSync(fpath);
+          if (stat.size > 1024) {
+            result[gender][kind] = `/api/host-video/file/${fname}?v=${Math.floor(stat.mtimeMs)}`;
+            break;
+          }
+        }
+      }
+    }
+  }
+  return result;
+}
 
 const PORT = Number(process.env.PORT || 3456);
 
@@ -381,6 +407,110 @@ app.post('/api/tts/speak', async (req, res) => {
     return;
   }
   res.json({ success: true, audioUrl: result.audioUrl, provider: result.provider, voice });
+});
+
+// === API Video MC Người Thật (Upload file hoặc dán link MP4/WebM từ mạng để nhép miệng khi MC nói) ===
+app.get('/api/host-video/list', (_req, res) => {
+  res.json({ success: true, videos: getHostVideoManifest() });
+});
+
+app.get('/api/host-video/file/:fileName', (req, res) => {
+  const fname = path.basename(String(req.params.fileName || ''));
+  if (!/^host_(male|female)_(talk|idle)\.(mp4|webm)$/.test(fname)) {
+    res.status(400).json({ error: 'Tên file không hợp lệ' });
+    return;
+  }
+  const fpath = path.join(HOST_VIDEOS_DIR, fname);
+  if (!fs.existsSync(fpath)) {
+    res.status(404).json({ error: 'Không tìm thấy video MC' });
+    return;
+  }
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(fpath);
+});
+
+app.post(
+  '/api/host-video/upload/:gender/:kind',
+  express.raw({ type: ['video/*', 'application/octet-stream'], limit: '60mb' }),
+  (req, res) => {
+    const gender = req.params.gender === 'male' ? 'male' : req.params.gender === 'female' ? 'female' : null;
+    const kind = req.params.kind === 'talk' ? 'talk' : req.params.kind === 'idle' ? 'idle' : null;
+    if (!gender || !kind) {
+      res.status(400).json({ success: false, error: 'Tham số gender/kind không hợp lệ' });
+      return;
+    }
+    const buf = Buffer.isBuffer(req.body) ? req.body : null;
+    if (!buf || buf.length < 1024) {
+      res.status(400).json({ success: false, error: 'File video rỗng hoặc không hợp lệ' });
+      return;
+    }
+    const ctype = String(req.headers['content-type'] || '').toLowerCase();
+    const ext = ctype.includes('webm') ? 'webm' : 'mp4';
+    // Xóa file cũ khác đuôi nếu có
+    for (const oldExt of ['mp4', 'webm']) {
+      const oldPath = path.join(HOST_VIDEOS_DIR, `host_${gender}_${kind}.${oldExt}`);
+      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    }
+    const outPath = path.join(HOST_VIDEOS_DIR, `host_${gender}_${kind}.${ext}`);
+    fs.writeFileSync(outPath, buf);
+    const videos = getHostVideoManifest();
+    io.emit('host:video:updated', videos);
+    res.json({ success: true, videos, size: buf.length });
+  },
+);
+
+app.post('/api/host-video/from-url', async (req, res) => {
+  const gender = req.body?.gender === 'male' ? 'male' : req.body?.gender === 'female' ? 'female' : null;
+  const kind = req.body?.kind === 'talk' ? 'talk' : req.body?.kind === 'idle' ? 'idle' : null;
+  const rawUrl = String(req.body?.url || '').trim();
+  if (!gender || !kind || !/^https?:\/\//i.test(rawUrl)) {
+    res.status(400).json({ success: false, error: 'URL video không hợp lệ (cần http:// hoặc https://)' });
+    return;
+  }
+  try {
+    const resp = await fetch(rawUrl, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36' },
+      signal: AbortSignal.timeout(45_000),
+    });
+    if (!resp.ok) {
+      res.status(400).json({ success: false, error: `Không tải được video (HTTP ${resp.status})` });
+      return;
+    }
+    const ctype = (resp.headers.get('content-type') || '').toLowerCase();
+    const buf = Buffer.from(await resp.arrayBuffer());
+    if (buf.length < 4096 || buf.length > 60 * 1024 * 1024) {
+      res.status(400).json({ success: false, error: 'Kích thước video không hợp lệ (cần 4KB – 60MB)' });
+      return;
+    }
+    const ext = ctype.includes('webm') || rawUrl.toLowerCase().includes('.webm') ? 'webm' : 'mp4';
+    for (const oldExt of ['mp4', 'webm']) {
+      const oldPath = path.join(HOST_VIDEOS_DIR, `host_${gender}_${kind}.${oldExt}`);
+      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    }
+    const outPath = path.join(HOST_VIDEOS_DIR, `host_${gender}_${kind}.${ext}`);
+    fs.writeFileSync(outPath, buf);
+    const videos = getHostVideoManifest();
+    io.emit('host:video:updated', videos);
+    res.json({ success: true, videos, size: buf.length });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err instanceof Error ? err.message : 'Lỗi tải video' });
+  }
+});
+
+app.delete('/api/host-video/:gender/:kind', (req, res) => {
+  const gender = req.params.gender === 'male' ? 'male' : req.params.gender === 'female' ? 'female' : null;
+  const kind = req.params.kind === 'talk' ? 'talk' : req.params.kind === 'idle' ? 'idle' : null;
+  if (!gender || !kind) {
+    res.status(400).json({ success: false, error: 'Tham số không hợp lệ' });
+    return;
+  }
+  for (const ext of ['mp4', 'webm']) {
+    const fpath = path.join(HOST_VIDEOS_DIR, `host_${gender}_${kind}.${ext}`);
+    if (fs.existsSync(fpath)) fs.unlinkSync(fpath);
+  }
+  const videos = getHostVideoManifest();
+  io.emit('host:video:updated', videos);
+  res.json({ success: true, videos });
 });
 
 // Điều khiển hiệu ứng chống tĩnh & auto nói khi rảnh realtime
