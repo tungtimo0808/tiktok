@@ -917,18 +917,45 @@
       padding-top: 0.35cqw;
     }
 
-    /* === KHUNG WEBCAM MC NGƯỜI THẬT GÓC MÀN HÌNH (CHÂN THỰC STUDIO) === */
+    /* === KHUNG WEBCAM MC NGƯỜI THẬT NẰM NGAY GIỮA LÁ SỐ === */
+    .center-host-mount {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 0.35cqw;
+    }
+
     .host-pip {
       position: relative;
-      width: 22.5cqw;
-      flex-shrink: 0;
-      border-radius: 1.35cqw;
+      width: 100%;
+      height: 100%;
+      border-radius: 1.05cqw;
       overflow: hidden;
       background: #1b1714;
-      border: 0.2cqw solid rgba(184, 149, 88, 0.85);
-      box-shadow: 0 0.75cqw 2cqw rgba(22, 16, 10, 0.32), inset 0 0 0 0.1cqw rgba(255, 245, 214, 0.25);
+      border: 0.2cqw solid rgba(184, 149, 88, 0.9);
+      box-shadow: 0 0.55cqw 1.6cqw rgba(22, 16, 10, 0.32), inset 0 0 0 0.1cqw rgba(255, 245, 214, 0.28);
       display: flex;
       align-items: stretch;
+    }
+
+    .kd-host-wrap {
+      width: 24cqw;
+      height: 22cqw;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Khoảng trống phía dưới chỉ để màu nền chủ đề sạch sẽ cho chat TikTok Live */
+    .lower-backdrop {
+      flex: 1 1 auto;
+      min-height: 0;
+      pointer-events: none;
     }
 
     .stage.host-off .host-pip {
@@ -2049,95 +2076,35 @@
       <div id="mainBoard" style="flex:1;min-height:0;display:flex;flex-direction:column;"></div>
     </div>
 
-    <div class="reading-card">
-      <div class="reading-top">
-        <div class="reading-title-wrap">
-          <span class="reading-stamp">LUẬN</span>
-          <span id="readingTitle" class="reading-title-text">Luận Giải Trực Tiếp · tuvicuatoi.com</span>
-        </div>
-        <span id="speakingState" class="speaking-wave"></span>
-      </div>
-      <div class="reading-body-row">
-        <div id="readingText" class="reading-text">
-          Tặng quà tối thiểu <b id="minCoinsInline">1</b> xu rồi bình luận <b>15/08/1995 14h nam</b> (xem Tử Vi) hoặc <b>quẻ công việc tháng này</b> (gieo quẻ Kinh Dịch) để hệ thống lập lá số và đọc luận giải trực tiếp!
-        </div>
-        <div id="hostPip" class="host-pip" aria-label="MC trực tiếp">
-          <canvas id="hostCanvas" class="host-canvas" width="300" height="400"></canvas>
-          <div class="host-cam-badge">
-            <span class="host-cam-dot"></span>
-            <span>TRỰC TIẾP</span>
-          </div>
-          <div class="host-pip-footer">
-            <span id="hostNameLabel" class="host-name">MC Ngọc Linh</span>
-            <span id="hostMicMeter" class="host-mic-meter">
-              <span></span><span></span><span></span><span></span>
-            </span>
-          </div>
-        </div>
-      </div>
-      <div class="sub-palace-strip" id="subPalaceStrip">
-        <div class="sp-card">
-          <span class="sp-label" id="sp1Label">Phu Thê</span>
-          <span class="sp-value" id="sp1Value">Tình Duyên &amp; Gia Đạo</span>
-          <span class="sp-sub" id="sp1Sub">Luận chi tiết theo lá số</span>
-        </div>
-        <div class="sp-card">
-          <span class="sp-label" id="sp2Label">Phúc Đức</span>
-          <span class="sp-value" id="sp2Value">Phúc Phần &amp; Nội Tâm</span>
-          <span class="sp-sub" id="sp2Sub">Hậu vận &amp; quý nhân</span>
-        </div>
-        <div class="sp-card">
-          <span class="sp-label" id="sp3Label">Thiên Di · Thân</span>
-          <span class="sp-value" id="sp3Value">Xuất Hành &amp; Giao Tế</span>
-          <span class="sp-sub" id="sp3Sub">Cơ hội bên ngoài xã hội</span>
-        </div>
-      </div>
-      <div class="highlight-strip" id="highlightStrip">
-        <div class="hl-card">
-          <span class="hl-label" id="hl1Label">Chính Tinh Mệnh</span>
-          <span class="hl-value" id="hl1Value">Tử Vi Đẩu Số</span>
-          <span class="hl-sub" id="hl1Sub">An sao chuẩn cổ thư</span>
-        </div>
-        <div class="hl-card">
-          <span class="hl-label" id="hl2Label">Tài Lộc · Quan Lộc</span>
-          <span class="hl-value" id="hl2Value">12 Cung &amp; Kinh Dịch</span>
-          <span class="hl-sub" id="hl2Sub">Luận riêng từng đương số</span>
-        </div>
-        <div class="hl-card cta">
-          <span class="hl-label">✦ Bản Đầy Đủ 12 Cung</span>
-          <span class="hl-value">tuvicuatoi.com</span>
-          <span class="hl-sub">Xem Đại Vận · Chỉ Tay · Kinh Dịch</span>
-        </div>
-      </div>
-      <div class="recent-strip">
-        <span class="recent-tag">Vừa luận</span>
-        <div class="recent-items" id="recentItems">
-          <span class="recent-pill">Đang chờ lượt bình luận tiếp theo...</span>
-        </div>
-      </div>
-    </div>
+    <!-- Phần bên dưới chỉ để màu nền sạch sẽ cho phần bình luận trực tiếp của TikTok -->
+    <div class="lower-backdrop" aria-hidden="true"></div>
 
-    <div class="footer">
-      <div class="box">
-        <div class="box-head">
-          <span class="box-title">Cú pháp lên sóng</span>
-          <span class="coin-chip" id="coinChipBadge">🎁 ≥ <span id="minCoinsGuide">1</span> xu</span>
+    <!-- Kho lưu phần tử ẩn để giữ tương thích toàn bộ logic âm thanh & đồng bộ Socket.IO -->
+    <div id="hiddenHostPark" style="display:none;" aria-hidden="true">
+      <div id="hostPip" class="host-pip" aria-label="MC trực tiếp">
+        <canvas id="hostCanvas" class="host-canvas" width="320" height="360"></canvas>
+        <div class="host-cam-badge">
+          <span class="host-cam-dot"></span>
+          <span>TRỰC TIẾP</span>
         </div>
-        <div class="guide-line" id="guideLineText">Tự lưu số dư xu theo nick · Hỗ trợ cả Tử Vi &amp; Kinh Dịch:</div>
-        <div class="syntax-row">
-          <span class="syntax-pill">15/08/1995 14h nam</span>
-          <span class="syntax-pill">quẻ công việc tháng này</span>
+        <div class="host-pip-footer">
+          <span id="hostNameLabel" class="host-name">MC Ngọc Linh</span>
+          <span id="hostMicMeter" class="host-mic-meter">
+            <span></span><span></span><span></span><span></span>
+          </span>
         </div>
       </div>
-      <div class="box">
-        <div class="box-head">
-          <span class="box-title">Hàng đợi</span>
-          <span class="coin-chip"><span id="queueCount">0</span> lượt</span>
-        </div>
-        <ul class="queue-list" id="queueList">
-          <li><span>Chưa có người trong hàng đợi</span><span class="queue-xu">—</span></li>
-        </ul>
-      </div>
+      <span id="readingTitle"></span>
+      <span id="speakingState"></span>
+      <div id="readingText"><b id="minCoinsInline">1</b></div>
+      <span id="coinChipBadge"></span><span id="minCoinsGuide">1</span><span id="guideLineText"></span>
+      <span id="queueCount">0</span><ul id="queueList"></ul>
+      <div id="recentItems"></div>
+      <span id="hl1Label"></span><span id="hl1Value"></span><span id="hl1Sub"></span>
+      <span id="hl2Label"></span><span id="hl2Value"></span><span id="hl2Sub"></span>
+      <span id="sp1Label"></span><span id="sp1Value"></span><span id="sp1Sub"></span>
+      <span id="sp2Label"></span><span id="sp2Value"></span><span id="sp2Sub"></span>
+      <span id="sp3Label"></span><span id="sp3Value"></span><span id="sp3Sub"></span>
     </div>
   </div>
 
@@ -2283,7 +2250,20 @@
         .replace(/>/g, '&gt;');
     }
 
+    function mountHostPipInto(mountId) {
+      const pip = document.getElementById('hostPip');
+      const park = document.getElementById('hiddenHostPark');
+      if (!pip) return;
+      const target = mountId ? document.getElementById(mountId) : null;
+      if (target) {
+        target.appendChild(pip);
+      } else if (park && pip.parentElement !== park) {
+        park.appendChild(pip);
+      }
+    }
+
     function renderIdleGrid() {
+      mountHostPipInto(null);
       const cells = IDLE_PALACES.map((p) => {
         const pos = BRANCH_GRID_POS[p.branch];
         return `
@@ -2295,20 +2275,16 @@
       }).join('');
 
       const center = `
-        <div class="center-board">
-          <div class="cb-top">
+        <div class="center-board" style="padding:0.75cqw;gap:0.45cqw;">
+          <div class="cb-top" style="padding-bottom:0.35cqw;">
             <div class="cb-kicker">THIÊN BÀN TỬ VI · TUVICUATOI.COM</div>
-            <div class="cb-name">Tặng Xu &amp; Comment</div>
-            <div class="cb-birth">Hệ thống tự động lập lá số 12 cung &amp; đọc luận giải</div>
+            <div class="cb-name" style="font-size:1.75cqw;">Comment Ngày Sinh · Gieo Quẻ</div>
           </div>
-          <div class="cb-table">
-            <div class="cb-row"><span class="cb-label">Xem Tử Vi:</span><span class="cb-val red">15/08/1995 14h nam</span></div>
-            <div class="cb-row"><span class="cb-label">Gieo Quẻ:</span><span class="cb-val jade">quẻ công việc tháng này</span></div>
-            <div class="cb-row"><span class="cb-label">Website:</span><span class="cb-val">tuvicuatoi.com</span></div>
-          </div>
+          <div id="centerHostMount" class="center-host-mount"></div>
         </div>
       `;
       mainBoard.innerHTML = `<div class="chart-grid">${cells}${center}</div>`;
+      mountHostPipInto('centerHostMount');
     }
 
     function showGiftToast(msg) {
@@ -2362,50 +2338,22 @@
       const namXemStr = chart.namXem || String(viewingYear);
       const ageStr = birthYear && !/tuổi/i.test(namXemStr) ? ` • ${viewingYear - birthYear + 1} tuổi` : '';
 
+      mountHostPipInto(null);
       const centerHtml = `
-        <div class="center-board">
-          <div class="cb-top">
-            <div class="cb-kicker">THIÊN BÀN TỬ VI</div>
-            <div class="cb-name">${escapeHtml(payload.nickname)}</div>
-            <div class="cb-birth">
-              Sinh: ${escapeHtml(chart.solarDate || '')} (${escapeHtml(chart.lunarDate || '')}) • ${escapeHtml(req.hourLabel || chart.solarTime || '')}<br/>
-              Năm xem: ${escapeHtml(namXemStr)}${ageStr}
+        <div class="center-board" style="padding:0.65cqw;gap:0.4cqw;">
+          <div class="cb-top" style="padding-bottom:0.32cqw;">
+            <div class="cb-name" style="font-size:1.85cqw;">${escapeHtml(payload.nickname)}</div>
+            <div class="cb-birth" style="font-size:1.08cqw;line-height:1.3;">
+              ${escapeHtml(chart.solarDate || '')} • ${escapeHtml(req.hourLabel || chart.solarTime || '')} • ${escapeHtml(chart.amDuong || req.gender)}<br/>
+              <b style="color:#9a1b1f">${escapeHtml(chart.menh || '')}</b> · ${escapeHtml(chart.cuc || '')}
             </div>
           </div>
-          <div class="cb-table">
-            <div class="cb-row">
-              <span class="cb-label">Âm Dương:</span>
-              <span class="cb-val">${escapeHtml(chart.amDuong || req.gender)}${chart.amDuongThuanLy ? ` <span class="red">(${escapeHtml(chart.amDuongThuanLy)})</span>` : ''}</span>
-            </div>
-            <div class="cb-row">
-              <span class="cb-label">Bản mệnh:</span>
-              <span class="cb-val">${escapeHtml(chart.menh || '')}</span>
-            </div>
-            <div class="cb-row">
-              <span class="cb-label">Cục số:</span>
-              <span class="cb-val">${escapeHtml(chart.cuc || '')}${chart.menhCucBinhHoa ? ` <span class="jade">(${escapeHtml(chart.menhCucBinhHoa)})</span>` : ''}</span>
-            </div>
-            <div class="cb-row">
-              <span class="cb-label">Chủ Mệnh:</span>
-              <span class="cb-val">${escapeHtml(chart.chuMenh || '—')}</span>
-            </div>
-            <div class="cb-row">
-              <span class="cb-label">Chủ Thân:</span>
-              <span class="cb-val">${escapeHtml(chart.chuThan || '—')}</span>
-            </div>
-            <div class="cb-row">
-              <span class="cb-label">THÂN:</span>
-              <span class="cb-val red">${escapeHtml((chart.thanCu || '').replace(/^Thân cư\s*/i, '') || '—')}</span>
-            </div>
-            <div class="cb-row">
-              <span class="cb-label">Cân lượng:</span>
-              <span class="cb-val red">${escapeHtml(chart.canLuong || '—')}</span>
-            </div>
-          </div>
+          <div id="centerHostMount" class="center-host-mount"></div>
         </div>
       `;
 
       mainBoard.innerHTML = `<div class="chart-grid">${cardsHtml}${centerHtml}</div>`;
+      mountHostPipInto('centerHostMount');
     }
 
     function renderHexLinesHtml(linesArr, movingLinesSet, isTransformed) {
@@ -2443,6 +2391,7 @@
         ? ` · Thể (${kd.tiYong.tiElement}) / Dụng (${kd.tiYong.yongElement}): <b>${escapeHtml(kd.tiYong.benStage.fortune)}</b>`
         : '';
 
+      mountHostPipInto(null);
       mainBoard.innerHTML = `
         <div class="kd-board">
           <div class="kd-header">
@@ -2450,7 +2399,7 @@
             <div class="kd-question">“${escapeHtml(req.question)}”</div>
           </div>
 
-          <div class="kd-hex-row">
+          <div class="kd-hex-row" style="gap:1.4cqw;">
             <div class="kd-hex-card primary">
               <div class="kd-tag">Bản Quái (#${ben.id})</div>
               ${renderHexLinesHtml(linesArr, movingSet, false)}
@@ -2458,7 +2407,7 @@
               <div class="kd-hex-sub">${escapeHtml(ben.pureVietnameseName)}</div>
             </div>
 
-            <div class="kd-arrow">${bian ? '➜' : '☯'}</div>
+            <div class="kd-host-wrap" id="kdHostMount"></div>
 
             <div class="kd-hex-card">
               <div class="kd-tag">${bian ? `Biến Quái (#${bian.id})` : (ho ? `Hỗ Quái (#${ho.id})` : 'Hỗ Quái')}</div>
@@ -2475,6 +2424,7 @@
           </div>
         </div>
       `;
+      mountHostPipInto('kdHostMount');
     }
 
     function setSpeakingUI(active, label) {
@@ -2670,6 +2620,7 @@
 
     function playKinhDichCastingRitual(payload, isModeSwitch) {
       clearCastRitualTimers();
+      mountHostPipInto(null);
       lastCastAnimatedId = payload.queueId;
       const kd = payload.kinhDich;
       const linesArr = kd?.casting?.lines || [7, 8, 7, 8, 9, 7];
