@@ -773,8 +773,8 @@
       overflow: hidden;
       flex: 1;
       font-weight: 500;
-      display: flex;
-      align-items: center;
+      display: block;
+      padding-top: 0.45cqw;
     }
 
     /* Dải 3 thẻ phụ (Phu Thê · Phúc Đức · Thiên Di) lấp đầy gọn khung luận */
@@ -1987,13 +1987,17 @@
       if (fxLevel !== 'off') burstParticles(kind || 'reading', 22);
     }
 
+    let danmakuLane = 0;
     function spawnDanmaku(text, variant) {
       if (!danmakuLayer || fxLevel === 'off') return;
       const pill = document.createElement('div');
       pill.className = `danmaku-pill ${variant ? 'is-' + variant : ''}`;
       pill.textContent = text;
-      const leftPct = 6 + Math.random() * 18;
+      const lane = danmakuLane % 3;
+      danmakuLane++;
+      const leftPct = 6 + lane * 8 + Math.random() * 5;
       pill.style.left = `${leftPct}%`;
+      pill.style.bottom = `${11 + lane * 5.2}%`;
       danmakuLayer.appendChild(pill);
       while (danmakuLayer.children.length > 7) {
         danmakuLayer.removeChild(danmakuLayer.firstChild);
