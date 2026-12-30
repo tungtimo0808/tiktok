@@ -214,6 +214,7 @@ export interface RuntimeConfig {
   autoPlay: boolean;
   idleReminderSeconds: number;
   fxLevel: 'off' | 'normal' | 'vivid';
+  hostAvatar: 'auto' | 'female' | 'male' | 'off';
 }
 
 export interface TikTokConnectionStatus {

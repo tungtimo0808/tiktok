@@ -766,15 +766,119 @@
       50% { height: 1.4cqw; }
     }
 
+    .reading-body-row {
+      display: flex;
+      gap: 1.45cqw;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
     .reading-text {
-      font-size: 2.28cqw;
-      line-height: 1.5;
+      font-size: 2.02cqw;
+      line-height: 1.46;
       color: #21170f;
       overflow: hidden;
       flex: 1;
+      min-width: 0;
       font-weight: 500;
       display: block;
-      padding-top: 0.45cqw;
+      padding-top: 0.35cqw;
+    }
+
+    /* === KHUNG WEBCAM MC NGƯỜI THẬT GÓC MÀN HÌNH (CHÂN THỰC STUDIO) === */
+    .host-pip {
+      position: relative;
+      width: 22.5cqw;
+      flex-shrink: 0;
+      border-radius: 1.35cqw;
+      overflow: hidden;
+      background: #1b1714;
+      border: 0.2cqw solid rgba(184, 149, 88, 0.85);
+      box-shadow: 0 0.75cqw 2cqw rgba(22, 16, 10, 0.32), inset 0 0 0 0.1cqw rgba(255, 245, 214, 0.25);
+      display: flex;
+      align-items: stretch;
+    }
+
+    .stage.host-off .host-pip {
+      display: none !important;
+    }
+
+    .host-pip.is-talking {
+      border-color: #d6a447;
+      box-shadow: 0 0.75cqw 2.2cqw rgba(22, 16, 10, 0.35), 0 0 1.4cqw rgba(40, 167, 106, 0.38);
+    }
+
+    .host-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .host-cam-badge {
+      position: absolute;
+      top: 0.65cqw;
+      left: 0.65cqw;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42cqw;
+      padding: 0.22cqw 0.68cqw;
+      border-radius: 999px;
+      background: rgba(18, 18, 18, 0.68);
+      backdrop-filter: blur(4px);
+      color: #f7f4ec;
+      font-size: 1.02cqw;
+      font-weight: 700;
+      letter-spacing: 0.03cqw;
+    }
+
+    .host-cam-dot {
+      width: 0.62cqw;
+      height: 0.62cqw;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 0.5cqw #ef4444;
+      animation: pulse 1.6s infinite;
+    }
+
+    .host-pip-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 1.4cqw 0.85cqw 0.6cqw;
+      background: linear-gradient(180deg, transparent 0%, rgba(12, 12, 12, 0.84) 72%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5cqw;
+      color: #fffdf8;
+    }
+
+    .host-name {
+      font-size: 1.15cqw;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 0.1cqw 0.3cqw rgba(0, 0, 0, 0.7);
+    }
+
+    .host-mic-meter {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 0.22cqw;
+      height: 1.3cqw;
+      flex-shrink: 0;
+    }
+
+    .host-mic-meter span {
+      width: 0.28cqw;
+      height: 0.35cqw;
+      border-radius: 0.15cqw;
+      background: #4ade80;
+      transition: height 0.08s ease;
     }
 
     /* Dải 3 thẻ phụ (Phu Thê · Phúc Đức · Thiên Di) lấp đầy gọn khung luận */
@@ -1404,8 +1508,23 @@
         </div>
         <span id="speakingState" class="speaking-wave"></span>
       </div>
-      <div id="readingText" class="reading-text">
-        Tặng quà tối thiểu <b id="minCoinsInline">1</b> xu rồi bình luận <b>15/08/1995 14h nam</b> (xem Tử Vi) hoặc <b>quẻ công việc tháng này</b> (gieo quẻ Kinh Dịch) để hệ thống lập lá số và đọc luận giải trực tiếp!
+      <div class="reading-body-row">
+        <div id="readingText" class="reading-text">
+          Tặng quà tối thiểu <b id="minCoinsInline">1</b> xu rồi bình luận <b>15/08/1995 14h nam</b> (xem Tử Vi) hoặc <b>quẻ công việc tháng này</b> (gieo quẻ Kinh Dịch) để hệ thống lập lá số và đọc luận giải trực tiếp!
+        </div>
+        <div id="hostPip" class="host-pip" aria-label="MC trực tiếp">
+          <canvas id="hostCanvas" class="host-canvas" width="300" height="400"></canvas>
+          <div class="host-cam-badge">
+            <span class="host-cam-dot"></span>
+            <span>TRỰC TIẾP</span>
+          </div>
+          <div class="host-pip-footer">
+            <span id="hostNameLabel" class="host-name">MC Ngọc Linh</span>
+            <span id="hostMicMeter" class="host-mic-meter">
+              <span></span><span></span><span></span><span></span>
+            </span>
+          </div>
+        </div>
       </div>
       <div class="sub-palace-strip" id="subPalaceStrip">
         <div class="sp-card">
@@ -2045,6 +2164,14 @@
         if (snap.config.fxLevel) {
           applyFxLevel(snap.config.fxLevel);
         }
+        if (snap.config.ttsVoice) {
+          currentVoiceSetting = snap.config.ttsVoice;
+        }
+        if (snap.config.hostAvatar) {
+          applyHostAvatar(snap.config.hostAvatar, currentVoiceSetting);
+        } else {
+          applyHostAvatar(hostAvatarMode, currentVoiceSetting);
+        }
       }
       if (snap.tiktok) {
         if (snap.tiktok.state === 'connected') {
@@ -2135,6 +2262,8 @@
         scheduleReminder();
       }
       if (cfg.fxLevel) applyFxLevel(cfg.fxLevel);
+      if (cfg.ttsVoice) currentVoiceSetting = cfg.ttsVoice;
+      if (cfg.hostAvatar) applyHostAvatar(cfg.hostAvatar, currentVoiceSetting);
       if (cfg.action === 'bloom') {
         triggerLotusBloom('🌸 KHAI MỞ LÁ SỐ TỬ VI · TUVICUATOI.COM 🌸');
         spawnDanmaku('🌸 Hoa Sen Khai Mệnh — Comment ngày sinh để lên sóng ngay!', 'reading');
@@ -2630,6 +2759,270 @@
     initAmbientParticles();
     window.addEventListener('resize', resizeFxCanvas);
     requestAnimationFrame(renderFxFrame);
+
+    // === ENGINE MC NGƯỜI THẬT (WEBCAM PIP): NHÉP MIỆNG THEO SÓNG ÂM + CHỚP MẮT + CỬ ĐỘNG ĐẦU TỰ NHIÊN ===
+    const hostPipEl = document.getElementById('hostPip');
+    const hostCanvas = document.getElementById('hostCanvas');
+    const hostNameLabel = document.getElementById('hostNameLabel');
+    const hostMicBars = Array.from(document.querySelectorAll('#hostMicMeter span'));
+    const hostCtx = hostCanvas ? hostCanvas.getContext('2d') : null;
+
+    let hostAvatarMode = 'auto';
+    let currentVoiceSetting = 'vieneu:Ngọc Linh';
+    let activeHostGender = 'female';
+
+    const HOST_PROFILES = {
+      female: {
+        src: '/assets/host_female.jpg',
+        name: 'MC Ngọc Linh',
+        leftEye: { x: 0.405, y: 0.318, rx: 0.048, ry: 0.015 },
+        rightEye: { x: 0.588, y: 0.315, rx: 0.048, ry: 0.015 },
+        mouth: { x: 0.500, y: 0.453, w: 0.145, jawH: 0.088 },
+        lidColor: '#c99b80',
+        img: null,
+        ready: false,
+      },
+      male: {
+        src: '/assets/host_male.jpg',
+        name: 'MC Thiện Minh',
+        leftEye: { x: 0.408, y: 0.355, rx: 0.046, ry: 0.014 },
+        rightEye: { x: 0.585, y: 0.355, rx: 0.046, ry: 0.014 },
+        mouth: { x: 0.495, y: 0.495, w: 0.152, jawH: 0.090 },
+        lidColor: '#c39478',
+        img: null,
+        ready: false,
+      },
+    };
+
+    function sampleSkinTone(img, nx, ny, fallback) {
+      try {
+        const tmp = document.createElement('canvas');
+        tmp.width = 64;
+        tmp.height = 85;
+        const tctx = tmp.getContext('2d');
+        tctx.drawImage(img, 0, 0, 64, 85);
+        const px = tctx.getImageData(Math.round(nx * 64), Math.round(ny * 85), 1, 1).data;
+        if (px && px[3] > 200) return `rgb(${px[0]}, ${px[1]}, ${px[2]})`;
+      } catch {}
+      return fallback;
+    }
+
+    Object.entries(HOST_PROFILES).forEach(([, prof]) => {
+      const img = new Image();
+      img.onload = () => {
+        prof.img = img;
+        prof.ready = true;
+        prof.lidColor = sampleSkinTone(img, prof.leftEye.x, prof.leftEye.y - 0.028, prof.lidColor);
+      };
+      img.src = prof.src;
+    });
+
+    function isMaleVoiceName(v) {
+      return /NamMinh|Thiện Minh|Thiền Tâm Đức|Hải Đăng|Quang Sơn|Minh Đức|Phạm Tuyên|Thái Sơn|Xuân Vĩnh|Thanh Bình|Minh Triết|Đức Trí|Adam|Quốc Tuấn|\bmale\b/i.test(String(v || ''));
+    }
+
+    function applyHostAvatar(mode, voiceStr) {
+      hostAvatarMode = (mode === 'female' || mode === 'male' || mode === 'off') ? mode : 'auto';
+      if (overlayStage) overlayStage.classList.toggle('host-off', hostAvatarMode === 'off');
+      if (hostAvatarMode === 'off') return;
+      activeHostGender = hostAvatarMode === 'auto'
+        ? (isMaleVoiceName(voiceStr) ? 'male' : 'female')
+        : hostAvatarMode;
+      if (hostNameLabel) hostNameLabel.textContent = HOST_PROFILES[activeHostGender].name;
+    }
+
+    // Kết nối Web Audio API AnalyserNode để đo âm lượng giọng nói thật cho nhép miệng siêu khớp
+    let audioCtx = null;
+    let analyser = null;
+    let analyserData = null;
+    const wiredAudios = new WeakSet();
+
+    function ensureAudioAnalyser(el) {
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.55;
+          analyserData = new Uint8Array(analyser.frequencyBinCount);
+          analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (el && !wiredAudios.has(el)) {
+          const src = audioCtx.createMediaElementSource(el);
+          src.connect(analyser);
+          wiredAudios.add(el);
+        }
+      } catch {
+        // Fallback sang mô phỏng nhịp âm tiếng Việt mượt nếu trình duyệt chặn MediaElementSource
+      }
+    }
+
+    audioEl.addEventListener('play', () => ensureAudioAnalyser(audioEl));
+    reminder.addEventListener('play', () => ensureAudioAnalyser(reminder));
+
+    let smoothMouth = 0;
+    let nextBlinkAt = performance.now() + 2600;
+    let blinkProgress = 0;
+    let isBlinking = false;
+
+    function getSpeakingEnergy(nowSec) {
+      const audioPlaying = (!audioEl.paused && !audioEl.ended) || (!reminder.paused && !reminder.ended);
+      const uiSpeaking = Boolean(speakingState && speakingState.textContent && /Đang đọc|Đang hướng dẫn/i.test(speakingState.textContent));
+      if (!audioPlaying && !uiSpeaking) return 0;
+
+      if (analyser && analyserData && audioPlaying) {
+        analyser.getByteTimeDomainData(analyserData);
+        let sum = 0;
+        for (let i = 0; i < analyserData.length; i++) {
+          const d = (analyserData[i] - 128) / 128;
+          sum += d * d;
+        }
+        const rms = Math.sqrt(sum / analyserData.length);
+        if (rms > 0.008) {
+          return Math.min(1, rms * 5.8);
+        }
+      }
+      // Nhịp nói tiếng Việt tự nhiên (4-6 âm tiết/giây có ngừng nghỉ giữa câu)
+      const pauseGate = Math.sin(nowSec * 1.15) > -0.62 ? 1 : 0.08;
+      const syllable = Math.abs(Math.sin(nowSec * 11.5) * 0.65 + Math.sin(nowSec * 17.8) * 0.35);
+      return Math.min(0.95, syllable * pauseGate);
+    }
+
+    function renderHostFrame(nowMs) {
+      if (hostCtx && hostCanvas && hostAvatarMode !== 'off') {
+        const prof = HOST_PROFILES[activeHostGender] || HOST_PROFILES.female;
+        const w = hostCanvas.width;
+        const h = hostCanvas.height;
+        const t = nowMs / 1000;
+
+        const targetEnergy = getSpeakingEnergy(t);
+        smoothMouth += (targetEnergy - smoothMouth) * 0.34;
+        const talking = smoothMouth > 0.05;
+
+        if (hostPipEl) hostPipEl.classList.toggle('is-talking', talking);
+
+        // Cập nhật thanh mic VU meter chân thực
+        for (let i = 0; i < hostMicBars.length; i++) {
+          const wave = talking
+            ? 0.3 + Math.min(1, smoothMouth * (0.7 + 0.5 * Math.abs(Math.sin(t * 14 + i * 1.4))))
+            : 0.22;
+          hostMicBars[i].style.height = `${(wave * 1.25).toFixed(2)}cqw`;
+          hostMicBars[i].style.background = talking ? '#4ade80' : '#94a3b8';
+        }
+
+        // Chu kỳ chớp mắt tự nhiên (2.8s - 5.2s)
+        if (!isBlinking && nowMs >= nextBlinkAt) {
+          isBlinking = true;
+          blinkProgress = 0;
+        }
+        let blinkVal = 0;
+        if (isBlinking) {
+          blinkProgress += 0.14;
+          blinkVal = Math.sin(Math.min(Math.PI, blinkProgress * Math.PI));
+          if (blinkProgress >= 1) {
+            isBlinking = false;
+            nextBlinkAt = nowMs + 2800 + Math.random() * 2600;
+          }
+        }
+
+        if (prof.ready && prof.img) {
+          hostCtx.clearRect(0, 0, w, h);
+
+          // Nhịp thở tự nhiên + hơi gật đầu nhẹ khi đang nói
+          const breathY = Math.sin(t * 1.65) * 2.2;
+          const swayX = Math.sin(t * 0.85) * 1.8 + (talking ? Math.sin(t * 3.1) * 1.4 : 0);
+          const tiltRad = (Math.sin(t * 0.72) * 0.55 + (talking ? Math.sin(t * 2.4) * 0.75 : 0)) * (Math.PI / 180);
+          const nodY = talking ? Math.sin(t * 3.8) * 1.6 * smoothMouth : 0;
+          const scale = 1.055 + Math.sin(t * 1.65) * 0.004;
+
+          hostCtx.save();
+          hostCtx.translate(w / 2 + swayX, h / 2 + breathY + nodY);
+          hostCtx.rotate(tiltRad);
+          hostCtx.scale(scale, scale);
+          hostCtx.drawImage(prof.img, -w / 2, -h / 2, w, h);
+
+          // Hiệu ứng mở miệng + hạ cằm nhẹ đồng bộ âm thanh thực tế
+          const open = smoothMouth;
+          if (open > 0.035) {
+            const mx = (prof.mouth.x - 0.5) * w;
+            const my = (prof.mouth.y - 0.5) * h;
+            const mw = prof.mouth.w * w;
+            const openPx = open * 9.5;
+
+            // Khoang miệng tối tự nhiên + ánh răng nhẹ phía trên
+            hostCtx.save();
+            hostCtx.beginPath();
+            hostCtx.ellipse(mx, my + openPx * 0.35, mw * (0.42 + open * 0.1), openPx * 0.62, 0, 0, Math.PI * 2);
+            const mouthGrad = hostCtx.createRadialGradient(mx, my + openPx * 0.2, 1, mx, my + openPx * 0.35, mw * 0.5);
+            mouthGrad.addColorStop(0, 'rgba(46, 16, 18, 0.92)');
+            mouthGrad.addColorStop(0.75, 'rgba(72, 26, 28, 0.85)');
+            mouthGrad.addColorStop(1, 'rgba(110, 52, 48, 0.15)');
+            hostCtx.fillStyle = mouthGrad;
+            hostCtx.fill();
+
+            if (open > 0.24) {
+              hostCtx.beginPath();
+              hostCtx.ellipse(mx, my + openPx * 0.05, mw * 0.28, Math.min(2.6, openPx * 0.22), 0, 0, Math.PI);
+              hostCtx.fillStyle = `rgba(246, 238, 228, ${Math.min(0.78, open * 0.9)})`;
+              hostCtx.fill();
+            }
+            hostCtx.restore();
+
+            // Dịch chuyển môi dưới & vùng cằm ảnh thật xuống theo biên độ giọng nói
+            const sx = (prof.mouth.x - prof.mouth.w * 0.62) * prof.img.naturalWidth;
+            const sy = prof.mouth.y * prof.img.naturalHeight;
+            const sw = prof.mouth.w * 1.24 * prof.img.naturalWidth;
+            const sh = prof.mouth.jawH * prof.img.naturalHeight;
+            const dx = mx - mw * 0.62;
+            const dy = my + openPx * 0.68;
+            const dw = mw * 1.24;
+            const dh = prof.mouth.jawH * h;
+
+            hostCtx.save();
+            hostCtx.beginPath();
+            hostCtx.ellipse(mx, dy + dh * 0.34, dw * 0.52, dh * 0.48, 0, 0, Math.PI * 2);
+            hostCtx.clip();
+            hostCtx.drawImage(prof.img, sx, sy, sw, sh, dx, dy, dw, dh);
+            hostCtx.restore();
+          }
+
+          // Hiệu ứng chớp mắt tự nhiên khớp đúng màu da mí mắt ảnh thật
+          if (blinkVal > 0.05) {
+            [prof.leftEye, prof.rightEye].forEach((eye) => {
+              const ex = (eye.x - 0.5) * w;
+              const ey = (eye.y - 0.5) * h;
+              const erx = eye.rx * w;
+              const ery = eye.ry * h * (0.3 + blinkVal * 1.15);
+              hostCtx.save();
+              hostCtx.beginPath();
+              hostCtx.ellipse(ex, ey, erx, ery, 0, 0, Math.PI * 2);
+              hostCtx.fillStyle = prof.lidColor;
+              hostCtx.globalAlpha = Math.min(0.96, blinkVal * 1.05);
+              hostCtx.fill();
+              // Đường mi mắt mảnh khi nhắm
+              hostCtx.beginPath();
+              hostCtx.moveTo(ex - erx * 0.85, ey + ery * 0.25);
+              hostCtx.quadraticCurveTo(ex, ey + ery * 0.55, ex + erx * 0.85, ey + ery * 0.2);
+              hostCtx.strokeStyle = 'rgba(42, 26, 20, 0.72)';
+              hostCtx.lineWidth = 1.6;
+              hostCtx.stroke();
+              hostCtx.restore();
+            });
+          }
+
+          hostCtx.restore();
+        }
+      }
+      requestAnimationFrame(renderHostFrame);
+    }
+
+    applyHostAvatar('auto', currentVoiceSetting);
+    requestAnimationFrame(renderHostFrame);
   </script>
 </body>
 </html>

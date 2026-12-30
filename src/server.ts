@@ -32,6 +32,7 @@ const initialConfig: RuntimeConfig = {
   autoPlay: true,
   idleReminderSeconds: Math.max(0, Number(process.env.IDLE_REMINDER_SECONDS ?? 10)),
   fxLevel: (process.env.FX_LEVEL === 'off' || process.env.FX_LEVEL === 'normal' ? process.env.FX_LEVEL : 'vivid'),
+  hostAvatar: 'auto',
 };
 
 const store = new LedgerStore(path.join(DATA_DIR, 'tiktok_tuvi.sqlite'));
@@ -336,17 +337,23 @@ app.post('/api/overlay/fx', (req, res) => {
   if (body.fxLevel === 'off' || body.fxLevel === 'normal' || body.fxLevel === 'vivid') {
     patch.fxLevel = body.fxLevel;
   }
+  if (body.hostAvatar === 'auto' || body.hostAvatar === 'female' || body.hostAvatar === 'male' || body.hostAvatar === 'off') {
+    patch.hostAvatar = body.hostAvatar;
+  }
   const updated = Object.keys(patch).length > 0 ? orchestrator.updateConfig(patch) : orchestrator.getConfig();
   const action = typeof body.action === 'string' ? body.action : undefined;
   io.emit('overlay:fx', {
     idleReminderSeconds: updated.idleReminderSeconds,
     fxLevel: updated.fxLevel,
+    hostAvatar: updated.hostAvatar,
+    ttsVoice: updated.ttsVoice,
     ...(action ? { action } : {}),
   });
   res.json({
     success: true,
     idleReminderSeconds: updated.idleReminderSeconds,
     fxLevel: updated.fxLevel,
+    hostAvatar: updated.hostAvatar,
     action: action || null,
   });
 });

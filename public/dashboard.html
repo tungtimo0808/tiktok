@@ -285,6 +285,14 @@
           <button onclick="triggerOverlayAction('bloom')">🌸 Hoa Khai Mệnh</button>
           <button onclick="triggerOverlayAction('celebrate')">🎆 Pháo Hoa VIP</button>
         </div>
+
+        <div class="row">
+          <span class="muted">Webcam MC góc màn hình:</span>
+          <button class="green" onclick="setHostAvatar('auto')">🤖 Tự theo giọng</button>
+          <button onclick="setHostAvatar('female')">👩 MC Nữ</button>
+          <button onclick="setHostAvatar('male')">👨 MC Nam</button>
+          <button onclick="setHostAvatar('off')">Tắt MC</button>
+        </div>
         <div id="configMsg" class="notice"></div>
       </div>
 
@@ -590,6 +598,14 @@
       if (res.success) {
         const names = { vivid: 'Rực rỡ 🌟', normal: 'Đẹp chuẩn ✨', off: 'Tắt' };
         setMsg(`✨ Đã chuyển hiệu ứng chuyển động OBS sang chế độ: ${names[level] || level}`);
+      }
+    }
+
+    async function setHostAvatar(mode) {
+      const res = await api('/api/overlay/fx', { hostAvatar: mode });
+      if (res.success) {
+        const names = { auto: 'Tự đổi theo giọng Nam/Nữ', female: 'MC Nữ', male: 'MC Nam', off: 'Đã tắt' };
+        setMsg(`📹 Webcam MC góc màn hình: ${names[mode] || mode} (áp dụng ngay trên OBS)!`);
       }
     }
 
