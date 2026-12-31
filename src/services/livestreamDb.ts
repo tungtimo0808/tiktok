@@ -43,7 +43,7 @@ export interface StarSpokenProfile {
   caution: string;
 }
 
-const SCHEMA_VERSION = '6';
+const SCHEMA_VERSION = '7';
 
 const SUPPORTED_PALACES = new Set([
   'Mệnh',
@@ -75,7 +75,13 @@ export function normalizeStarKey(name: string): string {
  * Chuyển văn phong sách tử vi sang văn nói livestream: ngắn gọn, đời thường, mượt tai khi TTS đọc.
  */
 export function toLivestreamSpoken(raw: string): string {
-  let text = String(raw || '')
+  // Loại bỏ các câu định nghĩa sách vở kiểu "Trong khoa Tử Vi, Thiên Lương là sao..."
+  const filteredRaw = String(raw || '')
+    .split(/(?<=[.!?])\s+/)
+    .filter((s) => !/^\s*(?:Trong\s+khoa\s+Tử\s+Vi|Trong\s+Tử\s+Vi|Theo\s+khoa\s+Tử\s+Vi|Sao\s+\S+\s+(?:là|thuộc)\s+(?:chính\s+tinh|phụ\s+tinh|hành))/i.test(s))
+    .join(' ');
+
+  let text = filteredRaw
     .replace(/\(Mở khóa bằng Xu[^)]*\)/gi, '')
     .replace(/Mở khóa bằng Xu[^.!?\n]*[.!?]?/gi, '')
     .replace(/[#*_`>~•▪►]+/g, ' ')
@@ -148,11 +154,12 @@ export function toLivestreamSpoken(raw: string): string {
     .replace(/\bcốt cách\b/gi, 'khí chất')
     .replace(/\bnhững khái niệm sách vở xa xôi\b/gi, 'lý thuyết khô khan')
     .replace(/\blá số của bạn\b/gi, 'bạn')
-    // Dọn tên sao trơ trọi đứng đầu câu sau khi đã bỏ cụm "tọa thủ tại cung..."
+    // Dọn sạch mọi tên sao / cụm "tọa thủ bản tính của bạn" còn sót đầu câu
     .replace(
-      /^(?:Sao\s+)?(?:Tử Vi|Thiên Cơ|Thái Dương|Vũ Khúc|Thiên Đồng|Liêm Trinh|Thiên Phủ|Thái Âm|Tham Lang|Cự Môn|Thiên Tướng|Thiên Lương|Thất Sát|Phá Quân)(?:\s*(?:-|–|và|,|&)\s*(?:Tử Vi|Thiên Cơ|Thái Dương|Vũ Khúc|Thiên Đồng|Liêm Trinh|Thiên Phủ|Thái Âm|Tham Lang|Cự Môn|Thiên Tướng|Thiên Lương|Thất Sát|Phá Quân))?\s*(?:[,:-]\s*)?(?=(?:con đường|đời sống|chuyện|người|tính|khí|phong thái|bạn|mang|tạo|mở|đem|là|ở|trong|khi|vốn|đường|nguồn|nét|sự))/i,
+      /^(?:Sao\s+)?(?:Tử Vi|Thiên Cơ|Thái Dương|Vũ Khúc|Thiên Đồng|Liêm Trinh|Thiên Phủ|Thái Âm|Tham Lang|Cự Môn|Thiên Tướng|Thiên Lương|Thất Sát|Phá Quân|Hóa Lộc|Hóa Quyền|Hóa Khoa|Hóa Kỵ|Lộc Tồn|Kình Dương|Đà La|Địa Không|Địa Kiếp|Thiên Không|Tang Môn|Bạch Hổ|Cô Thần|Quả Tú|Đào Hoa|Hồng Loan|Thiên Mã|Văn Xương|Văn Khúc)(?:\s*(?:-|–|và|,|&|gặp|hội|cùng)\s*(?:Tử Vi|Thiên Cơ|Thái Dương|Vũ Khúc|Thiên Đồng|Liêm Trinh|Thiên Phủ|Thái Âm|Tham Lang|Cự Môn|Thiên Tướng|Thiên Lương|Thất Sát|Phá Quân|Hóa Lộc|Hóa Quyền|Hóa Khoa|Hóa Kỵ|Lộc Tồn|Kình Dương|Đà La|Địa Không|Địa Kiếp|Thiên Không|Tang Môn|Bạch Hổ|Cô Thần|Quả Tú|Đào Hoa|Hồng Loan|Thiên Mã|Văn Xương|Văn Khúc))?\s*(?:(?:tọa thủ|ngự|đóng|cư)\s*)?(?:(?:trong\s+tính\s+cách|bản\s+tính\s+của\s+bạn)\s*)?(?:là\s+dấu\s+hiệu\s+(?:tuyệt\s+vời\s+)?cho\s+thấy\s+|cho\s+thấy\s+|báo\s+hiệu\s+|[,:-]\s*)?/i,
       '',
     )
+    .replace(/\b(?:tọa thủ|ngự|đóng|cư)\s+(?:bản tính của bạn|trong tính cách)\b/gi, '')
     .replace(/\b(?:bạn\s+)?có\s+(?:đến|lại)\s+(?=hình ảnh|một|nhiều|sự|nguồn|đời sống|bức tranh)/gi, 'mở ra ')
     .replace(/\s+([,.;!?])/g, '$1')
     .replace(/\s+/g, ' ')
