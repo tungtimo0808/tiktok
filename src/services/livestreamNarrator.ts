@@ -61,31 +61,36 @@ const TUVI_OPENERS = [
     `Hello ${name} nhé! Thầy vừa mở lá số của bạn, có vài điểm rất trúng tâm lý muốn chia sẻ ngay với bạn.`,
 ];
 
-const TUVI_CLOSERS = [
+// Câu kết tự nhiên KHÔNG nhắc tên web (dùng cho 2/3 lượt để livestream tự nhiên, không bị cảm giác quảng cáo lặp)
+const TUVI_CLOSERS_NATURAL = [
   (name: string) =>
-    `Bạn ${name} thấy có giống mình ngoài đời không? Bình luận cho thầy biết, còn muốn xem chi tiết hơn thì ghé Tử Vi Của Tôi chấm com nhé.`,
+    `Bạn ${name} thấy có giống mình ngoài đời không? Bình luận phía dưới cho thầy biết nhé!`,
   () =>
-    `Đúng với tính bạn không nào? Nhớ thả tim và vào Tử Vi Của Tôi chấm com để xem đầy đủ cả vận hạn từng năm nhé.`,
+    `Đúng với tính bạn mấy phần nào? Nhớ thả tim ủng hộ livestream để thầy lên tiếp lá số cho cả nhà nha.`,
   (name: string) =>
-    `Cảm ơn ${name} đã lên sóng! Muốn đọc kỹ hơn về công danh, tài lộc, tình duyên thì bạn ghé Tử Vi Của Tôi chấm com nha.`,
+    `Cảm ơn ${name} đã lên sóng nhé, chúc bạn thời gian tới thật nhiều may mắn và hanh thông!`,
   () =>
-    `Đó là nét tính cách rõ nhất của bạn, muốn xem đầy đủ hơn thì cứ vào Tử Vi Của Tôi chấm com xem miễn phí nhé.`,
-  () =>
-    `Thấy trúng ý nào thì chấm một cái cho thầy biết nha, bản đầy đủ hơn có sẵn trên Tử Vi Của Tôi chấm com đấy.`,
+    `Thấy trúng ý nào thì chấm một cái hoặc thả tim cho thầy vui nha, ai muốn lên sóng tiếp cứ bình luận ngày tháng năm sinh nhé.`,
   (name: string) =>
-    `Chúc bạn ${name} luôn vững vàng và hanh thông nhé, muốn xem sâu từng giai đoạn cuộc đời thì ghé Tử Vi Của Tôi chấm com nha.`,
-  (name: string) =>
-    `Bạn ${name} nghe xong thấy đúng mấy phần? Comment phía dưới cho thầy vui nhé, bản chi tiết có sẵn tại Tử Vi Của Tôi chấm com.`,
+    `Hy vọng vài phút ngắn này giúp bạn ${name} hiểu rõ thế mạnh của mình hơn, chúc bạn luôn vững vàng và bình an nhé.`,
   () =>
-    `Ai muốn lên sóng tiếp thì cứ bình luận ngày tháng năm sinh, giờ sinh và nam hay nữ nha, hoặc tự xem đầy đủ tại Tử Vi Của Tôi chấm com.`,
+    `Nghe thấy quen quen như đang tả chính mình đúng không nào? Cả nhà nhớ follow kênh để xem live mỗi ngày nhé.`,
   (name: string) =>
-    `Hy vọng vài phút ngắn này giúp bạn ${name} hiểu mình rõ hơn, nhớ ghé Tử Vi Của Tôi chấm com để xem trọn bộ nhé.`,
+    `Chúc bạn ${name} công việc thuận buồm xuôi gió và mọi sự như ý nhé, cảm ơn bạn đã ghé phòng live!`,
   () =>
-    `Nghe thấy quen quen như đang tả chính mình đúng không? Vào Tử Vi Của Tôi chấm com để khám phá thêm nhiều điều thú vị nữa nha.`,
+    `Đó là những nét tính cách rõ nét nhất của bạn đấy, ai muốn xem tiếp cho mình hoặc người thân cứ bình luận bên dưới nha.`,
+];
+
+// Câu kết CÓ nhắc nhẹ website (chỉ xuất hiện sau mỗi 3 lượt đọc Tử Vi hoặc Kinh Dịch)
+const TUVI_CLOSERS_CTA = [
   (name: string) =>
-    `Chúc ${name} gặp nhiều may mắn và bình an nhé, muốn xem sâu hơn về sự nghiệp và gia đạo thì ghé Tử Vi Của Tôi chấm com.`,
+    `Bạn ${name} thấy có giống mình không? Muốn xem chi tiết hơn trọn bộ lá số thì bạn nhớ ghé Tử Vi Của Tôi chấm com nhé.`,
   () =>
-    `Thả tim ủng hộ kênh rồi ghé Tử Vi Của Tôi chấm com để xem bản luận giải đầy đủ từng năm cho riêng bạn nhé.`,
+    `Đúng với tính bạn không nào? Nếu muốn xem đầy đủ cả vận hạn từng năm thì ghé Tử Vi Của Tôi chấm com nha.`,
+  (name: string) =>
+    `Cảm ơn ${name} đã lên sóng! Muốn đọc sâu hơn về công danh, tài lộc, tình duyên thì bạn ghé Tử Vi Của Tôi chấm com nhé.`,
+  () =>
+    `Thấy hay thì thả tim nha, bản luận giải chi tiết hơn luôn có sẵn miễn phí trên Tử Vi Của Tôi chấm com đấy.`,
 ];
 
 const TOPIC_BRIDGES: Record<Exclude<ReadingTopic, 'tong_quan'>, string[]> = {
@@ -164,19 +169,24 @@ const KINH_DICH_OPENERS = [
     `Chào bạn ${name}, nghe thử quẻ ứng cho câu hỏi "${q}" nhé: quẻ ${hex}, mang ý nghĩa ${vn}.`,
 ];
 
-const KINH_DICH_CLOSERS = [
-  () => `Bạn thấy quẻ báo có sát tình hình hiện tại không? Muốn xem chi tiết hơn thì ghé Tử Vi Của Tôi chấm com nhé.`,
-  (name: string) => `Chúc bạn ${name} xử lý thật sáng suốt và hanh thông, xem bản luận quẻ đầy đủ tại Tử Vi Của Tôi chấm com nha.`,
-  () => `Nhớ giữ tâm bình tĩnh để chọn đúng thời điểm nhé, bản luận giải chi tiết có sẵn trên Tử Vi Của Tôi chấm com đấy.`,
-  (name: string) => `Cảm ơn ${name} đã gieo quẻ cùng thầy! Muốn xem sâu hơn thì bạn ghé Tử Vi Của Tôi chấm com nhé.`,
-  (name: string) => `Bạn ${name} nghe xong thấy đúng mấy phần? Bình luận phía dưới cho thầy biết, còn muốn tự gieo quẻ kỹ hơn thì vào Tử Vi Của Tôi chấm com nha.`,
-  () => `Ai muốn gieo quẻ tiếp thì cứ gõ chữ quẻ kèm câu hỏi ngay dưới phần bình luận nhé, hoặc ghé Tử Vi Của Tôi chấm com.`,
-  (name: string) => `Hy vọng lời khuyên từ quẻ giúp bạn ${name} vững tin hơn trong quyết định sắp tới, nhớ ghé Tử Vi Của Tôi chấm com nha.`,
-  () => `Mọi việc thuận hay chậm đều có lý do của nó, cứ bình tĩnh từng bước một nhé, xem thêm chi tiết tại Tử Vi Của Tôi chấm com.`,
-  (name: string) => `Chúc ${name} vạn sự hanh thông và gặp nhiều may mắn, muốn xem thêm cả lá số Tử Vi thì ghé Tử Vi Của Tôi chấm com nhé.`,
-  () => `Thấy trúng tâm trạng hiện tại thì thả tim cho thầy một cái nha, bản đầy đủ hơn luôn có sẵn trên Tử Vi Của Tôi chấm com.`,
-  (name: string) => `Cảm ơn bạn ${name} đã tin tưởng hỏi quẻ! Cần xem sâu hơn cho từng mốc thời gian thì ghé Tử Vi Của Tôi chấm com nha.`,
-  () => `Chốt lại là cứ giữ đầu óc tỉnh táo và làm chắc từng bước nhé, nhớ ghé Tử Vi Của Tôi chấm com để khám phá thêm nhiều quẻ hay.`,
+// Câu kết Kinh Dịch tự nhiên KHÔNG nhắc web (dùng cho 2/3 lượt)
+const KINH_DICH_CLOSERS_NATURAL = [
+  () => `Bạn thấy quẻ báo có sát tình hình hiện tại không? Bình luận cho thầy biết cảm nhận của bạn nhé!`,
+  (name: string) => `Chúc bạn ${name} xử lý mọi việc thật sáng suốt và hanh thông nhé, cảm ơn bạn đã gieo quẻ cùng thầy!`,
+  () => `Nhớ giữ tâm bình tĩnh để chọn đúng thời điểm nha, ai muốn gieo quẻ tiếp cứ gõ chữ quẻ kèm câu hỏi bên dưới nhé.`,
+  (name: string) => `Bạn ${name} nghe xong thấy đúng mấy phần? Thả tim và comment phía dưới cho thầy biết nha.`,
+  (name: string) => `Hy vọng lời khuyên từ quẻ giúp bạn ${name} vững tin hơn trong quyết định sắp tới nhé!`,
+  () => `Mọi việc thuận hay chậm đều có lý do của nó, cứ bình tĩnh đi từng bước chắc chắn nha cả nhà.`,
+  (name: string) => `Chúc ${name} vạn sự hanh thông và gặp thật nhiều may mắn trong thời gian tới nhé!`,
+  () => `Thấy trúng tâm trạng hiện tại thì thả tim ủng hộ phòng live nha, thầy chuẩn bị lên tiếp quẻ sau đây.`,
+];
+
+// Câu kết Kinh Dịch CÓ nhắc nhẹ website (chỉ xuất hiện sau mỗi 3 lượt)
+const KINH_DICH_CLOSERS_CTA = [
+  () => `Bạn thấy quẻ báo có sát không? Muốn xem chi tiết hơn thì bạn nhớ ghé Tử Vi Của Tôi chấm com nhé.`,
+  (name: string) => `Chúc bạn ${name} thật sáng suốt và hanh thông, bản luận quẻ đầy đủ có sẵn trên Tử Vi Của Tôi chấm com nha.`,
+  (name: string) => `Cảm ơn ${name} đã gieo quẻ cùng thầy! Muốn xem sâu hơn cả Tử Vi lẫn Kinh Dịch thì ghé Tử Vi Của Tôi chấm com nhé.`,
+  () => `Nhớ giữ tâm vững vàng nhé, muốn tự gieo quẻ chi tiết hơn bất cứ lúc nào thì bạn cứ vào Tử Vi Của Tôi chấm com nha.`,
 ];
 
 type KinhDichCategory =
@@ -406,8 +416,11 @@ export class LivestreamNarrator {
   private readonly db: LivestreamDb;
   private openerIdx = 0;
   private closerIdx = 0;
+  private closerCtaIdx = 0;
   private kdOpenerIdx = 0;
   private kdCloserIdx = 0;
+  private kdCloserCtaIdx = 0;
+  private totalReadingsSpoken = 0;
   private readonly starAngleCounter = new Map<string, number>();
 
   constructor(db: LivestreamDb) {
@@ -565,9 +578,12 @@ export class LivestreamNarrator {
       starProfile?.caution ||
       '';
 
-    // 5. Câu kết tự nhiên, xoay vòng
-    const closer = TUVI_CLOSERS[this.closerIdx % TUVI_CLOSERS.length](viewerName);
-    this.closerIdx = this.nextIndex(this.closerIdx, TUVI_CLOSERS.length);
+    // 5. Câu kết tự nhiên — cứ sau mỗi 3 lượt (Tử Vi hoặc Kinh Dịch) mới nhắc nhẹ tuvicuatoi.com 1 lần
+    this.totalReadingsSpoken += 1;
+    const includeSiteCta = this.totalReadingsSpoken % 3 === 0;
+    const closer = includeSiteCta
+      ? TUVI_CLOSERS_CTA[this.closerCtaIdx++ % TUVI_CLOSERS_CTA.length](viewerName)
+      : TUVI_CLOSERS_NATURAL[this.closerIdx++ % TUVI_CLOSERS_NATURAL.length](viewerName);
 
     if (!corePersonality) return null;
 
@@ -676,8 +692,11 @@ export class LivestreamNarrator {
     );
     this.kdOpenerIdx = this.nextIndex(this.kdOpenerIdx, KINH_DICH_OPENERS.length);
 
-    const closer = KINH_DICH_CLOSERS[this.kdCloserIdx % KINH_DICH_CLOSERS.length](viewerName);
-    this.kdCloserIdx = this.nextIndex(this.kdCloserIdx, KINH_DICH_CLOSERS.length);
+    this.totalReadingsSpoken += 1;
+    const includeSiteCta = this.totalReadingsSpoken % 3 === 0;
+    const closer = includeSiteCta
+      ? KINH_DICH_CLOSERS_CTA[this.kdCloserCtaIdx++ % KINH_DICH_CLOSERS_CTA.length](viewerName)
+      : KINH_DICH_CLOSERS_NATURAL[this.kdCloserIdx++ % KINH_DICH_CLOSERS_NATURAL.length](viewerName);
 
     // Xoay 4 cấu trúc kể chuyện khác nhau để các quẻ liên tiếp nghe tự nhiên và khác biệt rõ rệt!
     const structure = turnIdx % 4;

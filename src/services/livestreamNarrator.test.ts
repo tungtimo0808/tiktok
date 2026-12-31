@@ -106,6 +106,9 @@ test('LivestreamNarrator tạo lời đọc Tử Vi đa dạng không lặp và 
   assert.notEqual(r1.spokenScript, r2.spokenScript, 'Hai lượt liên tiếp không được lặp y chang nhau');
   assert.ok(r1.spokenScript.length >= 220 && r1.spokenScript.length <= 1050, `Độ dài không hợp livestream: ${r1.spokenScript.length}`);
   assert.ok(!/cung Mệnh|cung Phu Thê|cung Tài Bạch|chiếu vào|tọa thủ|Vô Chính Diệu/i.test(r1.spokenScript), `Vẫn còn thuật ngữ cung/sao: ${r1.spokenScript}`);
+  assert.ok(!/Tử Vi Của Tôi chấm com/i.test(r1.spokenScript), 'Lượt 1 chưa được nhắc web');
+  assert.ok(!/Tử Vi Của Tôi chấm com/i.test(r2.spokenScript), 'Lượt 2 chưa được nhắc web');
+  assert.ok(/Tử Vi Của Tôi chấm com/i.test(r3.spokenScript), 'Lượt 3 phải nhắc web 1 lần');
   assert.ok(/tình duyên|tình cảm/i.test(r3.spokenScript), `Thiếu phần chủ đề tình duyên: ${r3.spokenScript}`);
   db.close();
 });
