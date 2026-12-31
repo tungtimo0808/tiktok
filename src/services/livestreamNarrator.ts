@@ -227,7 +227,52 @@ const KINH_DICH_FUTURE_BRIDGES = [
   'Còn diễn biến về sau sẽ chuyển sang hướng',
   'Về giai đoạn tiếp theo, tình hình có xu hướng chuyển sang',
   'Nhìn xa hơn một chút, vận trình việc này sẽ đi theo hướng',
+  'Càng về sau, cục diện chuyện này sẽ nghiêng về thế',
 ];
+
+type HexagramTone = 'bright' | 'caution' | 'turning' | 'steady';
+
+function detectHexagramTone(
+  benName: string,
+  overview: string,
+  movingCount: number,
+  fortuneHint?: string,
+): HexagramTone {
+  const txt = `${benName} ${overview} ${fortuneHint || ''}`.toLowerCase();
+  if (/(bĩ|khảm|khốn|truân|kiển|bác|minh di|khuê|tụng|vị tế|tắc nghẽn|trở ngại|xung đột|rủi ro|cẩn trọng|bế tắc|hung)/.test(txt)) {
+    return 'caution';
+  }
+  if (/(thái|đại hữu|thuần càn|phong|tấn|dự|tụy|đồng nhân|đỉnh|ích|gia nhân|ký tế|giải|trung phu|tùy|hanh thông|thuận lợi|đại cát|tốt đẹp|rất tốt)/.test(txt)) {
+    return 'bright';
+  }
+  if (movingCount >= 2 || /(cách|phục|chấn|lâm|phệ hạp|chuyển mình|bước ngoặt|thay đổi)/.test(txt)) {
+    return 'turning';
+  }
+  return 'steady';
+}
+
+const KINH_DICH_VERDICTS: Record<HexagramTone, string[]> = {
+  bright: [
+    'Tín hiệu quẻ này khá sáng đấy, việc bạn hỏi đang vào đà thuận lợi rõ rệt.',
+    'Tin vui là quẻ báo cửa sáng đang mở ra khá rộng cho chuyện này.',
+    'Nhìn tổng thể quẻ này rất khả quan, bạn có đủ thiên thời để chủ động tiến tới.',
+  ],
+  caution: [
+    'Nói thật là quẻ này báo chuyện bạn hỏi hiện đang hơi vướng một chút, chưa nên nóng vội đâu nhé.',
+    'Quẻ đang bật đèn vàng nhắc bạn chậm lại một nhịp để tránh những rủi ro không đáng có.',
+    'Thời điểm này chuyện bạn hỏi còn vài nút thắt cần gỡ trước khi chốt quyết định lớn.',
+  ],
+  turning: [
+    'Chuyện bạn hỏi đang đứng ngay trước một bước ngoặt chuyển mình khá rõ rệt đấy.',
+    'Quẻ báo tình hình sắp có sự thay đổi mới, không còn đứng yên như giai đoạn trước nữa.',
+    'Đây là lúc cục diện đang chuyển pha, chỉ cần bạn bắt đúng nhịp là xoay chuyển rất nhanh.',
+  ],
+  steady: [
+    'Nhịp của chuyện này hiện đang ở thế đi chậm mà chắc, không cần quá sốt ruột nhé.',
+    'Quẻ cho thấy mọi thứ vẫn nằm trong tầm kiểm soát, chỉ cần bạn giữ đều nhịp là ổn.',
+    'Tín hiệu quẻ nghiêng về sự bền bỉ, làm chắc từng bước nhỏ sẽ ra kết quả tốt hơn là đốt cháy giai đoạn.',
+  ],
+};
 
 function lowerFirstForClause(s: string): string {
   const t = s.trim();
@@ -537,6 +582,15 @@ export class LivestreamNarrator {
     const tips = KINH_DICH_CATEGORY_TIPS[category];
     const categoryTip = tips[turnIdx % tips.length];
 
+    const tone = detectHexagramTone(
+      `${ben.hanVietName} ${ben.pureVietnameseName}`,
+      benOverview,
+      movingLines.length,
+      cast.tiYong?.benStage?.fortune,
+    );
+    const verdicts = KINH_DICH_VERDICTS[tone];
+    const verdictLine = verdicts[turnIdx % verdicts.length];
+
     const opener = KINH_DICH_OPENERS[this.kdOpenerIdx % KINH_DICH_OPENERS.length](
       viewerName,
       req.question,
@@ -548,7 +602,18 @@ export class LivestreamNarrator {
     const closer = KINH_DICH_CLOSERS[this.kdCloserIdx % KINH_DICH_CLOSERS.length](viewerName);
     this.kdCloserIdx = this.nextIndex(this.kdCloserIdx, KINH_DICH_CLOSERS.length);
 
-    const bodyForSpeech = trimToBudget([benTwo, lineSpoken, bianSpoken, categoryTip], 560);
+    // Xoay 4 cấu trúc kể chuyện khác nhau để các quẻ liên tiếp nghe tự nhiên và khác biệt rõ rệt!
+    const structure = turnIdx % 4;
+    const orderedParts =
+      structure === 0
+        ? [verdictLine, benTwo, lineSpoken, bianSpoken, categoryTip]
+        : structure === 1
+          ? [lineSpoken, benTwo, verdictLine, categoryTip, bianSpoken]
+          : structure === 2
+            ? [benTwo, bianSpoken, verdictLine, categoryTip, lineSpoken]
+            : [categoryTip, verdictLine, lineSpoken, benTwo, bianSpoken];
+
+    const bodyForSpeech = trimToBudget(orderedParts, 580);
     const spokenScript = [opener, bodyForSpeech, closer]
       .filter(Boolean)
       .join(' ')
@@ -558,6 +623,7 @@ export class LivestreamNarrator {
 
     const displaySummary = trimToBudget(
       [
+        verdictLine,
         `Quẻ ${ben.hanVietName} (${ben.pureVietnameseName}): ${benOverview}`,
         lineSpoken,
         bianSpoken,
