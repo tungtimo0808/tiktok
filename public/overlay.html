@@ -2635,13 +2635,21 @@
         previousExample = demo;
         demoCountSinceGuide++;
         if (autoThemeOnReading) cycleNextThemeOnReading();
-        renderTuViChart(demo);
-        readingTitle.textContent = demo.scriptTitle;
-        readingText.textContent = demo.displaySummary;
-        updateHighlightStrip(demo);
-        triggerRevealFX('reading');
-        showVipHonorPlaque(`✦ LÁ SỐ MẪU MINH HỌA · TUVICUATOI.COM ✦`);
-        triggerTuViConstellationReveal();
+        if (demo.kind === 'kinh_dich' && demo.kinhDich) {
+          readingTitle.textContent = demo.scriptTitle || 'Quẻ Kinh Dịch Mẫu';
+          readingText.textContent = demo.displaySummary || '';
+          updateHighlightStrip(demo);
+          playKinhDichCastingRitual(demo);
+          showVipHonorPlaque(`✦ QUẺ KINH DỊCH MẪU · TUVICUATOI.COM ✦`);
+        } else {
+          renderTuViChart(demo);
+          readingTitle.textContent = demo.scriptTitle;
+          readingText.textContent = demo.displaySummary;
+          updateHighlightStrip(demo);
+          triggerRevealFX('reading');
+          showVipHonorPlaque(`✦ LÁ SỐ MẪU MINH HỌA · TUVICUATOI.COM ✦`);
+          triggerTuViConstellationReveal();
+        }
         spawnGoldenCrane();
       } else if (!demo) {
         demoCountSinceGuide = 0;
@@ -4876,19 +4884,20 @@
 
         if (hasTalkVid || hasIdleVid) {
           hostCtx.clearRect(0, 0, w, h);
-          if (talking) lastHostTalkAt = nowMs;
-          // Không có tiếng nói thì mồm đứng yên ngay sau 110ms (chống nói rướn khi im lặng)
-          const showTalk = hasTalkVid && (talking || (nowMs - lastHostTalkAt < 110));
+          const audioActuallyPlaying =
+            (!audioEl.paused && !audioEl.ended && audioEl.readyState >= 2 && audioEl.currentTime > 0.02) ||
+            (!reminder.paused && !reminder.ended && reminder.readyState >= 2 && reminder.currentTime > 0.02);
+
+          if (talking && audioActuallyPlaying) lastHostTalkAt = nowMs;
+          // Khi đang phát audio: giữ trạng thái nói mượt 360ms qua ngắt chữ ngắn để KHÔNG giật video.
+          // Khi audio đã dừng / không có tiếng: lập tức chuyển về idle mồm đứng yên 100%!
+          const showTalk = hasTalkVid && audioActuallyPlaying && (talking || (nowMs - lastHostTalkAt < 360));
 
           if (showTalk) {
             if (prof.talkVideo.paused) {
+              try { prof.talkVideo.playbackRate = 1.05; } catch {}
               prof.talkVideo.play().catch(() => {});
             }
-            try {
-              const baseRate = Number.isFinite(currentPlaybackRate) ? currentPlaybackRate : 1.0;
-              const dynRate = baseRate * (talking ? (0.9 + Math.min(0.28, smoothMouth * 0.36)) : 0.85);
-              prof.talkVideo.playbackRate = Math.min(1.55, Math.max(0.75, dynRate));
-            } catch {}
             if (hasIdleVid && !prof.idleVideo.paused) {
               prof.idleVideo.pause();
             }

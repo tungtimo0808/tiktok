@@ -123,24 +123,110 @@ const TOPIC_TO_PALACE: Partial<Record<ReadingTopic, string>> = {
 
 const KINH_DICH_OPENERS = [
   (name: string, q: string, hex: string, vn: string) =>
-    `Chào bạn ${name} nhé, với câu hỏi "${q}", mình vừa gieo được quẻ ${hex}, nghĩa là ${vn}.`,
+    `Chào bạn ${name} nhé, với câu hỏi "${q}", thầy vừa gieo được quẻ ${hex}, nghĩa là ${vn}.`,
   (name: string, q: string, hex: string, vn: string) =>
     `Lên quẻ cho bạn ${name} nào! Hỏi về "${q}", quẻ hiện lên là ${hex}, tức là ${vn}.`,
   (name: string, q: string, hex: string, vn: string) =>
-    `Xin chào ${name}, cho việc "${q}" bạn đang băn khoăn, quẻ Kinh Dịch báo về là ${hex}, mang nghĩa ${vn}.`,
+    `Xin chào ${name}, cho việc "${q}" bạn đang băn khoăn, quẻ báo về là ${hex}, mang nghĩa ${vn}.`,
   (name: string, q: string, hex: string, vn: string) =>
     `Quẻ của bạn ${name} ra rồi đây! Về chuyện "${q}", mình gặp quẻ ${hex}, tức ${vn}.`,
   (name: string, q: string, hex: string, vn: string) =>
     `Chào ${name} nha, gieo quẻ cho câu hỏi "${q}", lá quẻ lên là ${hex}, ý nghĩa là ${vn}.`,
   (name: string, q: string, hex: string, vn: string) =>
     `Đến lượt bạn ${name} gieo quẻ nhé! Với chuyện "${q}", ta bắt được quẻ ${hex}, tức là ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Hello bạn ${name}, ba đồng xu vừa gieo xong cho câu hỏi "${q}" và ra quẻ ${hex}, nghĩa là ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Cảm ơn ${name} đã đặt câu hỏi "${q}" nhé, quẻ của bạn lên rất rõ là ${hex}, tức ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Mời bạn ${name} cùng nghe quẻ cho chuyện "${q}" nha! Mình vừa gieo ra quẻ ${hex}, mang ý nghĩa ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Ồ, câu hỏi "${q}" của bạn ${name} lên quẻ ${hex}, tức là ${vn}, nghe khá thú vị đấy.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Tiếp theo là quẻ của bạn ${name} về "${q}" nhé! Quẻ mở ra là ${hex}, nghĩa là ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Chào bạn ${name} thân mến, gieo quẻ xong cho việc "${q}", ta gặp ngay quẻ ${hex}, tức ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Rồi, lên quẻ ngay cho ${name} nha! Với điều bạn hỏi là "${q}", quẻ ứng là ${hex}, nghĩa là ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Bạn ${name} ơi quẻ của bạn về "${q}" hiện lên rồi đây: quẻ ${hex}, mang nghĩa ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Xin chào bạn ${name}, để thầy xem nhanh chuyện "${q}" cho bạn nhé, quẻ vừa gieo là ${hex}, tức ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Chào ${name}, vừa lắc xu xong cho câu hỏi "${q}", tín hiệu quẻ báo là ${hex}, nghĩa là ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Đến phiên bạn ${name} rồi đây! Hỏi về "${q}", quẻ cho thấy tượng ${hex}, tức là ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Hello ${name} nhé, chuyện "${q}" bạn đang suy nghĩ vừa ứng vào quẻ ${hex}, nghĩa là ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Lên sóng quẻ Kinh Dịch cho bạn ${name} nào! Về "${q}", mình gieo được quẻ ${hex}, tức ${vn}.`,
+  (name: string, q: string, hex: string, vn: string) =>
+    `Chào bạn ${name}, nghe thử quẻ ứng cho câu hỏi "${q}" nhé: quẻ ${hex}, mang ý nghĩa ${vn}.`,
 ];
 
 const KINH_DICH_CLOSERS = [
   () => `Bạn thấy quẻ báo có sát tình hình hiện tại không? Muốn xem chi tiết hơn thì ghé Tử Vi Của Tôi chấm com nhé.`,
-  (name: string) => `Chúc bạn ${name} xử lý thật sáng suốt và hanh thông, xem bản Lục Hào đầy đủ tại Tử Vi Của Tôi chấm com nha.`,
+  (name: string) => `Chúc bạn ${name} xử lý thật sáng suốt và hanh thông, xem bản luận quẻ đầy đủ tại Tử Vi Của Tôi chấm com nha.`,
   () => `Nhớ giữ tâm bình tĩnh để chọn đúng thời điểm nhé, bản luận giải chi tiết có sẵn trên Tử Vi Của Tôi chấm com đấy.`,
-  (name: string) => `Cảm ơn ${name} đã gieo quẻ cùng thầy! Muốn xem sâu hơn từng hào thì bạn ghé Tử Vi Của Tôi chấm com nhé.`,
+  (name: string) => `Cảm ơn ${name} đã gieo quẻ cùng thầy! Muốn xem sâu hơn thì bạn ghé Tử Vi Của Tôi chấm com nhé.`,
+  (name: string) => `Bạn ${name} nghe xong thấy đúng mấy phần? Bình luận phía dưới cho thầy biết, còn muốn tự gieo quẻ kỹ hơn thì vào Tử Vi Của Tôi chấm com nha.`,
+  () => `Ai muốn gieo quẻ tiếp thì cứ gõ chữ quẻ kèm câu hỏi ngay dưới phần bình luận nhé, hoặc ghé Tử Vi Của Tôi chấm com.`,
+  (name: string) => `Hy vọng lời khuyên từ quẻ giúp bạn ${name} vững tin hơn trong quyết định sắp tới, nhớ ghé Tử Vi Của Tôi chấm com nha.`,
+  () => `Mọi việc thuận hay chậm đều có lý do của nó, cứ bình tĩnh từng bước một nhé, xem thêm chi tiết tại Tử Vi Của Tôi chấm com.`,
+  (name: string) => `Chúc ${name} vạn sự hanh thông và gặp nhiều may mắn, muốn xem thêm cả lá số Tử Vi thì ghé Tử Vi Của Tôi chấm com nhé.`,
+  () => `Thấy trúng tâm trạng hiện tại thì thả tim cho thầy một cái nha, bản đầy đủ hơn luôn có sẵn trên Tử Vi Của Tôi chấm com.`,
+  (name: string) => `Cảm ơn bạn ${name} đã tin tưởng hỏi quẻ! Cần xem sâu hơn cho từng mốc thời gian thì ghé Tử Vi Của Tôi chấm com nha.`,
+  () => `Chốt lại là cứ giữ đầu óc tỉnh táo và làm chắc từng bước nhé, nhớ ghé Tử Vi Của Tôi chấm com để khám phá thêm nhiều quẻ hay.`,
+];
+
+type KinhDichCategory = 'tinh_cam' | 'cong_viec' | 'tai_loc' | 'hoc_hanh' | 'tong_quan';
+
+function detectKinhDichCategory(question: string): KinhDichCategory {
+  const q = question.toLowerCase();
+  if (/(tình|yêu|người cũ|ny|vợ|chồng|hôn nhân|cưới|crush|chia tay|quay lại|gia đạo|duyên)/.test(q)) return 'tinh_cam';
+  if (/(tiền|tài lộc|kinh doanh|buôn bán|đầu tư|chứng khoán|crypto|mua nhà|bán đất|làm ăn|nợ|hợp tác)/.test(q)) return 'tai_loc';
+  if (/(công việc|việc làm|đổi việc|nhảy việc|phỏng vấn|thăng chức|sếp|dự án|sự nghiệp|công danh|lương)/.test(q)) return 'cong_viec';
+  if (/(thi cử|học|bằng|du học|xuất ngoại|đi xa|chuyển nhà|chuyến đi|visa)/.test(q)) return 'hoc_hanh';
+  return 'tong_quan';
+}
+
+const KINH_DICH_CATEGORY_TIPS: Record<KinhDichCategory, string[]> = {
+  tinh_cam: [
+    'Riêng với chuyện tình cảm bạn đang hỏi, điều quan trọng nhất lúc này là nói chuyện thẳng thắn, chân thành và đừng vội đoán ý nhau trong im lặng.',
+    'Trong chuyện tình duyên, quẻ khuyên bạn cứ giữ nhịp tự nhiên, đừng ép buộc quá gấp thì duyên lành sẽ tự mở lối êm đẹp hơn.',
+    'Về mặt tình cảm, lắng nghe cảm xúc thật của cả hai và bớt cái tôi đi một chút sẽ giúp mối quan hệ nhẹ nhàng hơn rất nhiều.',
+  ],
+  cong_viec: [
+    'Với chuyện công việc bạn đang băn khoăn, bạn nên làm chắc phần việc cốt lõi trước, chuẩn bị kỹ phương án dự phòng rồi hẵng bước tiếp.',
+    'Trong công việc lúc này, giữ thái độ chuyên nghiệp, chủ động trao đổi rõ ràng với người có thẩm quyền sẽ giúp bạn mở ra cơ hội rất tốt.',
+    'Về hướng sự nghiệp, đừng vội quyết định theo cảm xúc nhất thời, cứ cân nhắc đường dài và chọn nơi giúp bạn phát huy đúng thế mạnh nhé.',
+  ],
+  tai_loc: [
+    'Còn về chuyện tiền bạc làm ăn, quẻ nhắc bạn tính toán chặt chẽ dòng tiền, làm chắc từng bước và tránh xuống tiền vội theo số đông.',
+    'Với đường tài lộc, chọn những phương án rõ ràng, minh bạch và hợp tác với người đáng tin cậy sẽ giúp bạn giữ tiền bền hơn nhiều.',
+    'Về đầu tư hay buôn bán, đừng tham nhanh mà bỏ qua chi tiết nhỏ, kiểm tra kỹ hợp đồng và thời điểm là chìa khóa an toàn nhất.',
+  ],
+  hoc_hanh: [
+    'Với chuyện học hành hay đi xa, bạn cứ giữ tâm lý thật vững, chuẩn bị kỹ từ sớm thì mọi thứ sẽ diễn ra suôn sẻ hơn mong đợi.',
+    'Quẻ khuyên bạn tập trung vào mục tiêu chính, bớt lo lắng lan man thì kết quả sắp tới sẽ rất đáng mừng.',
+  ],
+  tong_quan: [
+    'Nhìn chung lúc này bạn cứ giữ tâm thế chủ động, việc gì thấy rõ ràng rồi thì mạnh dạn làm, việc gì còn mơ hồ thì khoan vội quyết nhé.',
+    'Lời khuyên thực tế nhất cho bạn là giữ nhịp ổn định, lắng nghe thêm ý kiến người có kinh nghiệm rồi hãy chốt bước đi tiếp theo.',
+  ],
+};
+
+const KINH_DICH_KEYPOINT_BRIDGES = [
+  'Điểm mấu chốt nhất mà quẻ muốn nhắn bạn là',
+  'Trọng tâm quan trọng của quẻ này nhắc bạn rằng',
+  'Lời nhắn nổi bật nhất từ quẻ là',
+  'Điều đáng chú ý nhất trong quẻ này cho thấy',
+];
+
+const KINH_DICH_FUTURE_BRIDGES = [
+  'Còn diễn biến về sau sẽ chuyển sang hướng',
+  'Về giai đoạn tiếp theo, tình hình có xu hướng chuyển sang',
+  'Nhìn xa hơn một chút, vận trình việc này sẽ đi theo hướng',
 ];
 
 function lowerFirstForClause(s: string): string {
@@ -418,30 +504,38 @@ export class LivestreamNarrator {
     const benOverview = toLivestreamSpoken(ben.overview || ben.guaciTranslation || ben.imagery || '');
     const benTwo = benOverview.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '';
 
+    const turnIdx = this.kdOpenerIdx;
+    const keyBridge = KINH_DICH_KEYPOINT_BRIDGES[turnIdx % KINH_DICH_KEYPOINT_BRIDGES.length];
+    const futureBridge = KINH_DICH_FUTURE_BRIDGES[turnIdx % KINH_DICH_FUTURE_BRIDGES.length];
+
     const lineSpoken = primaryLineObj
-      ? `Quẻ này có hào ${primaryLinePos} đang động, nhắc bạn là ${lowerFirstForClause(
+      ? `${keyBridge} ${lowerFirstForClause(
           toLivestreamSpoken(primaryLineObj.meaning || primaryLineObj.translation || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '',
         )}`
       : ben.daxiang
-        ? `Lời khuyên của quẻ là ${lowerFirstForClause(
+        ? `${keyBridge} ${lowerFirstForClause(
             toLivestreamSpoken(ben.daxiang.replace(/^[^.]*\.\s*\(/, '').replace(/\)$/, '')).split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '',
           )}`
         : '';
 
     const bianSpoken =
       bian && movingLines.length > 0
-        ? `Về sau quẻ biến sang ${bian.hanVietName}, tức ${bian.pureVietnameseName}: ${lowerFirstForClause(
+        ? `${futureBridge} ${bian.pureVietnameseName.toLowerCase()}: ${lowerFirstForClause(
             toLivestreamSpoken(bian.overview || bian.guaciTranslation || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '',
           )}`
         : cast.tiYong?.applicable && cast.tiYong.benStage?.fortune
-          ? `Nhìn chung khí quẻ đang theo hướng ${cast.tiYong.benStage.fortune}${
-              cast.tiYong.bianStage?.fortune ? `, về sau chuyển sang ${cast.tiYong.bianStage.fortune}` : ''
+          ? `Nhìn chung nhịp việc hiện tại đang khá ${cast.tiYong.benStage.fortune}${
+              cast.tiYong.bianStage?.fortune ? `, về sau chuyển dần sang hướng ${cast.tiYong.bianStage.fortune}` : ''
             }.`
           : ho?.overview
-            ? `Diễn biến bên trong mang khí quẻ ${ho.hanVietName}: ${lowerFirstForClause(
+            ? `Ẩn sâu bên trong sự việc này là ${lowerFirstForClause(
                 toLivestreamSpoken(ho.overview).split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '',
               )}`
             : '';
+
+    const category = detectKinhDichCategory(req.question);
+    const tips = KINH_DICH_CATEGORY_TIPS[category];
+    const categoryTip = tips[turnIdx % tips.length];
 
     const opener = KINH_DICH_OPENERS[this.kdOpenerIdx % KINH_DICH_OPENERS.length](
       viewerName,
@@ -454,10 +548,11 @@ export class LivestreamNarrator {
     const closer = KINH_DICH_CLOSERS[this.kdCloserIdx % KINH_DICH_CLOSERS.length](viewerName);
     this.kdCloserIdx = this.nextIndex(this.kdCloserIdx, KINH_DICH_CLOSERS.length);
 
-    const bodyForSpeech = trimToBudget([benTwo, lineSpoken, bianSpoken], 480);
+    const bodyForSpeech = trimToBudget([benTwo, lineSpoken, bianSpoken, categoryTip], 560);
     const spokenScript = [opener, bodyForSpeech, closer]
       .filter(Boolean)
       .join(' ')
+      .replace(/([.!?]\s+)([a-zà-ỹ])/g, (_m, sep: string, ch: string) => sep + ch.toUpperCase())
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -466,8 +561,9 @@ export class LivestreamNarrator {
         `Quẻ ${ben.hanVietName} (${ben.pureVietnameseName}): ${benOverview}`,
         lineSpoken,
         bianSpoken,
+        categoryTip,
       ],
-      470,
+      500,
     );
 
     return {

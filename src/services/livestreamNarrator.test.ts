@@ -142,6 +142,6 @@ test('LivestreamNarrator tạo lời đọc Kinh Dịch tự nhiên, xoay vòng 
   const k2 = narrator.buildKinhDichLivestreamReading('Thu Hà', req, cast);
   assert.ok(k1.spokenScript.includes('Địa Thiên Thái'));
   assert.notEqual(k1.spokenScript, k2.spokenScript);
-  assert.ok(k1.spokenScript.length <= 760);
+  assert.ok(k1.spokenScript.length <= 920);
   db.close();
 });
