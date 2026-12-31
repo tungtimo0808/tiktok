@@ -4791,11 +4791,13 @@
     let isBlinking = false;
 
     function getSpeakingEnergy(nowSec) {
-      const audioPlaying = (!audioEl.paused && !audioEl.ended) || (!reminder.paused && !reminder.ended);
-      const uiSpeaking = Boolean(speakingState && speakingState.textContent && /Đang đọc|Đang hướng dẫn/i.test(speakingState.textContent));
-      if (!audioPlaying && !uiSpeaking) return 0;
+      const mainPlaying = !audioEl.paused && !audioEl.ended && audioEl.readyState >= 2 && audioEl.currentTime > 0.02;
+      const remPlaying = !reminder.paused && !reminder.ended && reminder.readyState >= 2 && reminder.currentTime > 0.02;
+      const audioPlaying = mainPlaying || remPlaying;
+      // Tuyệt đối KHÔNG mở miệng khi không có âm thanh thực sự đang phát!
+      if (!audioPlaying) return 0;
 
-      if (analyser && analyserData && audioPlaying) {
+      if (analyser && analyserData && audioCtx && audioCtx.state === 'running') {
         analyser.getByteTimeDomainData(analyserData);
         let sum = 0;
         for (let i = 0; i < analyserData.length; i++) {
@@ -4803,14 +4805,16 @@
           sum += d * d;
         }
         const rms = Math.sqrt(sum / analyserData.length);
-        if (rms > 0.008) {
-          return Math.min(1, rms * 5.8);
-        }
+        // Nếu đang ở khoảng im lặng giữa câu (rms thấp) -> trả 0 ngay để mồm đứng yên, KHÔNG dùng sóng giả!
+        if (rms <= 0.016) return 0;
+        return Math.min(1, (rms - 0.012) * 6.2);
       }
-      // Nhịp nói tiếng Việt tự nhiên (4-6 âm tiết/giây có ngừng nghỉ giữa câu)
-      const pauseGate = Math.sin(nowSec * 1.15) > -0.62 ? 1 : 0.08;
+
+      // Chỉ fallback khi audio đang phát thật nhưng trình duyệt chưa mở AudioContext analyser
+      const pauseGate = Math.sin(nowSec * 1.35) > -0.45 ? 1 : 0;
+      if (!pauseGate) return 0;
       const syllable = Math.abs(Math.sin(nowSec * 11.5) * 0.65 + Math.sin(nowSec * 17.8) * 0.35);
-      return Math.min(0.95, syllable * pauseGate);
+      return Math.min(0.9, syllable);
     }
 
     function renderHostFrame(nowMs) {
@@ -4833,8 +4837,13 @@
         const t = nowMs / 1000;
 
         const targetEnergy = getSpeakingEnergy(t);
-        smoothMouth += (targetEnergy - smoothMouth) * 0.34;
-        const talking = smoothMouth > 0.05;
+        if (targetEnergy <= 0.01) {
+          smoothMouth *= 0.55;
+          if (smoothMouth < 0.01) smoothMouth = 0;
+        } else {
+          smoothMouth += (targetEnergy - smoothMouth) * 0.38;
+        }
+        const talking = smoothMouth > 0.06;
 
         if (hostPipEl) hostPipEl.classList.toggle('is-talking', talking);
 
@@ -4868,8 +4877,8 @@
         if (hasTalkVid || hasIdleVid) {
           hostCtx.clearRect(0, 0, w, h);
           if (talking) lastHostTalkAt = nowMs;
-          // Độ trễ dừng gọn 180ms để ngắt câu / lấy hơi là ngậm miệng ngay, nói tiếp là bật miệng tức thì!
-          const showTalk = hasTalkVid && (talking || (nowMs - lastHostTalkAt < 180));
+          // Không có tiếng nói thì mồm đứng yên ngay sau 110ms (chống nói rướn khi im lặng)
+          const showTalk = hasTalkVid && (talking || (nowMs - lastHostTalkAt < 110));
 
           if (showTalk) {
             if (prof.talkVideo.paused) {

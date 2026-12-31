@@ -35,6 +35,30 @@ const TUVI_OPENERS = [
     `Chào bạn ${name}, nhìn tổng thể lá số của bạn có vài nét tính cách rất ấn tượng đấy.`,
   (name: string) =>
     `Lá số của bạn ${name} lên sóng rồi đây, nghe thử xem thầy nói có trúng tính bạn ngoài đời không nhé.`,
+  (name: string) =>
+    `Cảm ơn bạn ${name} đã bình luận nhé, mở lá số của bạn ra là thầy thấy ngay điểm rất thú vị này.`,
+  (name: string) =>
+    `Mời bạn ${name} cùng nghe lá số của mình nhé, nét tính cách của bạn hiện lên rất sắc nét đấy.`,
+  (name: string) =>
+    `Ồ, lá số của bạn ${name} hay quá nè! Để thầy phân tích nhanh tính cách của bạn cho cả nhà cùng nghe nhé.`,
+  (name: string) =>
+    `Chào bạn ${name} thân mến, vừa an xong lá số cho bạn, nói thật là tính cách của bạn rất có dấu ấn riêng.`,
+  (name: string) =>
+    `Tiếp theo là lá số của bạn ${name} nhé! Ngồi nghe xem có đúng tới bảy tám phần con người bạn không nha.`,
+  (name: string) =>
+    `Xin chào bạn ${name}, lá số này nhìn qua một lượt là đoán ngay được kiểu sống của bạn ngoài đời luôn.`,
+  (name: string) =>
+    `Bạn ${name} ơi tới lượt bạn rồi nè, thầy xem nhanh nét tính cách cốt lõi nhất cho bạn nhé.`,
+  (name: string) =>
+    `Chào ${name}, cảm ơn bạn đã ghé livestream, để thầy bật mí vài điều rất đúng về con người bạn nhé.`,
+  (name: string) =>
+    `Rồi, lên ngay lá số cho bạn ${name} nha! Nhìn vào đây là thấy rõ ưu điểm lẫn góc khuất của bạn luôn.`,
+  (name: string) =>
+    `Chào bạn ${name}, lá số của bạn có nguồn năng lượng rất riêng, nghe thử xem có giống mình không nhé.`,
+  (name: string) =>
+    `Đến phiên bạn ${name} lên sóng rồi đây, để thầy đọc nhanh bức tranh tính cách của bạn nha.`,
+  (name: string) =>
+    `Hello ${name} nhé! Thầy vừa mở lá số của bạn, có vài điểm rất trúng tâm lý muốn chia sẻ ngay với bạn.`,
 ];
 
 const TUVI_CLOSERS = [
@@ -50,6 +74,18 @@ const TUVI_CLOSERS = [
     `Thấy trúng ý nào thì chấm một cái cho thầy biết nha, bản đầy đủ hơn có sẵn trên Tử Vi Của Tôi chấm com đấy.`,
   (name: string) =>
     `Chúc bạn ${name} luôn vững vàng và hanh thông nhé, muốn xem sâu từng giai đoạn cuộc đời thì ghé Tử Vi Của Tôi chấm com nha.`,
+  (name: string) =>
+    `Bạn ${name} nghe xong thấy đúng mấy phần? Comment phía dưới cho thầy vui nhé, bản chi tiết có sẵn tại Tử Vi Của Tôi chấm com.`,
+  () =>
+    `Ai muốn lên sóng tiếp thì cứ bình luận ngày tháng năm sinh, giờ sinh và nam hay nữ nha, hoặc tự xem đầy đủ tại Tử Vi Của Tôi chấm com.`,
+  (name: string) =>
+    `Hy vọng vài phút ngắn này giúp bạn ${name} hiểu mình rõ hơn, nhớ ghé Tử Vi Của Tôi chấm com để xem trọn bộ nhé.`,
+  () =>
+    `Nghe thấy quen quen như đang tả chính mình đúng không? Vào Tử Vi Của Tôi chấm com để khám phá thêm nhiều điều thú vị nữa nha.`,
+  (name: string) =>
+    `Chúc ${name} gặp nhiều may mắn và bình an nhé, muốn xem sâu hơn về sự nghiệp và gia đạo thì ghé Tử Vi Của Tôi chấm com.`,
+  () =>
+    `Thả tim ủng hộ kênh rồi ghé Tử Vi Của Tôi chấm com để xem bản luận giải đầy đủ từng năm cho riêng bạn nhé.`,
 ];
 
 const TOPIC_BRIDGES: Record<Exclude<ReadingTopic, 'tong_quan'>, string[]> = {
