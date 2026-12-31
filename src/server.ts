@@ -51,10 +51,10 @@ const PORT = Number(process.env.PORT || 3456);
 const initialConfig: RuntimeConfig = {
   tiktokUsername: (process.env.TIKTOK_USERNAME || '').trim(),
   tuviApiBaseUrl: (process.env.TUVI_API_BASE_URL || 'http://127.0.0.1:1702').trim(),
-  minCoinsPerReading: Math.max(0, Number(process.env.MIN_COINS_PER_READING ?? 1)),
+  minCoinsPerReading: Math.max(0, Number(process.env.MIN_COINS_PER_READING ?? 0)),
   pendingCommentTtlMinutes: Math.max(1, Number(process.env.PENDING_COMMENT_TTL_MINUTES ?? 30)),
-  ttsVoice: (process.env.TTS_VOICE || 'vi-VN-HoaiMyNeural').trim(),
-  ttsRate: (process.env.TTS_RATE || '+0%').trim(),
+  ttsVoice: (process.env.TTS_VOICE || 'vieneu:Thiền Tâm Đức').trim(),
+  ttsRate: (process.env.TTS_RATE || '+30%').trim(),
   autoPlay: true,
   idleReminderSeconds: Math.max(0, Number(process.env.IDLE_REMINDER_SECONDS ?? 10)),
   fxLevel: (process.env.FX_LEVEL === 'off' || process.env.FX_LEVEL === 'normal' ? process.env.FX_LEVEL : 'vivid'),

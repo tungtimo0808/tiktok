@@ -225,14 +225,14 @@
             Giọng đọc Realtime (VieNeu-TTS v3turbo &amp; edge-tts — đổi áp dụng ngay)
             <select id="ttsVoice" onchange="setRealtimeVoice(this.value)">
               <optgroup id="vieneuVoiceGroup" label="✨ VieNeu-TTS v3turbo (48kHz tự nhiên)">
-                <option value="vieneu:Ngọc Linh">👩 VieNeu v3turbo — Ngọc Linh (Nữ · Bắc · Kể chuyện)</option>
+                <option value="vieneu:Thiền Tâm Đức">👨 VieNeu v3turbo — Thiền Tâm Đức (Nam · Bắc · Trầm ấm già dặn)</option>
+                <option value="vieneu:Đoan Trang">👩 VieNeu v3turbo — Đoan Trang (Nữ · Bắc · Đằm thắm chững chạc)</option>
+                <option value="vieneu:Thanh Bình">👨 VieNeu v3turbo — Thanh Bình (Nam · Bắc · Điềm đạm)</option>
+                <option value="vieneu:Thục Đoan">👩 VieNeu v3turbo — Thục Đoan (Nữ · Nam · Kể chuyện)</option>
+                <option value="vieneu:Thái Sơn">👨 VieNeu v3turbo — Thái Sơn (Nam · Nam · Trầm dày)</option>
                 <option value="vieneu:Thiện Minh">👨 VieNeu v3turbo — Thiện Minh (Nam · Bắc · Kể chuyện)</option>
-                <option value="vieneu:Thiền Tâm Đức">👨 VieNeu v3turbo — Thiền Tâm Đức (Nam · Bắc · Trầm ấm)</option>
-                <option value="vieneu:Trúc Ly">👩 VieNeu v3turbo — Trúc Ly (Nữ · Bắc · Tự nhiên)</option>
-                <option value="vieneu:Ngọc Huyền">👩 VieNeu v3turbo — Ngọc Huyền (Nữ · Bắc · Tự nhiên)</option>
-                <option value="vieneu:Thùy Dung">👩 VieNeu v3turbo — Thùy Dung (Nữ · Nam · Tin tức)</option>
+                <option value="vieneu:Ngọc Linh">👩 VieNeu v3turbo — Ngọc Linh (Nữ · Bắc · Kể chuyện)</option>
                 <option value="vieneu:Quang Sơn">👨 VieNeu v3turbo — Quang Sơn (Nam · Trung · Tự nhiên)</option>
-                <option value="vieneu:Ngọc Trân">👩 VieNeu v3turbo — Ngọc Trân (Nữ · Trung · Tự nhiên)</option>
               </optgroup>
               <optgroup label="🔊 edge-tts (Microsoft Neural)">
                 <option value="vi-VN-HoaiMyNeural">👩 edge-tts — Hoài Mỹ (Nữ · vi-VN-HoaiMyNeural)</option>
@@ -245,20 +245,20 @@
 
         <div class="row">
           <span class="muted">Đổi giọng nhanh:</span>
-          <button onclick="setRealtimeVoice('vieneu:Ngọc Linh')">✨ VieNeu Nữ</button>
-          <button onclick="setRealtimeVoice('vieneu:Thiện Minh')">✨ VieNeu Nam</button>
-          <button onclick="setRealtimeVoice('vi-VN-HoaiMyNeural')">🔊 Edge Nữ</button>
-          <button onclick="setRealtimeVoice('vi-VN-NamMinhNeural')">🔊 Edge Nam</button>
+          <button class="gold" onclick="setRealtimeVoice('vieneu:Thiền Tâm Đức')">👨 Nam (Thiền Tâm Đức)</button>
+          <button class="gold" onclick="setRealtimeVoice('vieneu:Đoan Trang')">👩 Nữ (Đoan Trang)</button>
+          <button onclick="setRealtimeVoice('vieneu:Thanh Bình')">👨 Nam (Thanh Bình)</button>
+          <button onclick="setRealtimeVoice('vieneu:Thục Đoan')">👩 Nữ (Thục Đoan)</button>
         </div>
 
         <div class="row" style="border-top:1px solid var(--border); padding-top:10px;">
           <label style="flex:1 1 220px;">
-            Tốc độ đọc Realtime (<b id="rateValueLabel" style="color:var(--gold)">1.20x</b> — chỉnh đổi ngay lập tức khi đang đọc)
-            <input id="rateSlider" type="range" min="0.75" max="1.75" step="0.05" value="1.20" oninput="onRealtimeRateSlide(this.value)" />
+            Tốc độ đọc Realtime (<b id="rateValueLabel" style="color:var(--gold)">1.30x</b> — chỉnh đổi ngay lập tức khi đang đọc)
+            <input id="rateSlider" type="range" min="0.75" max="1.75" step="0.05" value="1.30" oninput="onRealtimeRateSlide(this.value)" />
           </label>
           <button onclick="setRealtimeRate(1.0)">1.0x</button>
           <button onclick="setRealtimeRate(1.15)">1.15x</button>
-          <button onclick="setRealtimeRate(1.25)">1.25x</button>
+          <button class="gold" onclick="setRealtimeRate(1.30)">1.30x</button>
           <button onclick="setRealtimeRate(1.40)">1.4x</button>
           <button onclick="setRealtimeRate(1.55)">1.55x</button>
         </div>
