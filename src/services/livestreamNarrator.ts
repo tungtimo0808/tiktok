@@ -110,8 +110,7 @@ const KINH_DICH_CLOSERS = [
 function lowerFirstForClause(s: string): string {
   const t = s.trim();
   if (!t) return '';
-  // Giữ nguyên nếu viết hoa tên riêng / sao ở đầu, chỉ hạ chữ thường các từ phổ thông
-  if (/^(Bạn|Người|Tính|Đường|Chuyện|Công|Tài|Tình|Sức|Đôi|Nhìn|Điểm|Khả|Vận)\b/.test(t)) {
+  if (/^(Bạn|Người|Tính|Đường|Con|Chuyện|Công|Tài|Tình|Sức|Đôi|Nhìn|Điểm|Khả|Vận|Đời|Duyên|Hình|Mọi|Sự|Cách|Nét|Nguồn|Thể|Giữ|Bao|Cần|Về)\b/.test(t)) {
     return t.charAt(0).toLowerCase() + t.slice(1);
   }
   return t;

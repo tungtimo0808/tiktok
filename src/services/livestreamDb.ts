@@ -43,7 +43,7 @@ export interface StarSpokenProfile {
   caution: string;
 }
 
-const SCHEMA_VERSION = '5';
+const SCHEMA_VERSION = '6';
 
 const SUPPORTED_PALACES = new Set([
   'Mệnh',
@@ -97,18 +97,26 @@ export function toLivestreamSpoken(raw: string): string {
       'Bạn là kiểu người ',
     )
     .replace(
-      /^(?:Sao\s+)?[^,.]{2,45}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)\s+mang\s+lại\s+/i,
+      /^(?:Sao\s+)?[^,.]{2,45}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)\s+(?:mang\s+đến|đem\s+đến)\s+hình\s+ảnh\s+/i,
+      'Duyên của bạn gắn với ',
+    )
+    .replace(
+      /^(?:Sao\s+)?[^,.]{2,45}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)\s+(?:mang\s+lại|mang\s+đến|đem\s+lại|đem\s+đến)\s+/i,
       'Đường này mở ra ',
     )
     .replace(
-      /^(?:Sao\s+)?[^,.]{2,45}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)\s+(?:ban tặng cho bạn|mang đến cho bạn|giúp bạn có|tạo cho bạn|khiến bạn có|mang|thể hiện)\s+/i,
+      /^(?:Sao\s+)?[^,.]{2,45}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)\s+(?:ban tặng cho bạn|mang đến cho bạn|giúp bạn có|tạo cho bạn|khiến bạn có|thể hiện)\s+/i,
       'Bạn có ',
+    )
+    .replace(
+      /^(?:Sao\s+)?[^,.]{2,45}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)\s+mang\s+(?!lại\b|đến\b)/i,
+      'Bạn mang ',
     )
     .replace(
       /^Khi\s+(?:sao\s+)?[^,.]{2,55}\s+(?:tọa thủ|ngự|an|đóng|cư|chiếu|hội)[^,.]{0,55}cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)[^,.]*,\s*/i,
       '',
     )
-    .replace(/^câu chuyện không nằm ở những khái niệm sách vở xa xôi mà chạm thẳng vào\s+/i, 'điểm rất rõ ở bạn là ')
+    .replace(/^câu chuyện không nằm ở những khái niệm sách vở xa xôi mà chạm thẳng vào\s+/i, 'Điểm rất rõ ở bạn là ')
     .replace(/\btoát lên khí chất của một bậc đại gia đình quyền quý\b/gi, 'toát lên khí chất rất sang trọng, đĩnh đạc')
     .replace(/\btoát lên khí chất của một bậc đại trượng phu mẫu mực\b/gi, 'toát lên khí chất đàng hoàng, chính trực và đáng tin')
     .replace(/\bở phương diện tính nết cốt lõi, lòng tự trọng và cách bạn tự đứng vững giữa đời\b/gi, 'trong suy nghĩ và lòng tự trọng bên trong')
@@ -140,6 +148,12 @@ export function toLivestreamSpoken(raw: string): string {
     .replace(/\bcốt cách\b/gi, 'khí chất')
     .replace(/\bnhững khái niệm sách vở xa xôi\b/gi, 'lý thuyết khô khan')
     .replace(/\blá số của bạn\b/gi, 'bạn')
+    // Dọn tên sao trơ trọi đứng đầu câu sau khi đã bỏ cụm "tọa thủ tại cung..."
+    .replace(
+      /^(?:Sao\s+)?(?:Tử Vi|Thiên Cơ|Thái Dương|Vũ Khúc|Thiên Đồng|Liêm Trinh|Thiên Phủ|Thái Âm|Tham Lang|Cự Môn|Thiên Tướng|Thiên Lương|Thất Sát|Phá Quân)(?:\s*(?:-|–|và|,|&)\s*(?:Tử Vi|Thiên Cơ|Thái Dương|Vũ Khúc|Thiên Đồng|Liêm Trinh|Thiên Phủ|Thái Âm|Tham Lang|Cự Môn|Thiên Tướng|Thiên Lương|Thất Sát|Phá Quân))?\s*(?:[,:-]\s*)?(?=(?:con đường|đời sống|chuyện|người|tính|khí|phong thái|bạn|mang|tạo|mở|đem|là|ở|trong|khi|vốn|đường|nguồn|nét|sự))/i,
+      '',
+    )
+    .replace(/\b(?:bạn\s+)?có\s+(?:đến|lại)\s+(?=hình ảnh|một|nhiều|sự|nguồn|đời sống|bức tranh)/gi, 'mở ra ')
     .replace(/\s+([,.;!?])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
