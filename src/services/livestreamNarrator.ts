@@ -181,14 +181,35 @@ const KINH_DICH_CLOSERS = [
 
 type KinhDichCategory = 'tinh_cam' | 'cong_viec' | 'tai_loc' | 'hoc_hanh' | 'tong_quan';
 
+function stripAccentsLower(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+}
+
 function detectKinhDichCategory(question: string): KinhDichCategory {
-  const q = question.toLowerCase();
-  if (/(tình|yêu|người cũ|ny|vợ|chồng|hôn nhân|cưới|crush|chia tay|quay lại|gia đạo|duyên)/.test(q)) return 'tinh_cam';
-  if (/(tiền|tài lộc|kinh doanh|buôn bán|đầu tư|chứng khoán|crypto|mua nhà|bán đất|làm ăn|nợ|hợp tác)/.test(q)) return 'tai_loc';
-  if (/(công việc|việc làm|đổi việc|nhảy việc|phỏng vấn|thăng chức|sếp|dự án|sự nghiệp|công danh|lương)/.test(q)) return 'cong_viec';
-  if (/(thi cử|học|bằng|du học|xuất ngoại|đi xa|chuyển nhà|chuyến đi|visa)/.test(q)) return 'hoc_hanh';
+  const q = stripAccentsLower(question);
+  if (/(tinh|yeu|nguoi cu|ny|vo|chong|hon nhan|cuoi|crush|chia tay|quay lai|gia dao|duyen|het e|fa|ban gai|ban trai|thich minh)/.test(q)) return 'tinh_cam';
+  if (/(tien|tai loc|kinh doanh|buon ban|dau tu|chung khoan|crypto|mua nha|ban dat|lam an|no|hop tac|mua xe|loc)/.test(q)) return 'tai_loc';
+  if (/(cong viec|viec lam|doi viec|nhay viec|phong van|thang chuc|sep|du an|su nghiep|cong danh|luong|xin viec|di lam)/.test(q)) return 'cong_viec';
+  if (/(thi cu|hoc|bang|du hoc|xuat ngoai|di xa|chuyen nha|chuyen di|visa|do dai hoc|thi dau)/.test(q)) return 'hoc_hanh';
   return 'tong_quan';
 }
+
+function isTimingQuestion(question: string): boolean {
+  const q = stripAccentsLower(question);
+  return /(bao gio|khi nao|bao lau|thang may|nam nay co|sap toi co)/.test(q);
+}
+
+const TIMING_HINTS: Record<HexagramTone, string> = {
+  bright: 'Về mặt thời điểm, tín hiệu quẻ báo khá gần rồi, chỉ cần bạn chủ động nắm bắt trong vài tháng tới là rất dễ thành.',
+  turning: 'Về mặt thời điểm, chuyện này sắp có bước ngoặt rõ rệt trong giai đoạn chuyển mùa hoặc vài tháng tới đấy.',
+  steady: 'Về mặt thời điểm, việc này đi theo nhịp từ từ nên đừng nóng vội, cứ đều đặn vun đắp thì sẽ tới đúng lúc chín muồi.',
+  caution: 'Về mặt thời điểm, ngay lúc này chưa phải lúc chín nhất, bạn cứ kiên nhẫn thêm một nhịp để gỡ vướng trước đã nhé.',
+};
 
 const KINH_DICH_CATEGORY_TIPS: Record<KinhDichCategory, string[]> = {
   tinh_cam: [
@@ -589,7 +610,9 @@ export class LivestreamNarrator {
       cast.tiYong?.benStage?.fortune,
     );
     const verdicts = KINH_DICH_VERDICTS[tone];
-    const verdictLine = verdicts[turnIdx % verdicts.length];
+    const verdictLine = isTimingQuestion(req.question)
+      ? `${verdicts[turnIdx % verdicts.length]} ${TIMING_HINTS[tone]}`
+      : verdicts[turnIdx % verdicts.length];
 
     const opener = KINH_DICH_OPENERS[this.kdOpenerIdx % KINH_DICH_OPENERS.length](
       viewerName,
