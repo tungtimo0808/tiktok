@@ -60,6 +60,17 @@ test('parseLiveComment nhận diện Gieo Quẻ Kinh Dịch 3 đồng xu và Mai
     assert.equal(q2.data.secondNumber, 29);
     assert.equal(q2.data.question, 'tình duyên năm nay thế nào');
   }
+
+  const q3 = parseLiveComment('thầy ơi cho em xin quẻ bao giờ mua được nhà');
+  assert.equal(q3.matched, true);
+  assert.equal(q3.data?.kind, 'kinh_dich');
+  if (q3.data?.kind === 'kinh_dich') {
+    assert.equal(q3.data.question, 'bao giờ mua được nhà');
+  }
+
+  const q4 = parseLiveComment('xin quẻ');
+  assert.equal(q4.matched, true);
+  assert.equal(q4.data?.kind, 'kinh_dich');
 });
 
 test('parseLiveComment báo gợi ý khi thiếu giờ hoặc giới tính và bỏ qua chat thường', () => {

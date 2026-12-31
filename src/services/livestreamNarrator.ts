@@ -179,7 +179,17 @@ const KINH_DICH_CLOSERS = [
   () => `Chốt lại là cứ giữ đầu óc tỉnh táo và làm chắc từng bước nhé, nhớ ghé Tử Vi Của Tôi chấm com để khám phá thêm nhiều quẻ hay.`,
 ];
 
-type KinhDichCategory = 'tinh_cam' | 'cong_viec' | 'tai_loc' | 'hoc_hanh' | 'tong_quan';
+type KinhDichCategory =
+  | 'tinh_cam'
+  | 'cong_viec'
+  | 'tai_loc'
+  | 'bat_dong_san'
+  | 'suc_khoe'
+  | 'hoc_hanh'
+  | 'di_chuyen'
+  | 'phap_ly'
+  | 'gia_dinh'
+  | 'tong_quan';
 
 function stripAccentsLower(s: string): string {
   return s
@@ -192,10 +202,15 @@ function stripAccentsLower(s: string): string {
 
 function detectKinhDichCategory(question: string): KinhDichCategory {
   const q = stripAccentsLower(question);
-  if (/(tinh|yeu|nguoi cu|ny|vo|chong|hon nhan|cuoi|crush|chia tay|quay lai|gia dao|duyen|het e|fa|ban gai|ban trai|thich minh)/.test(q)) return 'tinh_cam';
-  if (/(tien|tai loc|kinh doanh|buon ban|dau tu|chung khoan|crypto|mua nha|ban dat|lam an|no|hop tac|mua xe|loc)/.test(q)) return 'tai_loc';
-  if (/(cong viec|viec lam|doi viec|nhay viec|phong van|thang chuc|sep|du an|su nghiep|cong danh|luong|xin viec|di lam)/.test(q)) return 'cong_viec';
-  if (/(thi cu|hoc|bang|du hoc|xuat ngoai|di xa|chuyen nha|chuyen di|visa|do dai hoc|thi dau)/.test(q)) return 'hoc_hanh';
+  if (/(mua nha|ban nha|mua dat|ban dat|dat dai|mat bang|thue nha|xay nha|sua nha|mua xe|ban xe|o to|chung cu|bat dong san)/.test(q)) return 'bat_dong_san';
+  if (/(suc khoe|benh|om|mo xe|phau thuat|kham|bac si|binh an|tai nan|the trang)/.test(q)) return 'suc_khoe';
+  if (/(kien tung|phap ly|tranh chap|giay to|thu tuc|ho so|hop dong|mat do|tim do|mat xe|bi lua|doi no)/.test(q)) return 'phap_ly';
+  if (/(bo me|cha me|con cai|mang bau|sinh con|bau bi|gia dinh|gia dao|anh em|nha cua|ong ba)/.test(q)) return 'gia_dinh';
+  if (/(xuat ngoai|di xa|visa|du lich|dinh cu|chuyen nha|di nuoc ngoai|sang my|sang nhat|sang han|di lam xa)/.test(q)) return 'di_chuyen';
+  if (/(thi cu|hoc|bang lai|du hoc|do dai hoc|thi dau|hoc bong|luan van|bao ve|diem thi)/.test(q)) return 'hoc_hanh';
+  if (/(tinh|yeu|nguoi cu|ny|vo|chong|hon nhan|cuoi|crush|chia tay|quay lai|duyen|het e|fa|ban gai|ban trai|thich minh)/.test(q)) return 'tinh_cam';
+  if (/(tien|tai loc|kinh doanh|buon ban|dau tu|chung khoan|crypto|mo quan|mo shop|lam an|no nan|hop tac|loc|vang|co phieu)/.test(q)) return 'tai_loc';
+  if (/(cong viec|viec lam|doi viec|nhay viec|phong van|thang chuc|sep|du an|su nghiep|cong danh|luong|xin viec|di lam|nghi viec)/.test(q)) return 'cong_viec';
   return 'tong_quan';
 }
 
@@ -204,11 +219,23 @@ function isTimingQuestion(question: string): boolean {
   return /(bao gio|khi nao|bao lau|thang may|nam nay co|sap toi co)/.test(q);
 }
 
+function isDecisionQuestion(question: string): boolean {
+  const q = stripAccentsLower(question);
+  return /(co nen|nen hay|hay la|chon|tiep tuc hay|dung lai hay|duoc khong|on khong)/.test(q);
+}
+
 const TIMING_HINTS: Record<HexagramTone, string> = {
   bright: 'Về mặt thời điểm, tín hiệu quẻ báo khá gần rồi, chỉ cần bạn chủ động nắm bắt trong vài tháng tới là rất dễ thành.',
   turning: 'Về mặt thời điểm, chuyện này sắp có bước ngoặt rõ rệt trong giai đoạn chuyển mùa hoặc vài tháng tới đấy.',
   steady: 'Về mặt thời điểm, việc này đi theo nhịp từ từ nên đừng nóng vội, cứ đều đặn vun đắp thì sẽ tới đúng lúc chín muồi.',
   caution: 'Về mặt thời điểm, ngay lúc này chưa phải lúc chín nhất, bạn cứ kiên nhẫn thêm một nhịp để gỡ vướng trước đã nhé.',
+};
+
+const DECISION_HINTS: Record<HexagramTone, string> = {
+  bright: 'Nếu bạn đang phân vân có nên làm hay không thì quẻ nghiêng hẳn về hướng làm được, cứ tự tin chuẩn bị rồi triển khai nhé.',
+  turning: 'Với lựa chọn này, bạn hoàn toàn có thể mạnh dạn thay đổi, miễn là chuẩn bị sẵn phương án dự phòng cho bước chuyển đầu tiên.',
+  steady: 'Với quyết định này, không cần vội chốt ngay hôm nay, cứ làm thử ở quy mô nhỏ hoặc kiểm chứng thêm một bước rồi hẵng dốc toàn lực.',
+  caution: 'Nếu đang đắn đo có nên làm ngay không thì quẻ khuyên khoan hãy vội, rà lại hết rủi ro và chờ tín hiệu rõ hơn sẽ an toàn hơn nhiều.',
 };
 
 const KINH_DICH_CATEGORY_TIPS: Record<KinhDichCategory, string[]> = {
@@ -227,13 +254,35 @@ const KINH_DICH_CATEGORY_TIPS: Record<KinhDichCategory, string[]> = {
     'Với đường tài lộc, chọn những phương án rõ ràng, minh bạch và hợp tác với người đáng tin cậy sẽ giúp bạn giữ tiền bền hơn nhiều.',
     'Về đầu tư hay buôn bán, đừng tham nhanh mà bỏ qua chi tiết nhỏ, kiểm tra kỹ hợp đồng và thời điểm là chìa khóa an toàn nhất.',
   ],
+  bat_dong_san: [
+    'Với chuyện nhà cửa, đất đai hay mua tài sản lớn, bạn nhớ kiểm tra kỹ pháp lý, giấy tờ và khảo giá xung quanh thật cẩn thận trước khi đặt cọc nhé.',
+    'Chuyện mua bán tài sản lớn không nên chốt vội theo lời thúc giục, cứ xem kỹ vị trí, hướng nhà và khả năng tài chính an toàn của mình.',
+  ],
+  suc_khoe: [
+    'Về phần sức khỏe bạn đang lo, quẻ nhắc bạn giữ tinh thần thật thoải mái, nghỉ ngơi điều độ và nếu có dấu hiệu bất thường thì đi kiểm tra sớm cho yên tâm nhé.',
+    'Sức khỏe luôn đi đôi với tâm trạng, giảm bớt áp lực suy nghĩ và duy trì nhịp sinh hoạt đều đặn sẽ giúp thể trạng hồi phục rất nhanh.',
+  ],
   hoc_hanh: [
-    'Với chuyện học hành hay đi xa, bạn cứ giữ tâm lý thật vững, chuẩn bị kỹ từ sớm thì mọi thứ sẽ diễn ra suôn sẻ hơn mong đợi.',
-    'Quẻ khuyên bạn tập trung vào mục tiêu chính, bớt lo lắng lan man thì kết quả sắp tới sẽ rất đáng mừng.',
+    'Với chuyện học hành, thi cử, bạn cứ giữ tâm lý thật vững, ôn chắc phần nền tảng và phân bổ thời gian hợp lý thì kết quả sẽ rất đáng mừng.',
+    'Quẻ khuyên bạn tập trung vào mục tiêu chính, bớt lo lắng so sánh với người khác thì lúc vào phòng thi đầu óc sẽ cực kỳ sáng.',
+  ],
+  di_chuyen: [
+    'Với chuyện đi xa, xuất ngoại hay thay đổi chỗ ở, khâu chuẩn bị hồ sơ giấy tờ và lịch trình kỹ từ sớm sẽ giúp chuyến đi hanh thông hơn nhiều.',
+    'Đi xa dịp này nên có kế hoạch rõ ràng và giữ liên lạc tốt với người thân hoặc người hỗ trợ ở nơi đến thì mọi việc sẽ rất êm.',
+  ],
+  phap_ly: [
+    'Với chuyện giấy tờ, tranh chấp hay tìm đồ bạn đang hỏi, giữ bình tĩnh, đối chiếu đủ chứng cứ rõ ràng và ưu tiên thương lượng mềm dẻo sẽ lợi hơn là đôi co căng thẳng.',
+    'Mọi thủ tục giấy tờ lúc này nên đọc kỹ từng điều khoản và hỏi thêm người có chuyên môn để tránh sơ suất nhỏ gây mất thời gian.',
+  ],
+  gia_dinh: [
+    'Về chuyện gia đình và người thân, sự lắng nghe nhẹ nhàng và nhường nhịn nhau một chút sẽ giúp không khí trong nhà ấm áp, hòa thuận hơn rất nhiều.',
+    'Trong nhà có chuyện gì cũng nên ngồi lại nói nhẹ với nhau từ sớm, càng chân thành và thấu hiểu thì mọi khúc mắc đều hóa giải êm đẹp.',
   ],
   tong_quan: [
     'Nhìn chung lúc này bạn cứ giữ tâm thế chủ động, việc gì thấy rõ ràng rồi thì mạnh dạn làm, việc gì còn mơ hồ thì khoan vội quyết nhé.',
     'Lời khuyên thực tế nhất cho bạn là giữ nhịp ổn định, lắng nghe thêm ý kiến người có kinh nghiệm rồi hãy chốt bước đi tiếp theo.',
+    'Mọi chuyện đều có thời điểm của nó, chỉ cần bạn làm đúng việc cần làm hôm nay thì kết quả tốt sẽ tự tìm đến thôi.',
+    'Đừng để những lo lắng nhỏ làm phân tâm, cứ đi từng bước chắc chắn là bạn sẽ thấy mọi thứ dần sáng rõ ra ngay.',
   ],
 };
 
@@ -610,8 +659,13 @@ export class LivestreamNarrator {
       cast.tiYong?.benStage?.fortune,
     );
     const verdicts = KINH_DICH_VERDICTS[tone];
-    const verdictLine = isTimingQuestion(req.question)
-      ? `${verdicts[turnIdx % verdicts.length]} ${TIMING_HINTS[tone]}`
+    const extraHint = isTimingQuestion(req.question)
+      ? TIMING_HINTS[tone]
+      : isDecisionQuestion(req.question)
+        ? DECISION_HINTS[tone]
+        : '';
+    const verdictLine = extraHint
+      ? `${verdicts[turnIdx % verdicts.length]} ${extraHint}`
       : verdicts[turnIdx % verdicts.length];
 
     const opener = KINH_DICH_OPENERS[this.kdOpenerIdx % KINH_DICH_OPENERS.length](

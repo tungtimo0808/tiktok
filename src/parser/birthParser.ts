@@ -50,27 +50,65 @@ function isValidCalendarDate(day: number, month: number, year: number): boolean 
 }
 
 function parseKinhDichComment(rawComment: string, normalized: string): ParsedKinhDichInfo | null {
-  const prefixMatch = normalized.match(/^(?:(?:xin|xem|hoi|gieo)\s+)?(?:que|kinh\s*dich|luc\s*hao|mai\s*hoa)\b[:\s-]*(.*)$/i);
-  if (!prefixMatch) return null;
+  const trimmedRaw = rawComment.trim();
 
-  // Lấy phần câu hỏi gốc (giữ nguyên dấu tiếng Việt) bằng cách bỏ prefix tương ứng ở đầu chuỗi gốc
-  const rawWithoutPrefix = rawComment
-    .trim()
-    .replace(/^(?:(?:xin|xem|hỏi|hoi|gieo)\s+)?(?:quẻ|que|kinh\s*dịch|kinh\s*dich|lục\s*hào|luc\s*hao|mai\s*hoa)(?:[\s:-]+)/iu, '')
-    .trim();
+  // 1) Bắt ở đầu câu: "quẻ ...", "gieo quẻ ...", "bốc quẻ ...", "rút quẻ ...", "kinh dịch ...", "mai hoa ..."
+  const startMatch = normalized.match(
+    /^(?:(?:xin|xem|hoi|gieo|boc|rut|lap)\s+)?(?:que|kinh\s*dich|luc\s*hao|mai\s*hoa)\b[:\s-]*(.*)$/i,
+  );
 
-  if (rawWithoutPrefix.length < 3) {
-    return null;
+  // 2) Hoặc bắt tự nhiên giữa câu: "thầy ơi cho em xin quẻ ...", "shop gieo quẻ giúp mình ..."
+  const inlineMatch = !startMatch
+    ? normalized.match(/\b(?:xin|xem|hoi|gieo|boc|rut|lap)\s+(?:1\s+|mot\s+)?(?:que|kinh\s*dich|luc\s*hao|mai\s*hoa)\b[:\s-]*(.*)$/i)
+    : null;
+
+  if (!startMatch && !inlineMatch) return null;
+
+  let rawWithoutPrefix = '';
+  if (startMatch) {
+    rawWithoutPrefix = trimmedRaw
+      .replace(
+        /^(?:(?:xin|xem|hỏi|hoi|gieo|bốc|boc|rút|rut|lập|lap)\s+)?(?:quẻ|que|kinh\s*dịch|kinh\s*dich|lục\s*hào|luc\s*hao|mai\s*hoa)(?:[\s:-]*)/iu,
+        '',
+      )
+      .trim();
+  } else {
+    rawWithoutPrefix = trimmedRaw
+      .replace(
+        /^.*?\b(?:xin|xem|hỏi|hoi|gieo|bốc|boc|rút|rut|lập|lap)\s+(?:1\s+|một\s+|mot\s+)?(?:quẻ|que|kinh\s*dịch|kinh\s*dich|lục\s*hào|luc\s*hao|mai\s*hoa)(?:[\s:-]*)/iu,
+        '',
+      )
+      .trim();
   }
 
-  // Hỗ trợ Mai Hoa theo 2 hoặc 3 con số ở đầu câu hỏi: VD "quẻ 18 29 công việc tháng này"
-  const numMatch = rawWithoutPrefix.match(/^(\d{1,4})[\s,/-]+(\d{1,4})(?:[\s,/-]+(\d{1,4}))?\s+(.+)$/);
+  // Làm gọn các từ đệm mở đầu sau từ khóa ("hộ mình", "giúp em", "cho mình", "về", "xem")
+  rawWithoutPrefix = rawWithoutPrefix
+    .replace(/^(?:giúp|giup|hộ|ho|cho|giùm|gium)\s+(?:mình|minh|em|tui|tôi|toi)\s+/iu, '')
+    .replace(/^(?:xem|về|ve|chuyện|chuyen)\s+(?=\S{2,})/iu, '')
+    .trim();
+
+  // Nếu khách chỉ nhắn gọn "xin quẻ" / "gieo quẻ" (không ghi câu hỏi cụ thể) -> vẫn gieo quẻ vận trình tổng quan!
+  if (rawWithoutPrefix.length < 2) {
+    // Chỉ cho phép không có câu hỏi khi khách dùng động từ rõ ràng ("xin quẻ", "gieo quẻ", "bốc quẻ", "rút quẻ", "xem quẻ")
+    if (!/\b(?:xin|xem|gieo|boc|rut|lap)\s+(?:1\s+|mot\s+)?(?:que|kinh\s*dich|luc\s*hao|mai\s*hoa)\b/i.test(normalized)) {
+      return null;
+    }
+    return {
+      kind: 'kinh_dich',
+      method: 'three_coins',
+      question: 'vận trình tổng quan sắp tới',
+      rawComment: trimmedRaw,
+    };
+  }
+
+  // Hỗ trợ Mai Hoa theo 2 hoặc 3 con số ở đầu câu hỏi: VD "quẻ 18 29 công việc tháng này" hoặc "quẻ 18 29"
+  const numMatch = rawWithoutPrefix.match(/^(\d{1,4})[\s,/-]+(\d{1,4})(?:[\s,/-]+(\d{1,4}))?(?:\s+(.*))?$/);
   if (numMatch) {
     const firstNumber = Number(numMatch[1]);
     const secondNumber = Number(numMatch[2]);
     const thirdNumber = numMatch[3] ? Number(numMatch[3]) : undefined;
-    const question = numMatch[4].trim();
-    if (firstNumber >= 1 && secondNumber >= 1 && question.length >= 3) {
+    const question = (numMatch[4] || '').trim() || 'vận trình tổng quan sắp tới';
+    if (firstNumber >= 1 && secondNumber >= 1) {
       return {
         kind: 'kinh_dich',
         method: 'mai_hoa_numbers',
@@ -78,7 +116,7 @@ function parseKinhDichComment(rawComment: string, normalized: string): ParsedKin
         secondNumber,
         thirdNumber,
         question,
-        rawComment: rawComment.trim(),
+        rawComment: trimmedRaw,
       };
     }
   }
@@ -87,7 +125,7 @@ function parseKinhDichComment(rawComment: string, normalized: string): ParsedKin
     kind: 'kinh_dich',
     method: 'three_coins',
     question: rawWithoutPrefix,
-    rawComment: rawComment.trim(),
+    rawComment: trimmedRaw,
   };
 }
 
