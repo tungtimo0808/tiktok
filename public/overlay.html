@@ -2649,10 +2649,10 @@
 
       // Nếu đang chọn giọng Nam (hoặc giọng tùy chỉnh), tạo audio đúng giọng đã chọn thay vì file MP3 nữ tĩnh!
       let srcUrl = demo ? demo.audioUrl : '/assets/reminder.mp3';
-      if (isMaleVoiceName(currentVoiceSetting)) {
+      if (isMaleVoiceName(currentVoiceSetting) || (demo && demo.spokenScript)) {
         const speakText = demo
-          ? `Đây là lá số mẫu minh họa tại Tử Vi Của Tôi chấm com. ${demo.displaySummary || ''}`.slice(0, 420)
-          : `Chào mừng các bạn đến với livestream Tử Vi Của Tôi chấm com. Hãy bình luận ngày tháng năm sinh, giờ sinh và giới tính để xem lá số Tử Vi, hoặc gõ quẻ kèm câu hỏi để gieo quẻ Kinh Dịch trực tiếp nhé.`;
+          ? (demo.spokenScript || `Đây là lá số mẫu minh họa tại Tử Vi Của Tôi chấm com. ${demo.displaySummary || ''}`).slice(0, 560)
+          : `Chào mừng cả nhà đến với livestream Tử Vi Của Tôi chấm com. Bạn nào muốn xem lá số Tử Vi thì bình luận ngày tháng năm sinh, giờ sinh và nam hay nữ, còn muốn gieo quẻ Kinh Dịch thì gõ chữ quẻ kèm câu hỏi để thầy luận trực tiếp nhé.`;
         try {
           const resp = await fetch('/api/tts/speak', {
             method: 'POST',

@@ -345,8 +345,8 @@ export class TuViClient {
     let spokenScript = '';
     let displaySummary = '';
 
-    // Ưu tiên 1: Lấy đoạn luận Tính cách chuẩn bản tinh gọn (doi-thuong) từ 1_LUAN_CUNG_PLAIN.json của Palm_tuvi
-    const plainPersonality = this.personalityMatcher.buildPersonalityReading(viewerName, chart);
+    // Ưu tiên 1: Lấy luận Tính cách + Chủ đề từ DB văn nói Livestream (biên soạn từ rules_plain + hồ sơ văn nói 14 Chính Tinh & Phụ Tinh)
+    const plainPersonality = this.personalityMatcher.buildPersonalityReading(viewerName, chart, birthInfo);
     if (plainPersonality) {
       spokenScript = plainPersonality.spokenScript;
       displaySummary = plainPersonality.displaySummary;
@@ -406,7 +406,7 @@ export class TuViClient {
     }
 
     const cast = json.data;
-    let { displaySummary, spokenScript } = buildPalmTuViKinhDichReading(viewerName, req, cast);
+    let { displaySummary, spokenScript } = this.personalityMatcher.buildKinhDichReading(viewerName, req, cast);
 
     // Nếu có INTERNAL_API_SECRET bên Palm_tuvi thì gọi thêm /api/kinh-dich/interpret lấy luận AI chuyên sâu
     if (this.internalSecret) {
