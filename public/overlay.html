@@ -4868,15 +4868,17 @@
         if (hasTalkVid || hasIdleVid) {
           hostCtx.clearRect(0, 0, w, h);
           if (talking) lastHostTalkAt = nowMs;
-          // Giữ trạng thái nói ổn định 700ms qua các khoảng ngắt chữ ngắn — tuyệt đối không chồng bóng đôi mắt giữa 2 video!
-          const showTalk = hasTalkVid && (talking || (nowMs - lastHostTalkAt < 700));
+          // Độ trễ dừng gọn 180ms để ngắt câu / lấy hơi là ngậm miệng ngay, nói tiếp là bật miệng tức thì!
+          const showTalk = hasTalkVid && (talking || (nowMs - lastHostTalkAt < 180));
 
           if (showTalk) {
             if (prof.talkVideo.paused) {
               prof.talkVideo.play().catch(() => {});
             }
             try {
-              prof.talkVideo.playbackRate = talking ? Math.min(1.12, Math.max(0.95, 0.98 + smoothMouth * 0.14)) : 0.95;
+              const baseRate = Number.isFinite(currentPlaybackRate) ? currentPlaybackRate : 1.0;
+              const dynRate = baseRate * (talking ? (0.9 + Math.min(0.28, smoothMouth * 0.36)) : 0.85);
+              prof.talkVideo.playbackRate = Math.min(1.55, Math.max(0.75, dynRate));
             } catch {}
             if (hasIdleVid && !prof.idleVideo.paused) {
               prof.idleVideo.pause();
