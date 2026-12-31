@@ -4889,30 +4889,37 @@
             (!reminder.paused && !reminder.ended && reminder.readyState >= 2 && reminder.currentTime > 0.02);
 
           if (talking && audioActuallyPlaying) lastHostTalkAt = nowMs;
-          // Khi đang phát audio: giữ trạng thái nói mượt 360ms qua ngắt chữ ngắn để KHÔNG giật video.
-          // Khi audio đã dừng / không có tiếng: lập tức chuyển về idle mồm đứng yên 100%!
-          const showTalk = hasTalkVid && audioActuallyPlaying && (talking || (nowMs - lastHostTalkAt < 360));
+          // Trong suốt lượt đọc audio: giữ video nói chạy liền mạch mượt 100% (chỉ dừng nếu im hẳn > 900ms hoặc hết audio)
+          const wantTalk = hasTalkVid && audioActuallyPlaying && (talking || (nowMs - lastHostTalkAt < 900));
 
-          if (showTalk) {
+          // Chuyển êm mượt giữa idle <-> talk (chỉ diễn ra đúng lúc bắt đầu/kết thúc lượt nói, không giật giữa câu)
+          const blendStep = wantTalk ? 0.18 : 0.12;
+          hostVideoTalkBlend += ((wantTalk ? 1 : 0) - hostVideoTalkBlend) * blendStep;
+          if (wantTalk && hostVideoTalkBlend > 0.98) hostVideoTalkBlend = 1;
+          if (!wantTalk && hostVideoTalkBlend < 0.02) hostVideoTalkBlend = 0;
+
+          if (wantTalk) {
             if (prof.talkVideo.paused) {
               try { prof.talkVideo.playbackRate = 1.05; } catch {}
               prof.talkVideo.play().catch(() => {});
             }
-            if (hasIdleVid && !prof.idleVideo.paused) {
+          } else if (hostVideoTalkBlend === 0 && hasTalkVid && !prof.talkVideo.paused) {
+            prof.talkVideo.pause();
+            // Đưa talkVideo về đúng frame 0.00s (trùng khớp 100% pixel với idle) để lần nói tiếp theo mở miệng không giật!
+            try { prof.talkVideo.currentTime = 0; } catch {}
+          }
+
+          if (hasIdleVid) {
+            if (hostVideoTalkBlend < 1) {
+              if (prof.idleVideo.paused) prof.idleVideo.play().catch(() => {});
+              drawCoverVideo(hostCtx, prof.idleVideo, w, h, 1);
+            } else if (!prof.idleVideo.paused) {
               prof.idleVideo.pause();
             }
-            drawCoverVideo(hostCtx, prof.talkVideo, w, h, 1);
-          } else if (hasIdleVid) {
-            if (prof.idleVideo.paused) {
-              prof.idleVideo.play().catch(() => {});
-            }
-            if (hasTalkVid && !prof.talkVideo.paused) {
-              prof.talkVideo.pause();
-            }
-            drawCoverVideo(hostCtx, prof.idleVideo, w, h, 1);
-          } else if (hasTalkVid) {
-            if (!prof.talkVideo.paused) prof.talkVideo.pause();
-            drawCoverVideo(hostCtx, prof.talkVideo, w, h, 1);
+          }
+
+          if (hasTalkVid && (hostVideoTalkBlend > 0 || !hasIdleVid)) {
+            drawCoverVideo(hostCtx, prof.talkVideo, w, h, hasIdleVid ? hostVideoTalkBlend : 1);
           }
         } else if (prof.ready && prof.img) {
           hostCtx.clearRect(0, 0, w, h);
