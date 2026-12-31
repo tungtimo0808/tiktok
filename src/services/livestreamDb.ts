@@ -43,7 +43,7 @@ export interface StarSpokenProfile {
   caution: string;
 }
 
-const SCHEMA_VERSION = '4';
+const SCHEMA_VERSION = '5';
 
 const SUPPORTED_PALACES = new Set([
   'Mệnh',
@@ -95,6 +95,10 @@ export function toLivestreamSpoken(raw: string): string {
     .replace(
       /^(?:Sao\s+)?[^,.]{2,45}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)\s+(?:kiến tạo nên|tạo nên|hình thành nên)\s+(?:một\s+)?(?:mẫu|kiểu)\s+người\s+/i,
       'Bạn là kiểu người ',
+    )
+    .replace(
+      /^(?:Sao\s+)?[^,.]{2,45}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)\s+mang\s+lại\s+/i,
+      'Đường này mở ra ',
     )
     .replace(
       /^(?:Sao\s+)?[^,.]{2,45}\s+(?:tọa thủ|ngự|an|đóng|cư)\s+(?:tại\s+)?cung\s+(?:Mệnh|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di)\s+(?:ban tặng cho bạn|mang đến cho bạn|giúp bạn có|tạo cho bạn|khiến bạn có|mang|thể hiện)\s+/i,
@@ -594,18 +598,18 @@ export class LivestreamDb {
           const p2Spoken = paragraphs[1] ? toLivestreamSpoken(paragraphs[1]) : '';
           const summarySpoken = entry.plain_summary ? toLivestreamSpoken(entry.plain_summary) : '';
 
-          const spokenCore = takeCleanSentences(p1Spoken, 2, 230) || takeCleanSentences(summarySpoken, 2, 230);
+          const spokenCore = takeCleanSentences(p1Spoken, 3, 350) || takeCleanSentences(summarySpoken, 3, 350);
           if (!spokenCore) continue;
 
           const spokenAngle2 =
-            (p2Spoken ? takeCleanSentences(p2Spoken, 2, 220) : '') ||
-            (summarySpoken && summarySpoken !== spokenCore ? takeCleanSentences(summarySpoken, 2, 210) : '');
+            (p2Spoken ? takeCleanSentences(p2Spoken, 3, 320) : '') ||
+            (summarySpoken && summarySpoken !== spokenCore ? takeCleanSentences(summarySpoken, 2, 280) : '');
 
           const spokenCaution = extractCautionSentence(paragraphs);
           const displayShort = takeCleanSentences(
             [spokenCore, spokenAngle2].filter(Boolean).join(' '),
-            3,
-            300,
+            4,
+            460,
           );
 
           const id = entry.id || `${path.basename(filePath)}:${palace}:${mode}:${reqStars.join('+')}:${compiled.length}`;

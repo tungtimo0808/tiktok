@@ -2651,7 +2651,7 @@
       let srcUrl = demo ? demo.audioUrl : '/assets/reminder.mp3';
       if (isMaleVoiceName(currentVoiceSetting) || (demo && demo.spokenScript)) {
         const speakText = demo
-          ? (demo.spokenScript || `Đây là lá số mẫu minh họa tại Tử Vi Của Tôi chấm com. ${demo.displaySummary || ''}`).slice(0, 560)
+          ? (demo.spokenScript || `Đây là lá số mẫu minh họa tại Tử Vi Của Tôi chấm com. ${demo.displaySummary || ''}`).slice(0, 960)
           : `Chào mừng cả nhà đến với livestream Tử Vi Của Tôi chấm com. Bạn nào muốn xem lá số Tử Vi thì bình luận ngày tháng năm sinh, giờ sinh và nam hay nữ, còn muốn gieo quẻ Kinh Dịch thì gõ chữ quẻ kèm câu hỏi để thầy luận trực tiếp nhé.`;
         try {
           const resp = await fetch('/api/tts/speak', {

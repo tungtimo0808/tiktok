@@ -104,7 +104,7 @@ test('LivestreamNarrator tạo lời đọc Tử Vi đa dạng không lặp và 
 
   assert.ok(r1 && r2 && r3);
   assert.notEqual(r1.spokenScript, r2.spokenScript, 'Hai lượt liên tiếp không được lặp y chang nhau');
-  assert.ok(r1.spokenScript.length >= 160 && r1.spokenScript.length <= 680, `Độ dài không hợp livestream: ${r1.spokenScript.length}`);
+  assert.ok(r1.spokenScript.length >= 220 && r1.spokenScript.length <= 1050, `Độ dài không hợp livestream: ${r1.spokenScript.length}`);
   assert.ok(!/cung Mệnh|cung Phu Thê|cung Tài Bạch|chiếu vào|tọa thủ|Vô Chính Diệu/i.test(r1.spokenScript), `Vẫn còn thuật ngữ cung/sao: ${r1.spokenScript}`);
   assert.ok(/tình duyên|tình cảm/i.test(r3.spokenScript), `Thiếu phần chủ đề tình duyên: ${r3.spokenScript}`);
   db.close();
@@ -142,6 +142,6 @@ test('LivestreamNarrator tạo lời đọc Kinh Dịch tự nhiên, xoay vòng 
   const k2 = narrator.buildKinhDichLivestreamReading('Thu Hà', req, cast);
   assert.ok(k1.spokenScript.includes('Địa Thiên Thái'));
   assert.notEqual(k1.spokenScript, k2.spokenScript);
-  assert.ok(k1.spokenScript.length <= 560);
+  assert.ok(k1.spokenScript.length <= 760);
   db.close();
 });

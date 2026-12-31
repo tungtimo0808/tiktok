@@ -285,8 +285,8 @@ export class LivestreamNarrator {
       ? auxCandidates[angle % auxCandidates.length].variants[0]
       : '';
 
-    // 4. Điểm nhấn theo đúng chủ đề khách hỏi (hoặc lời khuyên đời thực nếu xem tổng quan)
-    let topicOrAdviceLine = '';
+    // 4. Điểm nhấn theo đúng chủ đề khách hỏi + lời khuyên đời thực cho sâu sắc hơn
+    let topicLine = '';
     const topic = birthInfo?.topic || 'tong_quan';
 
     if (topic !== 'tong_quan') {
@@ -295,8 +295,8 @@ export class LivestreamNarrator {
 
       if (topic === 'nam_nay') {
         const fortuneRaw = chart.generalReading?.currentYearFortune || '';
-        const fortuneClean = fortuneRaw ? toLivestreamSpoken(fortuneRaw).split(/(?<=[.!?])\s+/)[0] : '';
-        topicOrAdviceLine = fortuneClean
+        const fortuneClean = fortuneRaw ? toLivestreamSpoken(fortuneRaw).split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') : '';
+        topicLine = fortuneClean
           ? `${bridge} ${lowerFirstForClause(fortuneClean)}`
           : `${bridge} bạn cứ giữ nhịp ổn định và tận dụng đúng thế mạnh của mình thì cơ hội sẽ mở ra rõ rệt hơn.`;
       } else {
@@ -305,8 +305,8 @@ export class LivestreamNarrator {
         const topicRule = topicMatched?.primary[0] || topicMatched?.combo[0] || topicMatched?.aux[0];
 
         if (topicRule?.spokenCore) {
-          const firstSent = topicRule.spokenCore.split(/(?<=[.!?])\s+/)[0];
-          topicOrAdviceLine = `${bridge} ${lowerFirstForClause(firstSent)}`;
+          const twoSents = topicRule.spokenCore.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
+          topicLine = `${bridge} ${lowerFirstForClause(twoSents)}`;
         } else {
           const gr = chart.generalReading;
           const rawFallback =
@@ -314,22 +314,20 @@ export class LivestreamNarrator {
             topic === 'tai_loc' ? gr?.wealthReading :
             topic === 'cong_danh' ? gr?.careerReading :
             topic === 'suc_khoe' ? gr?.healthReading : '';
-          const fallbackSent = rawFallback ? toLivestreamSpoken(rawFallback).split(/(?<=[.!?])\s+/)[0] : '';
+          const fallbackSent = rawFallback ? toLivestreamSpoken(rawFallback).split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') : '';
           if (fallbackSent) {
-            topicOrAdviceLine = `${bridge} ${lowerFirstForClause(fallbackSent)}`;
+            topicLine = `${bridge} ${lowerFirstForClause(fallbackSent)}`;
           }
         }
       }
     }
 
-    if (!topicOrAdviceLine) {
-      const adviceList = starProfile?.advice || [];
-      topicOrAdviceLine =
-        primaryRule?.spokenCaution ||
-        (adviceList.length > 0 ? adviceList[angle % adviceList.length] : '') ||
-        starProfile?.caution ||
-        '';
-    }
+    const adviceList = starProfile?.advice || [];
+    const adviceLine =
+      (adviceList.length > 0 ? adviceList[angle % adviceList.length] : '') ||
+      primaryRule?.spokenCaution ||
+      starProfile?.caution ||
+      '';
 
     // 5. Câu kết tự nhiên, xoay vòng
     const closer = TUVI_CLOSERS[this.closerIdx % TUVI_CLOSERS.length](viewerName);
@@ -337,14 +335,16 @@ export class LivestreamNarrator {
 
     if (!corePersonality) return null;
 
-    // Bản đọc livestream: nhanh gọn, tự nhiên (~380-540 ký tự ≈ 18-24s ở 1.25x)
-    // Nếu khách hỏi chủ đề cụ thể (tình duyên/tài lộc/công danh...), luôn ưu tiên giữ câu chủ đề ngay sau tính cách chính!
+    // Bản đọc livestream: đầy đặn, sâu sắc (~720-940 ký tự ≈ 30-40s ở 1.25x)
+    const distinctSecond =
+      secondPersonality && secondPersonality !== corePersonality ? secondPersonality : '';
+
     const orderedBodyParts =
       topic !== 'tong_quan'
-        ? [corePersonality, topicOrAdviceLine, auxLine]
-        : [corePersonality, auxLine || secondPersonality, topicOrAdviceLine];
+        ? [corePersonality, auxLine, topicLine, adviceLine, distinctSecond]
+        : [corePersonality, distinctSecond, auxLine, adviceLine];
 
-    const bodyForSpeech = trimToBudget(orderedBodyParts, 350);
+    const bodyForSpeech = trimToBudget(orderedBodyParts, 650);
     const spokenScript = [opener, bodyForSpeech, closer]
       .filter(Boolean)
       .join(' ')
@@ -352,10 +352,10 @@ export class LivestreamNarrator {
       .replace(/\s+/g, ' ')
       .trim();
 
-    // Bản hiển thị cố định trên khung giấy dó (~340-460 ký tự, dễ đọc)
+    // Bản hiển thị cố định trên khung giấy dó (~420-520 ký tự, rõ ràng vừa khung)
     const displaySummary = trimToBudget(
-      [corePersonality, secondPersonality !== corePersonality ? secondPersonality : '', auxLine, topicOrAdviceLine],
-      450,
+      [corePersonality, topicLine || auxLine, adviceLine],
+      500,
     );
 
     return {
@@ -381,22 +381,22 @@ export class LivestreamNarrator {
         : undefined;
 
     const benOverview = toLivestreamSpoken(ben.overview || ben.guaciTranslation || ben.imagery || '');
-    const benFirst = benOverview.split(/(?<=[.!?])\s+/)[0] || '';
+    const benTwo = benOverview.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '';
 
     const lineSpoken = primaryLineObj
       ? `Quẻ này có hào ${primaryLinePos} đang động, nhắc bạn là ${lowerFirstForClause(
-          toLivestreamSpoken(primaryLineObj.meaning || primaryLineObj.translation || '').split(/(?<=[.!?])\s+/)[0] || '',
+          toLivestreamSpoken(primaryLineObj.meaning || primaryLineObj.translation || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '',
         )}`
       : ben.daxiang
         ? `Lời khuyên của quẻ là ${lowerFirstForClause(
-            toLivestreamSpoken(ben.daxiang.replace(/^[^.]*\.\s*\(/, '').replace(/\)$/, '')).split(/(?<=[.!?])\s+/)[0] || '',
+            toLivestreamSpoken(ben.daxiang.replace(/^[^.]*\.\s*\(/, '').replace(/\)$/, '')).split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '',
           )}`
         : '';
 
     const bianSpoken =
       bian && movingLines.length > 0
         ? `Về sau quẻ biến sang ${bian.hanVietName}, tức ${bian.pureVietnameseName}: ${lowerFirstForClause(
-            toLivestreamSpoken(bian.overview || bian.guaciTranslation || '').split(/(?<=[.!?])\s+/)[0] || '',
+            toLivestreamSpoken(bian.overview || bian.guaciTranslation || '').split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '',
           )}`
         : cast.tiYong?.applicable && cast.tiYong.benStage?.fortune
           ? `Nhìn chung khí quẻ đang theo hướng ${cast.tiYong.benStage.fortune}${
@@ -404,7 +404,7 @@ export class LivestreamNarrator {
             }.`
           : ho?.overview
             ? `Diễn biến bên trong mang khí quẻ ${ho.hanVietName}: ${lowerFirstForClause(
-                toLivestreamSpoken(ho.overview).split(/(?<=[.!?])\s+/)[0] || '',
+                toLivestreamSpoken(ho.overview).split(/(?<=[.!?])\s+/).slice(0, 2).join(' ') || '',
               )}`
             : '';
 
@@ -419,7 +419,7 @@ export class LivestreamNarrator {
     const closer = KINH_DICH_CLOSERS[this.kdCloserIdx % KINH_DICH_CLOSERS.length](viewerName);
     this.kdCloserIdx = this.nextIndex(this.kdCloserIdx, KINH_DICH_CLOSERS.length);
 
-    const bodyForSpeech = trimToBudget([benFirst, lineSpoken, bianSpoken], 250);
+    const bodyForSpeech = trimToBudget([benTwo, lineSpoken, bianSpoken], 480);
     const spokenScript = [opener, bodyForSpeech, closer]
       .filter(Boolean)
       .join(' ')
