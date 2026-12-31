@@ -4629,6 +4629,7 @@
         talk1Src: '/assets/host_female_talk1.jpg',
         talk2Src: '/assets/host_female_talk2.jpg',
         name: 'MC Ngọc Linh',
+        videoFocusX: 0.495,
         leftEye: { x: 0.405, y: 0.318, rx: 0.044, ry: 0.015 },
         rightEye: { x: 0.588, y: 0.315, rx: 0.044, ry: 0.015 },
         img: null,
@@ -4643,6 +4644,7 @@
         talk1Src: '/assets/host_male_talk1.jpg',
         talk2Src: '/assets/host_male_talk2.jpg',
         name: 'MC Thiện Minh',
+        videoFocusX: 0.625,
         leftEye: { x: 0.408, y: 0.355, rx: 0.042, ry: 0.014 },
         rightEye: { x: 0.585, y: 0.355, rx: 0.042, ry: 0.014 },
         img: null,
@@ -4722,15 +4724,15 @@
 
     let hostVideoTalkBlend = 0;
     let lastHostTalkAt = 0;
-    function drawCoverVideo(ctx, vid, w, h, alpha = 1) {
+    function drawCoverVideo(ctx, vid, w, h, alpha = 1, focusX = 0.5) {
       const vw = vid.videoWidth || 0;
       const vh = vid.videoHeight || 0;
       if (vw < 16 || vh < 16) return false;
       const s = Math.max(w / vw, h / vh);
       const dw = vw * s;
       const dh = vh * s;
-      const dx = (w - dw) / 2;
-      const dy = (h - dh) * 0.28;
+      const dx = Math.min(0, Math.max(w - dw, w * 0.5 - dw * focusX));
+      const dy = Math.min(0, Math.max(h - dh, (h - dh) * 0.28));
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.drawImage(vid, dx, dy, dw, dh);
@@ -4909,17 +4911,18 @@
             try { prof.talkVideo.currentTime = 0; } catch {}
           }
 
+          const focusX = typeof prof.videoFocusX === 'number' ? prof.videoFocusX : 0.5;
           if (hasIdleVid) {
             if (hostVideoTalkBlend < 1) {
               if (prof.idleVideo.paused) prof.idleVideo.play().catch(() => {});
-              drawCoverVideo(hostCtx, prof.idleVideo, w, h, 1);
+              drawCoverVideo(hostCtx, prof.idleVideo, w, h, 1, focusX);
             } else if (!prof.idleVideo.paused) {
               prof.idleVideo.pause();
             }
           }
 
           if (hasTalkVid && (hostVideoTalkBlend > 0 || !hasIdleVid)) {
-            drawCoverVideo(hostCtx, prof.talkVideo, w, h, hasIdleVid ? hostVideoTalkBlend : 1);
+            drawCoverVideo(hostCtx, prof.talkVideo, w, h, hasIdleVid ? hostVideoTalkBlend : 1, focusX);
           }
         } else if (prof.ready && prof.img) {
           hostCtx.clearRect(0, 0, w, h);
