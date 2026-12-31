@@ -105,7 +105,8 @@ test('LivestreamNarrator tạo lời đọc Tử Vi đa dạng không lặp và 
   assert.ok(r1 && r2 && r3);
   assert.notEqual(r1.spokenScript, r2.spokenScript, 'Hai lượt liên tiếp không được lặp y chang nhau');
   assert.ok(r1.spokenScript.length >= 160 && r1.spokenScript.length <= 680, `Độ dài không hợp livestream: ${r1.spokenScript.length}`);
-  assert.ok(/tình duyên|tình cảm|Phu Thê/i.test(r3.spokenScript), `Thiếu phần chủ đề tình duyên: ${r3.spokenScript}`);
+  assert.ok(!/cung Mệnh|cung Phu Thê|cung Tài Bạch|chiếu vào|tọa thủ|Vô Chính Diệu/i.test(r1.spokenScript), `Vẫn còn thuật ngữ cung/sao: ${r1.spokenScript}`);
+  assert.ok(/tình duyên|tình cảm/i.test(r3.spokenScript), `Thiếu phần chủ đề tình duyên: ${r3.spokenScript}`);
   db.close();
 });
 

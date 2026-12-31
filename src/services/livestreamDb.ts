@@ -43,7 +43,7 @@ export interface StarSpokenProfile {
   caution: string;
 }
 
-const SCHEMA_VERSION = '3';
+const SCHEMA_VERSION = '4';
 
 const SUPPORTED_PALACES = new Set([
   'Mệnh',
@@ -109,11 +109,17 @@ export function toLivestreamSpoken(raw: string): string {
     .replace(/\btoát lên khí chất của một bậc đại trượng phu mẫu mực\b/gi, 'toát lên khí chất đàng hoàng, chính trực và đáng tin')
     .replace(/\bở phương diện tính nết cốt lõi, lòng tự trọng và cách bạn tự đứng vững giữa đời\b/gi, 'trong suy nghĩ và lòng tự trọng bên trong')
     .replace(/\bkiến tạo nên một mẫu người\b/gi, 'tạo nên kiểu người')
-    .replace(/\btọa thủ tại cung Mệnh\b/gi, 'đóng ở Mệnh')
-    .replace(/\bngự tại cung Mệnh\b/gi, 'đóng ở Mệnh')
-    .replace(/\btại cung Mệnh\b/gi, 'trong bản tính')
-    .replace(/\bngự tại\b/gi, 'đóng ở')
-    .replace(/\bcư tại\b/gi, 'đóng ở')
+    .replace(/\btọa thủ tại cung\s+[A-ZÀ-Ỹa-zà-ỹ\s]{2,18}\b/gi, '')
+    .replace(/\bngự tại cung\s+[A-ZÀ-Ỹa-zà-ỹ\s]{2,18}\b/gi, '')
+    .replace(/\bđóng tại cung\s+[A-ZÀ-Ỹa-zà-ỹ\s]{2,18}\b/gi, '')
+    .replace(/\btại cung\s+(?:Mệnh|Thân|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di|Phúc Đức|Điền Trạch|Phụ Mẫu|Huynh Đệ|Tử Tức|Nô Bộc)\b/gi, 'trong tính cách')
+    .replace(/\bcung\s+(?:Mệnh|Thân|Phu Thê|Tài Bạch|Quan Lộc|Tật Ách|Thiên Di|Phúc Đức|Điền Trạch|Phụ Mẫu|Huynh Đệ|Tử Tức|Nô Bộc)\b/gi, 'bản tính của bạn')
+    .replace(/\b(?:từ\s+)?vòng\s+tam\s+hợp\b/gi, '')
+    .replace(/\btam\s+phương\s+tứ\s+chính\b/gi, '')
+    .replace(/\bchiếu\s+vào\b/gi, '')
+    .replace(/\bchiếu\s+về\b/gi, '')
+    .replace(/\bngự tại\b/gi, 'ở')
+    .replace(/\bcư tại\b/gi, 'ở')
     .replace(/\bsở hữu một\b/gi, 'có một')
     .replace(/\bsở hữu\b/gi, 'có')
     .replace(/\bđương đầu với mọi sóng gió thử thách của số phận\b/gi, 'dám đối mặt với thử thách, càng khó càng bản lĩnh')
@@ -405,23 +411,23 @@ const BUILTIN_STAR_PROFILES: StarSpokenProfile[] = [
     ],
     caution: 'Bạn đôi lúc hơi thiếu quyết đoán nếu xung quanh có quá nhiều ý kiến khác nhau.',
   },
-  // Phụ tinh nổi bật giúp cá nhân hóa cực sâu
-  { starKey: 'hóa lộc', displayName: 'Hóa Lộc', kind: 'aux', variants: ['Thêm sao Hóa Lộc chiếu vào nên bạn khá có duyên với tiền bạc, ăn nói dễ nghe và hay gặp cơ hội may mắn.'], advice: [], caution: '' },
-  { starKey: 'hóa quyền', displayName: 'Hóa Quyền', kind: 'aux', variants: ['Có Hóa Quyền trợ lực nên bạn làm việc rất có uy, có năng lực đứng mũi chịu sào và dễ nắm vị trí dẫn dắt.'], advice: [], caution: '' },
-  { starKey: 'hóa khoa', displayName: 'Hóa Khoa', kind: 'aux', variants: ['Nhờ có Hóa Khoa nên bạn học nhanh hiểu sâu, cư xử lịch thiệp và gặp khó hay có quý nhân chỉ lối.'], advice: [], caution: '' },
-  { starKey: 'hóa kỵ', displayName: 'Hóa Kỵ', kind: 'aux', variants: ['Có sao Hóa Kỵ đi cùng nên bạn hay suy nghĩ kỹ và hơi cầu toàn, nhớ bớt để bụng chuyện nhỏ cho nhẹ lòng nhé.'], advice: [], caution: '' },
-  { starKey: 'lộc tồn', displayName: 'Lộc Tồn', kind: 'aux', variants: ['Được Lộc Tồn giữ cung nên bạn biết tính toán chặt chẽ, có lộc tích lũy bền và ít khi rơi vào cảnh túng thiếu.'], advice: [], caution: '' },
-  { starKey: 'thiên mã', displayName: 'Thiên Mã', kind: 'aux', variants: ['Thêm Thiên Mã nên bạn rất năng động, càng chịu khó di chuyển, mở rộng quan hệ thì tài lộc càng hanh thông.'], advice: [], caution: '' },
-  { starKey: 'đào hoa', displayName: 'Đào Hoa', kind: 'aux', variants: ['Có Đào Hoa chiếu nên bạn có duyên ngầm rất hút người khác, khéo giao tiếp và dễ được yêu mến.'], advice: [], caution: '' },
-  { starKey: 'hồng loan', displayName: 'Hồng Loan', kind: 'aux', variants: ['Có Hồng Loan nên phong thái bạn tươi sáng, có gu thẩm mỹ tốt và dễ tạo thiện cảm ngay lần đầu gặp.'], advice: [], caution: '' },
-  { starKey: 'văn xương', displayName: 'Văn Xương', kind: 'aux', variants: ['Thêm Văn Xương giúp bạn ăn nói mạch lạc, có khiếu viết lách, học thuật hoặc làm công việc trí óc rất sáng.'], advice: [], caution: '' },
-  { starKey: 'văn khúc', displayName: 'Văn Khúc', kind: 'aux', variants: ['Có Văn Khúc nên bạn có khiếu ăn nói truyền cảm, tâm hồn nghệ sĩ và xử lý tình huống rất khéo.'], advice: [], caution: '' },
-  { starKey: 'thiên khôi', displayName: 'Thiên Khôi', kind: 'aux', variants: ['Được Thiên Khôi trợ mệnh nên bạn có duyên gặp quý nhân, lúc cần là hay có người tốt đứng ra nâng đỡ.'], advice: [], caution: '' },
-  { starKey: 'thiên việt', displayName: 'Thiên Việt', kind: 'aux', variants: ['Có Thiên Việt chiếu nên đi ra ngoài bạn hay gặp cơ hội bất ngờ và dễ được người lớn tuổi quý mến.'], advice: [], caution: '' },
-  { starKey: 'tả phù', displayName: 'Tả Phù', kind: 'aux', variants: ['Có Tả Phù đi kèm nên bạn hợp làm việc nhóm, hay có bạn bè hoặc cộng sự hỗ trợ rất đắc lực.'], advice: [], caution: '' },
-  { starKey: 'hữu bật', displayName: 'Hữu Bật', kind: 'aux', variants: ['Có Hữu Bật trợ sức nên bạn khéo kết nối mọi người và càng có đồng đội tốt thì làm việc càng nhẹ nhàng.'], advice: [], caution: '' },
-  { starKey: 'kình dương', displayName: 'Kình Dương', kind: 'aux', variants: ['Thêm Kình Dương nên tính bạn khá quyết liệt và thẳng thắn, kiểm soát độ nóng nảy một chút là cực kỳ mạnh.'], advice: [], caution: '' },
-  { starKey: 'đà la', displayName: 'Đà La', kind: 'aux', variants: ['Có Đà La đi cùng nên bạn làm gì cũng hay suy đi tính lại khá kỹ, cứ mạnh dạn quyết nhanh hơn một chút nhé.'], advice: [], caution: '' },
+  // Phụ tinh nổi bật — nói thẳng 100% tính cách đời thường, KHÔNG nhắc tên sao hay "chiếu vào"
+  { starKey: 'hóa lộc', displayName: 'Hóa Lộc', kind: 'aux', variants: ['Một điểm rất hay nữa là bạn khá có duyên với tiền bạc, ăn nói dễ nghe và hay gặp cơ hội may mắn.'], advice: [], caution: '' },
+  { starKey: 'hóa quyền', displayName: 'Hóa Quyền', kind: 'aux', variants: ['Trong công việc, bạn làm gì cũng có uy, dám đứng mũi chịu sào và dễ nắm vị trí dẫn dắt.'], advice: [], caution: '' },
+  { starKey: 'hóa khoa', displayName: 'Hóa Khoa', kind: 'aux', variants: ['Bạn học nhanh hiểu sâu, cư xử lịch thiệp và lúc gặp chuyện khó hay có quý nhân chỉ lối.'], advice: [], caution: '' },
+  { starKey: 'hóa kỵ', displayName: 'Hóa Kỵ', kind: 'aux', variants: ['Bạn hay suy nghĩ kỹ và hơi cầu toàn, nhớ bớt để bụng chuyện nhỏ cho nhẹ lòng nhé.'], advice: [], caution: '' },
+  { starKey: 'lộc tồn', displayName: 'Lộc Tồn', kind: 'aux', variants: ['Về tiền bạc thì bạn biết tính toán chặt chẽ, tích lũy bền và ít khi rơi vào cảnh túng thiếu.'], advice: [], caution: '' },
+  { starKey: 'thiên mã', displayName: 'Thiên Mã', kind: 'aux', variants: ['Ngoài ra bạn rất năng động, càng chịu khó di chuyển và mở rộng quan hệ thì tài lộc càng hanh thông.'], advice: [], caution: '' },
+  { starKey: 'đào hoa', displayName: 'Đào Hoa', kind: 'aux', variants: ['Bạn có duyên ngầm rất hút người khác, khéo giao tiếp nên đi đâu cũng dễ được yêu mến.'], advice: [], caution: '' },
+  { starKey: 'hồng loan', displayName: 'Hồng Loan', kind: 'aux', variants: ['Phong thái của bạn tươi sáng, có gu thẩm mỹ tốt và rất dễ tạo thiện cảm ngay lần đầu gặp.'], advice: [], caution: '' },
+  { starKey: 'văn xương', displayName: 'Văn Xương', kind: 'aux', variants: ['Bạn ăn nói mạch lạc, có khiếu viết lách, học hỏi nhanh và rất hợp những việc dùng trí óc.'], advice: [], caution: '' },
+  { starKey: 'văn khúc', displayName: 'Văn Khúc', kind: 'aux', variants: ['Bạn có khiếu ăn nói truyền cảm, tâm hồn tinh tế và xử lý tình huống với mọi người rất khéo.'], advice: [], caution: '' },
+  { starKey: 'thiên khôi', displayName: 'Thiên Khôi', kind: 'aux', variants: ['Số bạn có duyên gặp quý nhân, những lúc cần nhất là hay có người tốt đứng ra nâng đỡ.'], advice: [], caution: '' },
+  { starKey: 'thiên việt', displayName: 'Thiên Việt', kind: 'aux', variants: ['Ra ngoài bạn hay gặp cơ hội bất ngờ và rất dễ được người lớn tuổi, người có vị thế quý mến.'], advice: [], caution: '' },
+  { starKey: 'tả phù', displayName: 'Tả Phù', kind: 'aux', variants: ['Bạn rất hợp làm việc nhóm, hay có bạn bè hoặc cộng sự hỗ trợ đắc lực những lúc bận rộn.'], advice: [], caution: '' },
+  { starKey: 'hữu bật', displayName: 'Hữu Bật', kind: 'aux', variants: ['Bạn khéo kết nối mọi người, càng có đồng đội hợp ý thì công việc càng nhẹ nhàng và tiến nhanh.'], advice: [], caution: '' },
+  { starKey: 'kình dương', displayName: 'Kình Dương', kind: 'aux', variants: ['Tính bạn khá quyết liệt và thẳng thắn, chỉ cần kiểm soát độ nóng nảy một chút là cực kỳ mạnh.'], advice: [], caution: '' },
+  { starKey: 'đà la', displayName: 'Đà La', kind: 'aux', variants: ['Bạn làm gì cũng hay suy đi tính lại khá kỹ, cứ mạnh dạn quyết nhanh hơn một chút sẽ đỡ lỡ cơ hội nhé.'], advice: [], caution: '' },
 ];
 
 export class LivestreamDb {

@@ -19,63 +19,54 @@ export interface LivestreamReadingResult {
 }
 
 const TUVI_OPENERS = [
-  (name: string, star: string) =>
-    `Chào bạn ${name} nhé, thầy vừa mở lá số của bạn ra, nhìn cung Mệnh có sao ${star} là thấy nét tính cách rất rõ luôn.`,
-  (name: string, star: string) =>
-    `Lên sóng cho bạn ${name} nào! Cung Mệnh của bạn có ${star}, nói thật là lá số này rất có điểm nhấn đấy.`,
-  (name: string, star: string) =>
-    `Xin chào ${name}, xem nhanh nét tính cách nổi bật trên lá số của bạn với sao ${star} đóng ở Mệnh nhé.`,
-  (name: string, star: string) =>
-    `Chào ${name} nha, nhìn vào cung Mệnh có ${star} của bạn là nhận ra ngay kiểu người rất đặc trưng luôn.`,
-  (name: string, star: string) =>
-    `Đến lượt bạn ${name} rồi đây! Lá số có ${star} ở cung Mệnh cho thấy tính cách của bạn khá thú vị đấy.`,
-  (name: string, star: string) =>
-    `Hello bạn ${name}, thầy xem nhanh phần tính cách cốt lõi trên lá số ${star} của bạn nhé.`,
-  (name: string, star: string) =>
-    `Chào bạn ${name}, cung Mệnh của bạn nổi bật với sao ${star}, để thầy đọc nhanh xem có đúng với bạn ngoài đời không nhé.`,
-  (name: string, star: string) =>
-    `Lá số của bạn ${name} lên sóng rồi đây! Với ${star} thủ Mệnh, nét tính cách của bạn hiện lên rất rõ ràng.`,
-];
-
-const TUVI_OPENERS_VCD = [
   (name: string) =>
-    `Chào bạn ${name} nhé, cung Mệnh của bạn thuộc cách Vô Chính Diệu nên tính cách rất linh hoạt đấy.`,
+    `Chào bạn ${name} nhé, thầy vừa xem lá số của bạn rồi đây!`,
   (name: string) =>
-    `Lên sóng cho bạn ${name} nào! Lá số Vô Chính Diệu như bạn thường rất tinh ý và thích nghi cực nhanh.`,
+    `Lên sóng cho bạn ${name} nào, nhìn lá số của bạn là thấy nét tính cách rất rõ luôn.`,
   (name: string) =>
-    `Xin chào ${name}, nhìn lá số Mệnh Vô Chính Diệu của bạn có vài nét tính cách rất hay, thầy chia sẻ nhanh nhé.`,
+    `Xin chào ${name}, để thầy đọc nhanh vài nét tính cách nổi bật nhất của bạn xem có đúng không nhé.`,
+  (name: string) =>
+    `Chào ${name} nha, lá số của bạn nhìn vào là nhận ra ngay kiểu người rất đặc trưng luôn.`,
+  (name: string) =>
+    `Đến lượt bạn ${name} rồi đây! Để thầy xem nhanh tính cách ngoài đời của bạn thế nào nhé.`,
+  (name: string) =>
+    `Hello bạn ${name}, thầy vừa lên xong lá số của bạn, có mấy điểm rất hay muốn nói ngay với bạn nè.`,
+  (name: string) =>
+    `Chào bạn ${name}, nhìn tổng thể lá số của bạn có vài nét tính cách rất ấn tượng đấy.`,
+  (name: string) =>
+    `Lá số của bạn ${name} lên sóng rồi đây, nghe thử xem thầy nói có trúng tính bạn ngoài đời không nhé.`,
 ];
 
 const TUVI_CLOSERS = [
   (name: string) =>
-    `Bạn ${name} thấy có giống mình ngoài đời không? Bình luận cho thầy biết, còn muốn xem trọn 12 cung thì ghé Tử Vi Của Tôi chấm com nhé.`,
+    `Bạn ${name} thấy có giống mình ngoài đời không? Bình luận cho thầy biết, còn muốn xem chi tiết hơn thì ghé Tử Vi Của Tôi chấm com nhé.`,
   () =>
-    `Đúng với tính bạn không nào? Nhớ thả tim và vào Tử Vi Của Tôi chấm com để xem chi tiết cả vận hạn từng năm nhé.`,
+    `Đúng với tính bạn không nào? Nhớ thả tim và vào Tử Vi Của Tôi chấm com để xem đầy đủ cả vận hạn từng năm nhé.`,
   (name: string) =>
-    `Cảm ơn ${name} đã lên sóng! Muốn đọc kỹ hơn về công danh, tình duyên thì bạn ghé Tử Vi Của Tôi chấm com nha.`,
+    `Cảm ơn ${name} đã lên sóng! Muốn đọc kỹ hơn về công danh, tài lộc, tình duyên thì bạn ghé Tử Vi Của Tôi chấm com nha.`,
   () =>
-    `Đó là nét cốt lõi nhất trên lá số của bạn, muốn xem đầy đủ hơn thì cứ vào Tử Vi Của Tôi chấm com xem miễn phí nhé.`,
+    `Đó là nét tính cách rõ nhất của bạn, muốn xem đầy đủ hơn thì cứ vào Tử Vi Của Tôi chấm com xem miễn phí nhé.`,
   () =>
     `Thấy trúng ý nào thì chấm một cái cho thầy biết nha, bản đầy đủ hơn có sẵn trên Tử Vi Của Tôi chấm com đấy.`,
   (name: string) =>
-    `Chúc bạn ${name} luôn vững vàng và hanh thông nhé, muốn xem sâu từng đại vận thì ghé Tử Vi Của Tôi chấm com nha.`,
+    `Chúc bạn ${name} luôn vững vàng và hanh thông nhé, muốn xem sâu từng giai đoạn cuộc đời thì ghé Tử Vi Của Tôi chấm com nha.`,
 ];
 
 const TOPIC_BRIDGES: Record<Exclude<ReadingTopic, 'tong_quan'>, string[]> = {
   tinh_duyen: [
     'Còn về chuyện tình duyên bạn hỏi thì',
     'Nói riêng về đường tình cảm của bạn nhé,',
-    'Về cung Phu Thê mà bạn đang quan tâm,',
+    'Về chuyện tình cảm mà bạn đang quan tâm,',
   ],
   tai_loc: [
     'Còn về đường tài lộc bạn hỏi thì',
     'Nói nhanh về chuyện tiền bạc của bạn nhé,',
-    'Xét sang cung Tài Bạch của bạn,',
+    'Về chuyện tiền tài của bạn,',
   ],
   cong_danh: [
     'Còn về công danh sự nghiệp bạn hỏi thì',
     'Nói riêng về hướng công việc của bạn nhé,',
-    'Nhìn sang cung Quan Lộc của bạn,',
+    'Về đường công việc của bạn,',
   ],
   suc_khoe: [
     'Còn về sức khỏe mà bạn hỏi thì',
@@ -255,11 +246,9 @@ export class LivestreamNarrator {
     const matchedMenh = this.matchRulesForPalace('Mệnh', chart);
     const starProfile = this.db.getStarProfile(primaryStarKey);
 
-    // 1. Mở chào tự nhiên, xoay vòng
-    const opener = !isVcd
-      ? TUVI_OPENERS[this.openerIdx % TUVI_OPENERS.length](viewerName, primaryStarDisplay)
-      : TUVI_OPENERS_VCD[this.openerIdx % TUVI_OPENERS_VCD.length](viewerName);
-    this.openerIdx = this.nextIndex(this.openerIdx, !isVcd ? TUVI_OPENERS.length : TUVI_OPENERS_VCD.length);
+    // 1. Mở chào tự nhiên, xoay vòng — KHÔNG nhắc cung/sao khó hiểu, đi thẳng vào tính cách
+    const opener = TUVI_OPENERS[this.openerIdx % TUVI_OPENERS.length](viewerName);
+    this.openerIdx = this.nextIndex(this.openerIdx, TUVI_OPENERS.length);
 
     // 2. Luận tính cách cốt lõi (lấy thẳng từ DB biên dịch từ rules_plain + xoay góc đa dạng)
     const primaryRule = matchedMenh.primary[angle % Math.max(1, matchedMenh.primary.length)];
@@ -309,7 +298,7 @@ export class LivestreamNarrator {
         const fortuneClean = fortuneRaw ? toLivestreamSpoken(fortuneRaw).split(/(?<=[.!?])\s+/)[0] : '';
         topicOrAdviceLine = fortuneClean
           ? `${bridge} ${lowerFirstForClause(fortuneClean)}`
-          : `${bridge} bạn cứ giữ nhịp ổn định và tận dụng thế mạnh của sao ${primaryStarDisplay} thì cơ hội sẽ mở ra rõ rệt hơn.`;
+          : `${bridge} bạn cứ giữ nhịp ổn định và tận dụng đúng thế mạnh của mình thì cơ hội sẽ mở ra rõ rệt hơn.`;
       } else {
         const targetPalaceName = TOPIC_TO_PALACE[topic] || '';
         const topicMatched = targetPalaceName ? this.matchRulesForPalace(targetPalaceName, chart) : null;
